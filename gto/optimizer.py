@@ -137,7 +137,7 @@ class Optimizer:
             raise UserError(clean(r['err']))
         return dict(dps=r['dps'], dmg={m.key: c['dps'] for m, c in zip(ms, r['chars'])})
 
-    async def pick(self, ms, options, it, apply, margin=.004, recheck=0, longer=3):
+    async def pick(self, ms, options, it, apply, margin=.004, recheck=0, longer=3, liking=lambda o: 1):
         """Simulate the options and apply the one with the highest team DPS. The first option is the current one and
         stays unless another clearly beats it. With recheck, the best few are simulated again for longer first."""
         async def test(opts, n):
@@ -147,20 +147,33 @@ class Optimizer:
                 cfgs.append(config(ms, self.st, n))
             return await self.sims(cfgs)
         rs = await test(options, it)
+        for r, o in zip(rs, options):       # near-ties go to the usual, easier version
+            r['worth'] = r['dps'] * liking(o)
         if recheck and len(options) > 2:
-            top = sorted(range(1, len(rs)), key=lambda i: -rs[i]['dps'])[:recheck]
+            top = sorted(range(1, len(rs)), key=lambda i: -rs[i]['worth'])[:recheck]
             options = [options[0]] + [options[i] for i in top]
             rs, margin = await test(options, it * longer), .0015
-        best = max(range(len(rs)), key=lambda i: rs[i]['dps'] * (1 + margin if i == 0 else 1))
+            for r, o in zip(rs, options):
+                r['worth'] = r['dps'] * liking(o)
+        best = max(range(len(rs)), key=lambda i: rs[i]['worth'] * (1 + margin if i == 0 else 1))
         apply(options[best])
         if rs[best].get('err'):
             raise UserError(clean(rs[best]['err']))
         return dict(dps=rs[best]['dps'], dmg={m.key: c['dps'] for m, c in zip(ms, rs[best]['chars'])})
 
+    def usual(self, m):
+        """How much a near-tie leans towards a character's normal set."""
+        want = m.p['sets']
+
+        def liking(ids):
+            s = four(self.r, ids)
+            return 1.02 if want and s == want[0] else 1.01 if s in want else 1
+        return liking
+
     async def try_builds(self, ms, m, used, cur):
         others = used - set(m.artifacts)
         opts = [m.artifacts] + [c[1] for c in candidates(m, others, (0, 20, 45), styles(m))]
-        r = await self.pick(ms, opts, 60, lambda o: setattr(m, 'artifacts', list(o)), recheck=3)
+        r = await self.pick(ms, opts, 60, lambda o: setattr(m, 'artifacts', list(o)), recheck=3, liking=self.usual(m))
         used.clear()
         used.update(others, m.artifacts)
         return r
@@ -198,7 +211,7 @@ class Optimizer:
                         if same or not m.sets:
                             pool.append((sc(t) * (1 if same else .8), new))
                     opts += [n for _, n in sorted(pool, key=lambda x: -x[0])[:6 if len(judges) == 1 else 4] if n not in opts]
-            cur = await self.pick(ms, opts, 80, lambda o: setattr(m, 'artifacts', list(o)), recheck=3)
+            cur = await self.pick(ms, opts, 80, lambda o: setattr(m, 'artifacts', list(o)), recheck=3, liking=self.usual(m))
             used.clear()
             used.update(others, m.artifacts)
             if m.artifacts == now:
@@ -217,7 +230,8 @@ class Optimizer:
             for m, rot in zip(sup, o[1]):
                 m.rotation = rot
         opts = [(list(p) + car, list(w)) for w in itertools.product(*ways) for p in itertools.permutations(sup)]
-        r = await self.pick(ms, [now] + opts, 9, play, recheck=8, longer=12)
+        r = await self.pick(ms, [now] + opts, 9, play, recheck=8, longer=12,
+                            liking=lambda o: 1 + .004 * sum('Q' not in rot for rot in o[1]))
         for m in car:
             if not m.rotation_locked and m.p.get('alts'):
                 r = await self.pick(ms, [m.rotation] + [None] + m.p['alts'], 60, lambda v, m=m: setattr(m, 'rotation', v), .008)
