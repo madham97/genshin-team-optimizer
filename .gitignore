@@ -1,0 +1,7 @@
+# your own data never goes to GitHub
+/*.json
+data/roster*.json
+data/my_profiles.json
+__pycache__/
+*.tmp
+engine/teamengine-linux

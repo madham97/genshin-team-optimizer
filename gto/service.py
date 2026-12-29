@@ -1,0 +1,130 @@
+"""What both versions of the app share: roster state and the three kinds of job."""
+import json, os, time, traceback, uuid
+from . import build
+from .optimizer import Optimizer, Stopped, UserError, load_bosses
+from .roster import GAME, HERE, Roster
+
+ROSTER = os.path.join(HERE, 'data', 'roster.json')
+
+
+class Service:
+    def __init__(self):
+        self.roster, self.jobs = None, {}
+
+    def engine(self, shatter):
+        raise NotImplementedError
+
+    def state(self):
+        r = self.roster
+        base = dict(sets={k: v['name'] for k, v in GAME['sets'].items() if v['sim']}, bosses=load_bosses())
+        if not r:
+            return dict(base, roster=None)
+        chars = []
+        for k, c in r.chars.items():
+            g, p = GAME['chars'][k], build.PROFILES.get(k)
+            chars.append(dict(key=k, name=g['name'], ele=g['ele'], type=g['weapon'], rarity=g['rarity'], level=c['level'], cons=c['cons'], sim=bool(g['sim']),
+                              estimate=g['unofficial'], carry=bool(p and p['carry']), support=bool(p and p['support']), sustain=bool(p and p['sustain']),
+                              rotCarry=p and p['carry'], rotSupport=p and p['support'], sets=p['sets'] if p else [], weapon=c['weapon'], equipped=len(r.equipped(k)),
+                              weapons=[dict(id=w['id'], label=f"{GAME['weapons'][w['key']]['name']} R{w.get('refinement', 1)}, level {w.get('level', 1)}") for w in r.usable_weapons(k, 1)]))
+        return dict(base, roster=dict(chars=sorted(chars, key=lambda c: (-c['level'], -c['rarity'], c['name'])), artifacts=len(r.artifacts), total=r.total_artifacts, weapons=len(r.weapons), unknown=r.unknown))
+
+    # ----- jobs
+    def start(self, kind, p):
+        if kind not in ('compare', 'suggest', 'split'):
+            raise UserError('Unknown job')
+        if not self.roster:
+            raise UserError('Load your roster first.')
+        self.stop()
+        i = uuid.uuid4().hex
+        self.jobs[i] = dict(text='Starting', progress=0, result=None, error=None, stop=False, done=False)
+        return i
+
+    def job(self, i):
+        j = self.jobs.get(i)
+        return {k: j.get(k) for k in ('text', 'progress', 'result', 'error', 'done')} if j else {'error': 'Unknown job', 'done': True}
+
+    def stop(self):
+        for j in self.jobs.values():
+            j['stop'] = True
+
+    def proven(self):
+        return Optimizer(self.roster, None).proven()
+
+    async def work(self, i, kind, p):
+        job = self.jobs[i]
+        t0 = time.time()
+        try:
+            s = p.get('settings', {})
+            st = build.Settings(ping=clamp(s.get('ping', 80), 0, 500), level=int(clamp(s.get('level', 100), 1, 120)), resist=clamp(s.get('resist', .1), -1, 3),
+                                duration=clamp(s.get('duration', 100), 20, 300), targets=int(clamp(s.get('targets', 1), 1, 5)))
+            def say(text, f):
+                job['text'], job['progress'] = text, max(job['progress'], round(f, 3))
+            eng = self.engine(bool(s.get('shatter')))
+            n0 = eng.sims
+            o = Optimizer(self.roster, eng, st, say, lambda: job['stop'])
+            job['result'] = await getattr(self, 'do_' + kind)(o, p)
+            job['result'].update(seconds=round(time.time() - t0, 1), sims=eng.sims - n0)
+        except Stopped:
+            job['error'] = 'Stopped.'
+        except (UserError, ValueError, RuntimeError) as e:
+            job['error'] = str(e)
+        except Exception:
+            traceback.print_exc()
+            job['error'] = 'Something went wrong. If it keeps happening, reload the page.'
+        job['done'] = True
+
+    async def do_compare(self, o, p):
+        out, used, usedw, n = [], set(), set(), len(p['teams'])
+        for i, t in enumerate(p['teams']):
+            spec = []
+            for m in t['members']:
+                m = dict(m)
+                if t.get('gear') == 'equipped':
+                    m['artifacts'] = self.roster.equipped(m['key'])
+                spec.append(m)
+            if len(spec) < 1:
+                raise UserError(f"{t['name']} has no characters.")
+            if t.get('gear') == 'equipped':
+                o.say(f"{t['name']}: simulating", i / n)
+                ms = o.members(spec)
+                r = await o.report(ms, 500)
+            else:
+                r = await o.optimise(spec, used if p.get('share') is False else (), usedw if p.get('share') is False else (), bool(p.get('weapons')), i / n, (i + 1) / n, f"{t['name']}: ")
+                for c in r['chars']:
+                    used |= {a['id'] for a in c['artifacts']}
+                usedw |= set(r['usedWeapons'])
+            r['name'], r['bossCheck'] = t['name'], await o.bosses(r['spec'])
+            out.append(r)
+        return dict(teams=out)
+
+    async def do_suggest(self, o, p):
+        r = await o.suggest(p['carry'], p.get('must', []), p.get('exclude', []), int(p.get('minLevel', 80)), bool(p.get('sustain', True)), int(clamp(p.get('top', 5), 1, 10)), bool(p.get('weapons')))
+        for i, t in enumerate(r['teams']):
+            t['name'], t['bossCheck'] = f'Option {i + 1}', await o.bosses(t['spec'])
+        return r
+
+    async def do_split(self, o, p):
+        if p.get('mode') == 'proven':
+            r = await o.proven_split(p.get('exclude', []), bool(p.get('weapons')))
+        else:
+            r = await o.split(p['carries'], p.get('exclude', []), int(p.get('minLevel', 80)), bool(p.get('sustain', True)), p.get('goal', 'weakest'), bool(p.get('weapons')))
+        for t in r['teams']:
+            t['name'], t['bossCheck'] = t['boss']['name'], [t['boss']]
+        return r
+
+
+def clamp(v, a, b):
+    return max(a, min(b, float(v)))
+
+
+def read(p):
+    with open(p, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def write(p, d):
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(d, f)
+    os.replace(p + '.tmp', p)
+
+

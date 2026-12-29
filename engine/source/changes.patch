@@ -1,0 +1,1591 @@
+diff --git a/cmd/teamengine/main.go b/cmd/teamengine/main.go
+new file mode 100644
+index 0000000..60ce2c1
+--- /dev/null
++++ b/cmd/teamengine/main.go
+@@ -0,0 +1,61 @@
++// teamengine reads one JSON request per line on stdin and writes one JSON result per line.
++package main
++
++import (
++	"bufio"
++	"encoding/json"
++	"flag"
++	"os"
++	"runtime"
++	"runtime/debug"
++	"sync"
++	"time"
++
++	te "github.com/genshinsim/gcsim/pkg/teamengine"
++)
++
++// limited gives up on a rotation that never lets time pass.
++func limited(j te.Req) te.Res {
++	ch := make(chan te.Res, 1)
++	go func() { ch <- te.Run(j) }()
++	select {
++	case o := <-ch:
++		return o
++	case <-time.After(60 * time.Second):
++		return te.Res{ID: j.ID, Err: "this rotation never finishes"}
++	}
++}
++
++func main() {
++	workers := flag.Int("workers", max(1, runtime.NumCPU()-2), "parallel simulations")
++	shatter := flag.Bool("shatter", false, "count the Shattering Ice CRIT Rate")
++	flag.Parse()
++	te.SetShatter(*shatter)
++	debug.SetGCPercent(400)
++	jobs := make(chan te.Req)
++	var mu sync.Mutex
++	enc := json.NewEncoder(os.Stdout)
++	var wg sync.WaitGroup
++	for range *workers {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			for j := range jobs {
++				o := limited(j)
++				mu.Lock()
++				_ = enc.Encode(o)
++				mu.Unlock()
++			}
++		}()
++	}
++	sc := bufio.NewScanner(os.Stdin)
++	sc.Buffer(make([]byte, 1<<20), 1<<24)
++	for sc.Scan() {
++		var r te.Req
++		if json.Unmarshal(sc.Bytes(), &r) == nil && r.Cfg != "" {
++			jobs <- r
++		}
++	}
++	close(jobs)
++	wg.Wait()
++}
+diff --git a/cmd/teamwasm/main.go b/cmd/teamwasm/main.go
+new file mode 100644
+index 0000000..fbe61d5
+--- /dev/null
++++ b/cmd/teamwasm/main.go
+@@ -0,0 +1,33 @@
++//go:build js && wasm
++
++// teamwasm offers the engine to a web worker: teamRun(json, shatter, callback).
++package main
++
++import (
++	"encoding/json"
++	"runtime/debug"
++	"syscall/js"
++
++	te "github.com/genshinsim/gcsim/pkg/teamengine"
++)
++
++func main() {
++	debug.SetGCPercent(400)
++	debug.SetMemoryLimit(128 << 20)
++	js.Global().Set("teamRun", js.FuncOf(func(_ js.Value, a []js.Value) any {
++		in, shatter, done := a[0].String(), a[1].Bool(), a[2]
++		go func() {
++			var r te.Req
++			o := te.Res{Err: "bad request"}
++			if json.Unmarshal([]byte(in), &r) == nil {
++				te.SetShatter(shatter)
++				o = te.Run(r)
++			}
++			b, _ := json.Marshal(o)
++			done.Invoke(string(b))
++		}()
++		return nil
++	}))
++	js.Global().Call("teamReady")
++	select {}
++}
+diff --git a/go.mod b/go.mod
+index 169f2fe..994e984 100644
+--- a/go.mod
++++ b/go.mod
+@@ -74,3 +74,25 @@ require (
+ )
+ 
+ replace github.com/imdario/mergo => github.com/imdario/mergo v0.3.16
++
++replace go.uber.org/zap => github.com/uber-go/zap v1.26.0
++
++replace go.uber.org/multierr => github.com/uber-go/multierr v1.11.0
++
++replace google.golang.org/protobuf => github.com/protocolbuffers/protobuf-go v1.36.12
++
++replace golang.org/x/tools => github.com/golang/tools v0.44.0
++
++replace golang.org/x/crypto => github.com/golang/crypto v0.50.0
++
++replace golang.org/x/mod => github.com/golang/mod v0.35.0
++
++replace golang.org/x/sync => github.com/golang/sync v0.20.0
++
++replace golang.org/x/sys => github.com/golang/sys v0.43.0
++
++replace golang.org/x/term => github.com/golang/term v0.42.0
++
++replace golang.org/x/text => github.com/golang/text v0.36.0
++
++replace golang.org/x/time => github.com/golang/time v0.3.0
+diff --git a/internal/artifacts/epochaladvent/epochaladvent.go b/internal/artifacts/epochaladvent/epochaladvent.go
+new file mode 100644
+index 0000000..0d33509
+--- /dev/null
++++ b/internal/artifacts/epochaladvent/epochaladvent.go
+@@ -0,0 +1,61 @@
++package epochaladvent
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++func init() { core.RegisterSetFunc(keys.EpochalAdvent, NewSet) }
++
++type Set struct{ Index, Count int }
++
++func (s *Set) SetIndex(idx int) { s.Index = idx }
++func (s *Set) GetCount() int    { return s.Count }
++func (s *Set) Init() error      { return nil }
++
++func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[string]int) (info.Set, error) {
++	s := &Set{Count: count}
++	if count >= 2 {
++		m := make([]float64, attributes.EndStatType)
++		m[attributes.ATKP] = 0.18
++		char.AddStatMod(character.StatMod{Base: modifier.NewBase("epochal-2pc", -1), AffectedStat: attributes.ATKP, Amount: func() []float64 { return m }})
++	}
++	if count < 4 {
++		return s, nil
++	}
++	sparks := 0
++	id := char.Base.Key.String()
++	gain := func(args ...any) {
++		if c.Player.Active() == char.Index() {
++			sparks = min(sparks+1, 2)
++		}
++	}
++	c.Events.Subscribe(event.OnSkill, gain, "epochal-skill-"+id)
++	c.Events.Subscribe(event.OnBurst, gain, "epochal-burst-"+id)
++	c.Events.Subscribe(event.OnAttack, gain, "epochal-attack-"+id)
++	var tick func()
++	tick = func() {
++		if c.Player.Active() == char.Index() && sparks > 0 {
++			sparks--
++		}
++		c.Tasks.Add(tick, 180)
++	}
++	c.Events.Subscribe(event.OnInitialize, func(args ...any) { c.Tasks.Add(tick, 180) }, "epochal-init-"+id)
++	m := make([]float64, attributes.EndStatType)
++	char.AddAttackMod(character.AttackMod{Base: modifier.NewBase("epochal-4pc", -1), Amount: func(a *info.AttackEvent, _ info.Target) []float64 {
++		if sparks == 0 || a.Info.Element != attributes.Cryo {
++			return nil
++		}
++		m[attributes.CR] = 0.2
++		if a.Info.AttackTag.IsStellar() {
++			m[attributes.CR] = 0.4
++		}
++		return m
++	}})
++	return s, nil
++}
+diff --git a/internal/characters/anastasya/anastasya.go b/internal/characters/anastasya/anastasya.go
+new file mode 100644
+index 0000000..3eca9c9
+--- /dev/null
++++ b/internal/characters/anastasya/anastasya.go
+@@ -0,0 +1,429 @@
++// Package anastasya is an UNOFFICIAL model. Multipliers and effects come from game data; animation
++// timings and particle counts are estimates.
++package anastasya
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/internal/frames"
++	tmpl "github.com/genshinsim/gcsim/internal/template/character"
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++	"github.com/genshinsim/gcsim/pkg/reactable"
++)
++
++func init() { core.RegisterCharFunc(keys.Anastasya, NewChar) }
++
++const (
++	loveKey     = "anastasya-love"
++	honorKey    = "anastasya-honor"
++	newWorldKey = "anastasya-new-world"
++	evernight   = "anastasya-evernight"
++	unsealKey   = "anastasya-unseal"
++	accKey      = "anastasya-accolades"
++	sealKey     = "anastasya-seal"
++	particleKey = "anastasya-particle-icd"
++	c2HonorKey  = "anastasya-c2-honor"
++)
++
++type char struct {
++	*tmpl.Character
++	crownSrc  int
++	honorLeft int
++	doomReady bool
++	triReady  bool
++}
++
++func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
++	c := char{}
++	c.Character = tmpl.NewWithWrapper(s, w)
++	c.EnergyMax = 50
++	c.NormalHitNum = 5
++	c.BurstCon = 3
++	c.SkillCon = 5
++	w.Character = &c
++	return nil
++}
++
++// spear timings (estimates, about 2.9s for a full string)
++var (
++	spearHits   = [][]int{{12}, {10, 20}, {18}, {12, 20, 30}, {18, 28, 42}}
++	spearFrames [][]int
++	bowFrames   [][]int
++	bowHits     = [][]int{{12}, {12}, {14, 22}, {12, 20, 28}, {26}}
++	skillFrames = frames.InitAbilSlice(38)
++	burstFrames = frames.InitAbilSlice(96)
++	doomFrames  = frames.InitAbilSlice(92)
++)
++
++func init() {
++	for i, l := range []int{24, 30, 32, 40, 56} {
++		f := frames.InitNormalCancelSlice(spearHits[i][len(spearHits[i])-1], l+8)
++		f[action.ActionAttack] = l
++		spearFrames = append(spearFrames, f)
++	}
++	for i, l := range []int{24, 26, 36, 40, 62} {
++		f := frames.InitNormalCancelSlice(bowHits[i][len(bowHits[i])-1], l+8)
++		f[action.ActionAttack] = l
++		bowFrames = append(bowFrames, f)
++	}
++	skillFrames[action.ActionSwap] = 34
++	burstFrames[action.ActionSwap] = 90
++}
++
++func (c *char) Init() error {
++	c.stellarInit()
++	c.accoladeInit()
++	c.c2Init()
++	return nil
++}
++
++func (c *char) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
++	if a == action.ActionSkill && (c.doomReady || c.triReady) && c.StatusIsActive(unsealKey) {
++		return true, action.NoFailure
++	}
++	return c.Character.ActionReady(a, p)
++}
++
++func (c *char) radiance() int {
++	if c.StatusIsActive(reactable.PolestarFieldKey) {
++		return 1
++	}
++	if c.StatusIsActive(reactable.RadianceSwirlKey) {
++		return 2
++	}
++	return 0
++}
++
++// stellar builds a hit that counts as Stellar-Conduct (or Stellar Swirl) damage.
++func (c *char) stellar(abil string, tag attacks.AttackTag, sc, ss float64, always bool) (info.AttackInfo, bool) {
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(), Abil: abil, ICDTag: attacks.ICDTagNone, ICDGroup: attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault, Element: attributes.Cryo, IgnoreDefPercent: 1,
++		AdditionalTags: []attacks.AttackTag{tag},
++	}
++	switch c.radiance() {
++	case 2:
++		ai.AttackTag, ai.Mult = attacks.AttackTagDirectStellarSwirl, ss
++		ai.Abil += " (Stellar-Swirl)"
++	case 1:
++		ai.AttackTag, ai.Mult = attacks.AttackTagDirectStellarConduct, sc
++		ai.Abil += " (Stellar-Conduct)"
++	default:
++		if !always {
++			return ai, false
++		}
++		ai.AttackTag, ai.Mult = attacks.AttackTagDirectStellarConduct, sc
++		ai.Abil += " (Stellar-Conduct)"
++	}
++	return ai, true
++}
++
++func (c *char) cryo(abil string, tag attacks.AttackTag, icd attacks.ICDTag, mult float64) info.AttackInfo {
++	return info.AttackInfo{
++		ActorIndex: c.Index(), Abil: abil, AttackTag: tag, ICDTag: icd, ICDGroup: attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault, Element: attributes.Cryo, Durability: 25, Mult: mult,
++	}
++}
++
++func (c *char) area() info.AttackPattern {
++	return combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 6)
++}
++
++func (c *char) particleCB(a info.AttackCB) {
++	if a.Target.Type() != info.TargettableEnemy || c.StatusIsActive(particleKey) {
++		return
++	}
++	c.AddStatus(particleKey, 3*60, true)
++	c.Core.QueueParticle(c.Base.Key.String(), 1, attributes.Cryo, c.ParticleDelay)
++}
++
++func (c *char) honorMult() float64 {
++	if c.Base.Cons >= 2 && c.StatusIsActive(c2HonorKey) {
++		return 1.3
++	}
++	return 1
++}
++
++func (c *char) Attack(p map[string]int) (action.Info, error) {
++	n := c.NormalCounter
++	defer c.AdvanceNormalIndex()
++	if !c.StatusIsActive(honorKey) {
++		for _, h := range bowHits[n] {
++			ai := c.cryo(fmt.Sprintf("Normal %v", n), attacks.AttackTagNormal, attacks.ICDTagNormalAttack, attack[n][c.TalentLvlAttack()])
++			ai.Element = attributes.Physical
++			c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 0.5), h, h+10)
++		}
++		return action.Info{
++			Frames: frames.NewAttackFunc(c.Character, bowFrames), AnimationLength: bowFrames[n][action.InvalidAction],
++			CanQueueAfter: bowHits[n][len(bowHits[n])-1], State: action.NormalAttackState,
++		}, nil
++	}
++	lvl := c.TalentLvlSkill()
++	hits := spearHits[n]
++	for i, h := range hits {
++		last := i == len(hits)-1
++		c.QueueCharTask(func() {
++			if last {
++				if ai, ok := c.stellar(fmt.Sprintf("Blessed Spear %v", n+1), attacks.AttackTagNormal, spearSC[n][lvl], spearSS[n][lvl], false); ok {
++					ai.Mult *= c.honorMult()
++					c.Core.QueueAttack(ai, c.area(), 0, 0, c.particleCB)
++					return
++				}
++			}
++			ai := c.cryo(fmt.Sprintf("Blessed Spear %v", n+1), attacks.AttackTagNormal, attacks.ICDTagNormalAttack, spear[n][lvl]*c.honorMult())
++			c.Core.QueueAttack(ai, c.area(), 0, 0, c.particleCB)
++		}, h)
++	}
++	return action.Info{
++		Frames: frames.NewAttackFunc(c.Character, spearFrames), AnimationLength: spearFrames[n][action.InvalidAction],
++		CanQueueAfter: hits[len(hits)-1], State: action.NormalAttackState,
++	}, nil
++}
++
++// Skill: tap = Blessing of Love, hold=1 = Blessing of Honor. After a Seal ends it becomes the unsealing skill.
++func (c *char) Skill(p map[string]int) (action.Info, error) {
++	if c.StatusIsActive(unsealKey) {
++		if c.doomReady {
++			return c.doomSkill()
++		}
++		if c.triReady {
++			return c.triumphSkill()
++		}
++	}
++	lvl := c.TalentLvlSkill()
++	mult := skillTap[lvl]
++	if p["hold"] == 1 {
++		mult = skillHold[lvl]
++	}
++	c.Core.QueueAttack(c.cryo("Polestar's Divine Judgment", attacks.AttackTagElementalArt, attacks.ICDTagNone, mult), c.area(), 24, 24, c.particleCB)
++	c.QueueCharTask(func() {
++		c.AddStatus(accKey, 20*60, true)
++		if p["hold"] == 1 {
++			c.DeleteStatus(loveKey)
++			c.AddStatus(honorKey, 15*60, true)
++			c.AddStatus(c2HonorKey, 15*60, true)
++			c.ResetNormalCounter()
++			return
++		}
++		c.DeleteStatus(honorKey)
++		c.AddStatus(loveKey, 20*60, false)
++		c.crownSrc = c.Core.F
++		src := c.crownSrc
++		c.Core.Tasks.Add(func() { c.crownTick(src) }, 60)
++	}, 24)
++	c.SetCDWithDelay(action.ActionSkill, 15*60, 20)
++	return action.Info{
++		Frames: frames.NewAbilFunc(skillFrames), AnimationLength: skillFrames[action.InvalidAction],
++		CanQueueAfter: skillFrames[action.ActionSwap], State: action.SkillState,
++	}, nil
++}
++
++func (c *char) crownTick(src int) {
++	if src != c.crownSrc || !c.StatusIsActive(loveKey) {
++		return
++	}
++	lvl := c.TalentLvlSkill()
++	c.Core.QueueAttack(c.cryo("Palestar Crown", attacks.AttackTagElementalArt, attacks.ICDTagElementalArt, crown[lvl]), c.area(), 0, 0, c.particleCB)
++	if ai, ok := c.stellar("Palestar Crown", attacks.AttackTagElementalArt, crownSC[lvl], crownSS[lvl], false); ok {
++		c.Core.QueueAttack(ai, c.area(), 12, 12)
++	} else {
++		c.Core.QueueAttack(c.cryo("Palestar Crown", attacks.AttackTagElementalArt, attacks.ICDTagElementalArt, crown[lvl]), c.area(), 12, 12)
++	}
++	if c.StatusIsActive(newWorldKey) {
++		b := c.TalentLvlBurst()
++		if ai, ok := c.stellar("Palestar Crown (New World)", attacks.AttackTagElementalBurst, crownAddSC[b], crownAddSS[b], true); ok {
++			c.Core.QueueAttack(ai, c.area(), 20, 20)
++		}
++	}
++	c.Core.Tasks.Add(func() { c.crownTick(src) }, 120)
++}
++
++func (c *char) Burst(p map[string]int) (action.Info, error) {
++	lvl := c.TalentLvlBurst()
++	if c.StatusIsActive(honorKey) {
++		// Blessing timer is paused for the 14s the others are Sealed
++		c.ExtendStatus(honorKey, 14*60)
++		c.AddStatus(evernight, 14*60, true)
++		c.AddStatus(sealKey, (14+8)*60, true)
++		c.QueueCharTask(func() {
++			if ai, ok := c.stellar("The Evernight Yields to Dawn", attacks.AttackTagElementalBurst, evernightSC[lvl], evernightSS[lvl], true); ok {
++				ai.Mult *= c.honorMult()
++				c.Core.QueueAttack(ai, c.area(), 0, 0)
++			}
++		}, 70)
++		c.QueueCharTask(func() { c.doomReady = true; c.AddStatus(unsealKey, 8*60, true) }, 14*60)
++	} else {
++		c.Core.QueueAttack(c.cryo("To the New World", attacks.AttackTagElementalBurst, attacks.ICDTagElementalBurst, newWorld[lvl]), c.area(), 70, 70)
++		c.AddStatus(newWorldKey, 20*60, false)
++		c.ExtendStatus(loveKey, 20*60)
++		c.QueueCharTask(func() { c.triReady = true; c.AddStatus(unsealKey, 8*60, false) }, 20*60)
++		if c.Base.Ascension >= 1 {
++			c.AddStatus(sealKey, 28*60, false)
++		}
++		buff := newWorldBuff[lvl]
++		for _, ch := range c.Core.Player.Chars() {
++			ch.AddReactBonusMod(character.ReactBonusMod{
++				Base: modifier.NewBaseWithHitlag(newWorldKey+"-buff", 20*60),
++				Amount: func(ai info.AttackInfo) float64 {
++					if ai.AttackTag.IsStellar() {
++						return buff
++					}
++					return 0
++				},
++			})
++		}
++	}
++	c.ConsumeEnergy(5)
++	c.SetCD(action.ActionBurst, 18*60)
++	return action.Info{
++		Frames: frames.NewAbilFunc(burstFrames), AnimationLength: burstFrames[action.InvalidAction],
++		CanQueueAfter: burstFrames[action.ActionSwap], State: action.BurstState,
++	}, nil
++}
++
++func (c *char) doomSkill() (action.Info, error) {
++	c.doomReady = false
++	lvl := c.TalentLvlBurst()
++	for i := range 5 {
++		c.Core.QueueAttack(c.cryo("Palestar Edict: Doom", attacks.AttackTagElementalBurst, attacks.ICDTagElementalBurst, doom[lvl]*c.honorMult()), c.area(), 12+6*i, 12+6*i)
++	}
++	for i := range 3 {
++		c.QueueCharTask(func() {
++			if ai, ok := c.stellar(fmt.Sprintf("Palestar Edict: Doom %v", i+1), attacks.AttackTagElementalBurst, doomSC[i][lvl], doomSS[i][lvl], true); ok {
++				ai.Mult *= c.honorMult()
++				c.Core.QueueAttack(ai, c.area(), 0, 0)
++			}
++		}, 30+22*i)
++	}
++	return action.Info{
++		Frames: frames.NewAbilFunc(doomFrames), AnimationLength: doomFrames[action.InvalidAction],
++		CanQueueAfter: 80, State: action.SkillState,
++	}, nil
++}
++
++func (c *char) triumphSkill() (action.Info, error) {
++	c.triReady = false
++	lvl := c.TalentLvlBurst()
++	c.QueueCharTask(func() {
++		if ai, ok := c.stellar("Palestar Edict: Triumph", attacks.AttackTagElementalBurst, triumphSC[lvl], triumphSS[lvl], true); ok {
++			c.Core.QueueAttack(ai, c.area(), 0, 0)
++		}
++	}, 30)
++	return action.Info{
++		Frames: frames.NewAbilFunc(skillFrames), AnimationLength: skillFrames[action.InvalidAction],
++		CanQueueAfter: skillFrames[action.ActionSwap], State: action.SkillState,
++	}, nil
++}
++
++func (c *char) stellarInit() {
++	c.Core.Flags.Custom[reactable.StellarConductEnableKey] = 1
++	c.Core.Flags.Custom[reactable.StellarSwirlEnableKey] = 1
++	bonus := func() float64 { return min(c.TotalAtk()/100*0.007, 0.14) }
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		if atk := args[1].(*info.AttackEvent); atk.Info.AttackTag.IsStellarDirect() {
++			atk.Info.BaseDmgBonus += bonus()
++		}
++	}, "anastasya-stellar-base")
++	c.Core.Events.Subscribe(event.OnSpecialReactionContrib, func(args ...any) {
++		if atk := args[1].(*info.AttackEvent); atk.Info.AttackTag.IsStellarReact() {
++			atk.Info.BaseDmgBonus += bonus()
++		}
++	}, "anastasya-stellar-base-reaction")
++}
++
++// Accolades: each member holds 1. Honor seals the others, so Anastasya holds everyone's.
++// Love seals Anastasya, so the others share hers (300% at C1).
++func (c *char) accoladeInit() {
++	if c.Base.Ascension < 1 {
++		return
++	}
++	size := float64(len(c.Core.Player.Chars()))
++	count := func(idx int) float64 {
++		if !c.StatusIsActive(accKey) && !c.StatusIsActive(sealKey) {
++			return 0
++		}
++		n := 1.0
++		if c.StatusIsActive(sealKey) {
++			switch {
++			case c.StatusIsActive(newWorldKey) || c.StatusIsActive(loveKey):
++				if idx != c.Index() && size > 1 {
++					m := 1.0
++					if c.Base.Cons >= 1 {
++						m = 3
++					}
++					n += m / (size - 1)
++				}
++			case idx == c.Index():
++				n = size
++			case c.Base.Cons < 1:
++				n = 0
++			}
++		}
++		if c.Base.Cons >= 4 {
++			n *= 1.3
++		}
++		return n
++	}
++	for _, ch := range c.Core.Player.Chars() {
++		m := make([]float64, attributes.EndStatType)
++		idx, isCryo := ch.Index(), ch.Base.Element == attributes.Cryo
++		ch.AddStatMod(character.StatMod{
++			Base: modifier.NewBase(accKey+"-cd", -1), AffectedStat: attributes.CD,
++			Amount: func() []float64 { m[attributes.CD] = 0.12 * count(idx); return m },
++		})
++		if c.Base.Cons < 1 {
++			continue
++		}
++		m2 := make([]float64, attributes.EndStatType)
++		stat, val := attributes.EM, 60.0
++		if isCryo {
++			stat, val = attributes.ATKP, 0.15
++		}
++		ch.AddStatMod(character.StatMod{
++			Base: modifier.NewBase(accKey+"-c1", -1), AffectedStat: stat,
++			Amount: func() []float64 { m2[stat] = val * count(idx); return m2 },
++		})
++	}
++}
++
++func (c *char) c2Init() {
++	if c.Base.Cons < 2 {
++		return
++	}
++	c.Core.Events.Subscribe(event.OnApplyAttack, func(args ...any) {
++		atk := args[0].(*info.AttackEvent)
++		if !atk.Info.AttackTag.IsStellarDirect() {
++			return
++		}
++		atk.Info.Elevation += 0.05
++		if c.Base.Cons >= 6 {
++			if c.StatusIsActive(loveKey) {
++				atk.Info.Elevation += 0.1
++			} else if atk.Info.ActorIndex == c.Index() && c.StatusIsActive(honorKey) {
++				atk.Info.Elevation += 0.2
++			}
++		}
++	}, "anastasya-c2-elevation")
++	cd := make([]float64, attributes.EndStatType)
++	cd[attributes.CD] = 0.5
++	for _, ch := range c.Core.Player.Chars() {
++		ch.AddAttackMod(character.AttackMod{
++			Base: modifier.NewBase("anastasya-c2-love", -1),
++			Amount: func(a *info.AttackEvent, _ info.Target) []float64 {
++				if c.StatusIsActive(loveKey) && a.Info.AttackTag.IsStellar() {
++					return cd
++				}
++				return nil
++			},
++		})
++	}
++}
+diff --git a/internal/characters/anastasya/talents.go b/internal/characters/anastasya/talents.go
+new file mode 100644
+index 0000000..5920959
+--- /dev/null
++++ b/internal/characters/anastasya/talents.go
+@@ -0,0 +1,25 @@
++package anastasya
++
++var (
++	attack = [][]float64{{0.396193, 0.428442, 0.46069, 0.506759, 0.539007, 0.575862, 0.626538, 0.677214, 0.72789, 0.783173, 0.838456, 0.893739, 0.949021, 1.004304, 1.059587}, {0.402936, 0.435733, 0.46853, 0.515383, 0.54818, 0.585662, 0.637201, 0.688739, 0.740277, 0.796501, 0.852725, 0.908948, 0.965172, 1.021395, 1.077619}, {0.25247, 0.27302, 0.29357, 0.322927, 0.343477, 0.366962, 0.399255, 0.431548, 0.463841, 0.499069, 0.534297, 0.569526, 0.604754, 0.639983, 0.675211}, {0.18318, 0.19809, 0.213, 0.2343, 0.24921, 0.26625, 0.28968, 0.31311, 0.33654, 0.3621, 0.38766, 0.41322, 0.43878, 0.46434, 0.4899}, {0.657135, 0.710622, 0.76411, 0.840521, 0.894009, 0.955137, 1.03919, 1.123242, 1.207294, 1.298987, 1.39068, 1.482373, 1.574067, 1.66576, 1.757453}}
++	aimFull = []float64{1.24, 1.333, 1.426, 1.55, 1.643, 1.736, 1.86, 1.984, 2.108, 2.232, 2.356, 2.48, 2.635, 2.79, 2.945}
++	skillTap = []float64{1.182, 1.27065, 1.3593, 1.4775, 1.56615, 1.6548, 1.773, 1.8912, 2.0094, 2.1276, 2.2458, 2.364, 2.51175, 2.6595, 2.80725}
++	skillHold = []float64{1.576, 1.6942, 1.8124, 1.97, 2.0882, 2.2064, 2.364, 2.5216, 2.6792, 2.8368, 2.9944, 3.152, 3.349, 3.546, 3.743}
++	crown = []float64{0.64, 0.688, 0.736, 0.8, 0.848, 0.896, 0.96, 1.024, 1.088, 1.152, 1.216, 1.28, 1.36, 1.44, 1.52}
++	crownSC = []float64{0.336, 0.3612, 0.3864, 0.42, 0.4452, 0.4704, 0.504, 0.5376, 0.5712, 0.6048, 0.6384, 0.672, 0.714, 0.756, 0.798}
++	crownSS = []float64{0.504, 0.5418, 0.5796, 0.63, 0.6678, 0.7056, 0.756, 0.8064, 0.8568, 0.9072, 0.9576, 1.008, 1.071, 1.134, 1.197}
++	spear = [][]float64{{0.626984, 0.674008, 0.721032, 0.78373, 0.830754, 0.877778, 0.940476, 1.003174, 1.065873, 1.128571, 1.19127, 1.253968, 1.332341, 1.410714, 1.489087}, {0.328488, 0.353125, 0.377761, 0.41061, 0.435247, 0.459883, 0.492732, 0.525581, 0.55843, 0.591278, 0.624127, 0.656976, 0.698037, 0.739098, 0.780159}, {0.797496, 0.857308, 0.91712, 0.99687, 1.056682, 1.116494, 1.196244, 1.275994, 1.355743, 1.435493, 1.515242, 1.594992, 1.694679, 1.794366, 1.894053}, {0.294176, 0.316239, 0.338302, 0.36772, 0.389783, 0.411846, 0.441264, 0.470682, 0.500099, 0.529517, 0.558934, 0.588352, 0.625124, 0.661896, 0.698668}, {0.354328, 0.380903, 0.407477, 0.44291, 0.469485, 0.496059, 0.531492, 0.566925, 0.602358, 0.63779, 0.673223, 0.708656, 0.752947, 0.797238, 0.841529}}
++	spearSC = [][]float64{{0.433362, 0.465864, 0.498366, 0.541702, 0.574204, 0.606706, 0.650042, 0.693379, 0.736715, 0.780051, 0.823387, 0.866723, 0.920893, 0.975064, 1.029234}, {0.454093, 0.48815, 0.522207, 0.567616, 0.601673, 0.63573, 0.681139, 0.726548, 0.771958, 0.817367, 0.862776, 0.908186, 0.964947, 1.021709, 1.07847}, {0.551219, 0.592561, 0.633902, 0.689024, 0.730365, 0.771707, 0.826829, 0.881951, 0.937073, 0.992195, 1.047316, 1.102438, 1.171341, 1.240243, 1.309146}, {0.630021, 0.677273, 0.724525, 0.787527, 0.834778, 0.88203, 0.945032, 1.008034, 1.071036, 1.134038, 1.197041, 1.260043, 1.338795, 1.417548, 1.496301}, {0.768709, 0.826363, 0.884016, 0.960887, 1.01854, 1.076193, 1.153064, 1.229935, 1.306806, 1.383677, 1.460548, 1.537419, 1.633507, 1.729596, 1.825685}}
++	spearSS = [][]float64{{0.650042, 0.698796, 0.747549, 0.812553, 0.861306, 0.910059, 0.975064, 1.040068, 1.105072, 1.170076, 1.235081, 1.300085, 1.38134, 1.462595, 1.543851}, {0.681139, 0.732225, 0.78331, 0.851424, 0.902509, 0.953595, 1.021709, 1.089823, 1.157937, 1.226051, 1.294164, 1.362278, 1.447421, 1.532563, 1.617706}, {0.826829, 0.888841, 0.950853, 1.033536, 1.095548, 1.15756, 1.240243, 1.322926, 1.405609, 1.488292, 1.570975, 1.653658, 1.757011, 1.860365, 1.963718}, {0.945032, 1.015909, 1.086787, 1.18129, 1.252167, 1.323045, 1.417548, 1.512051, 1.606554, 1.701058, 1.795561, 1.890064, 2.008193, 2.126322, 2.244451}, {1.153064, 1.239544, 1.326024, 1.44133, 1.52781, 1.61429, 1.729596, 1.844902, 1.960209, 2.075515, 2.190822, 2.306128, 2.450261, 2.594394, 2.738527}}
++	newWorld = []float64{2.004, 2.1543, 2.3046, 2.505, 2.6553, 2.8056, 3.006, 3.2064, 3.4068, 3.6072, 3.8076, 4.008, 4.2585, 4.509, 4.7595}
++	newWorldBuff = []float64{0.165, 0.18, 0.195, 0.21, 0.225, 0.24, 0.255, 0.27, 0.285, 0.3, 0.318, 0.336, 0.354, 0.372, 0.39}
++	crownAddSC = []float64{0.112, 0.1204, 0.1288, 0.14, 0.1484, 0.1568, 0.168, 0.1792, 0.1904, 0.2016, 0.2128, 0.224, 0.238, 0.252, 0.266}
++	crownAddSS = []float64{0.168, 0.1806, 0.1932, 0.21, 0.2226, 0.2352, 0.252, 0.2688, 0.2856, 0.3024, 0.3192, 0.336, 0.357, 0.378, 0.399}
++	triumphSC = []float64{2.226667, 2.393667, 2.560667, 2.783333, 2.950333, 3.117333, 3.34, 3.562667, 3.785333, 4.008, 4.230667, 4.453333, 4.731667, 5.01, 5.288333}
++	triumphSS = []float64{3.34, 3.5905, 3.841, 4.175, 4.4255, 4.676, 5.01, 5.344, 5.678, 6.012, 6.346, 6.68, 7.0975, 7.515, 7.9325}
++	evernightSC = []float64{3.117333, 3.351133, 3.584933, 3.896667, 4.130467, 4.364267, 4.676, 4.987733, 5.299467, 5.6112, 5.922933, 6.234667, 6.624333, 7.014, 7.403667}
++	evernightSS = []float64{4.676, 5.0267, 5.3774, 5.845, 6.1957, 6.5464, 7.014, 7.4816, 7.9492, 8.4168, 8.8844, 9.352, 9.9365, 10.521, 11.1055}
++	doom = []float64{0.2672, 0.28724, 0.30728, 0.334, 0.35404, 0.37408, 0.4008, 0.42752, 0.45424, 0.48096, 0.50768, 0.5344, 0.5678, 0.6012, 0.6346}
++	doomSC = [][]float64{{0.668, 0.7181, 0.7682, 0.835, 0.8851, 0.9352, 1.002, 1.0688, 1.1356, 1.2024, 1.2692, 1.336, 1.4195, 1.503, 1.5865}, {1.113333, 1.196833, 1.280333, 1.391667, 1.475167, 1.558667, 1.67, 1.781333, 1.892667, 2.004, 2.115333, 2.226667, 2.365833, 2.505, 2.644167}, {1.558667, 1.675567, 1.792467, 1.948333, 2.065233, 2.182133, 2.338, 2.493867, 2.649733, 2.8056, 2.961467, 3.117333, 3.312167, 3.507, 3.701833}}
++	doomSS = [][]float64{{1.002, 1.07715, 1.1523, 1.2525, 1.32765, 1.4028, 1.503, 1.6032, 1.7034, 1.8036, 1.9038, 2.004, 2.12925, 2.2545, 2.37975}, {1.67, 1.79525, 1.9205, 2.0875, 2.21275, 2.338, 2.505, 2.672, 2.839, 3.006, 3.173, 3.34, 3.54875, 3.7575, 3.96625}, {2.338, 2.51335, 2.6887, 2.9225, 3.09785, 3.2732, 3.507, 3.7408, 3.9746, 4.2084, 4.4422, 4.676, 4.96825, 5.2605, 5.55275}}
++)
+diff --git a/internal/characters/danica/danica.go b/internal/characters/danica/danica.go
+new file mode 100644
+index 0000000..588cdc2
+--- /dev/null
++++ b/internal/characters/danica/danica.go
+@@ -0,0 +1,279 @@
++// Package danica is an UNOFFICIAL model. Multipliers and effects come from game data; animation
++// timings, particle counts and Will to Cleanse gain are estimates.
++package danica
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/internal/frames"
++	tmpl "github.com/genshinsim/gcsim/internal/template/character"
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/enemy"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++	"github.com/genshinsim/gcsim/pkg/reactable"
++)
++
++func init() { core.RegisterCharFunc(keys.Danica, NewChar) }
++
++const (
++	anchorKey   = "danica-anchor"
++	guardKey    = "danica-royal-guard"
++	burstKey    = "danica-burst"
++	coordICD    = "danica-coord-icd"
++	willICD     = "danica-will-icd"
++	particleICD = "danica-particle-icd"
++	willMax     = 100
++	willPerHit  = 10
++)
++
++type char struct {
++	*tmpl.Character
++	will      int
++	anchorSrc int
++	c2Used    bool
++}
++
++var (
++	naHits      = [][]int{{16}, {18}, {14, 28}, {30}}
++	naFrames    [][]int
++	skillFrames = frames.InitAbilSlice(36)
++	burstFrames = frames.InitAbilSlice(104)
++)
++
++func init() {
++	for i, l := range []int{32, 34, 46, 66} {
++		f := frames.InitNormalCancelSlice(naHits[i][len(naHits[i])-1], l+8)
++		f[action.ActionAttack] = l
++		naFrames = append(naFrames, f)
++	}
++	skillFrames[action.ActionSwap] = 32
++	burstFrames[action.ActionSwap] = 98
++}
++
++func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
++	c := char{}
++	c.Character = tmpl.NewWithWrapper(s, w)
++	c.EnergyMax = 60
++	c.NormalHitNum = 4
++	c.BurstCon = 3
++	c.SkillCon = 5
++	w.Character = &c
++	return nil
++}
++
++func (c *char) hit(abil string, tag attacks.AttackTag, icd attacks.ICDTag, mult float64) info.AttackInfo {
++	return info.AttackInfo{
++		ActorIndex: c.Index(), Abil: abil, AttackTag: tag, ICDTag: icd, ICDGroup: attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeBlunt, Element: attributes.Electro, Durability: 25, Mult: mult,
++	}
++}
++
++func (c *char) sc(abil string, mult float64) info.AttackInfo {
++	return info.AttackInfo{
++		ActorIndex: c.Index(), Abil: abil + " (Stellar-Conduct)", AttackTag: attacks.AttackTagDirectStellarConduct,
++		ICDTag: attacks.ICDTagNone, ICDGroup: attacks.ICDGroupDefault, StrikeType: attacks.StrikeTypeDefault,
++		Element: attributes.Electro, Mult: mult, IgnoreDefPercent: 1,
++	}
++}
++
++func (c *char) area() info.AttackPattern {
++	return combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 6)
++}
++
++func (c *char) Init() error {
++	c.Core.Flags.Custom[reactable.StellarConductEnableKey] = 1
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.AttackTag == attacks.AttackTagDirectStellarConduct {
++			atk.Info.BaseDmgBonus += min(c.TotalAtk()/100*0.007, 0.14)
++		}
++	}, "danica-stellar-base")
++	c.Core.Events.Subscribe(event.OnEnemyDamage, c.onHit, "danica-anchor")
++	c.Core.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
++		prev, next := args[0].(int), args[1].(int)
++		if next == c.Index() && c.will >= willMax && c.StatusIsActive(anchorKey) {
++			c.protect()
++		}
++		_ = prev
++	}, "danica-swap")
++	// Rite to Cleanse the World: party ATK in Royal Guard form
++	for _, ch := range c.Core.Player.Chars() {
++		m := make([]float64, attributes.EndStatType)
++		ch.AddStatMod(character.StatMod{
++			Base: modifier.NewBase("danica-guard-atk", -1), AffectedStat: attributes.ATK,
++			Extra: true,
++			Amount: func() []float64 {
++				if !c.StatusIsActive(guardKey) || !c.StatusIsActive(burstKey) {
++					return nil
++				}
++				l := c.TalentLvlBurst()
++				st := c.Stat(attributes.ATKP)
++				v := min(burstAtk[l]*c.Stat(attributes.BaseATK)*(1+st), burstAtkMax[l])
++				if c.Base.Cons >= 1 {
++					v *= 2
++				}
++				m[attributes.ATK] = v
++				return m
++			},
++		})
++	}
++	if c.Base.Ascension >= 4 {
++		m := make([]float64, attributes.EndStatType)
++		m[attributes.ATKP] = 0.2
++		c.AddStatMod(character.StatMod{
++			Base: modifier.NewBase("danica-a4", -1), AffectedStat: attributes.ATKP,
++			Amount: func() []float64 {
++				if c.StatusIsActive(guardKey) {
++					return m
++				}
++				return nil
++			},
++		})
++	}
++	if c.Base.Cons >= 6 {
++		c.Core.Events.Subscribe(event.OnApplyAttack, func(args ...any) {
++			atk := args[0].(*info.AttackEvent)
++			if atk.Info.AttackTag == attacks.AttackTagDirectStellarConduct && c.StatusIsActive(anchorKey) {
++				atk.Info.Elevation += 0.15
++			}
++		}, "danica-c6")
++	}
++	return nil
++}
++
++func (c *char) onHit(args ...any) {
++	atk := args[1].(*info.AttackEvent)
++	if _, ok := args[0].(*enemy.Enemy); !ok || !c.StatusIsActive(anchorKey) {
++		return
++	}
++	active := c.Core.Player.Active()
++	if atk.Info.ActorIndex != active || active == c.Index() {
++		return
++	}
++	if atk.Info.Element != attributes.Electro && atk.Info.Element != attributes.Cryo {
++		return
++	}
++	if !c.StatusIsActive(willICD) {
++		c.AddStatus(willICD, 18, false)
++		c.will = min(c.will+willPerHit, willMax)
++	}
++	if !c.StatusIsActive(coordICD) {
++		c.AddStatus(coordICD, 90, false)
++		c.Core.QueueAttack(c.hit("Storm Anchor (Coordinated)", attacks.AttackTagElementalArt, attacks.ICDTagNone, coord[c.TalentLvlSkill()]), c.area(), 10, 10, c.particleCB)
++	}
++}
++
++func (c *char) particleCB(a info.AttackCB) {
++	if a.Target.Type() != info.TargettableEnemy || c.StatusIsActive(particleICD) {
++		return
++	}
++	c.AddStatus(particleICD, 3*60, false)
++	c.Core.QueueParticle(c.Base.Key.String(), 1, attributes.Electro, c.ParticleDelay)
++}
++
++// protect is the special skill used when swapping in with full Will to Cleanse.
++func (c *char) protect() {
++	c.will = 0
++	c.AddStatus(guardKey, 25*60, false)
++	c.Core.QueueAttack(c.sc("Will to Protect", protectSC[c.TalentLvlSkill()]), c.area(), 20, 20)
++	if c.Base.Cons >= 1 && !c.StatusIsActive("danica-c1-icd") {
++		c.AddStatus("danica-c1-icd", 14*60, true)
++		c.AddEnergy("danica-c1", 20)
++	}
++}
++
++func (c *char) Attack(p map[string]int) (action.Info, error) {
++	n := c.NormalCounter
++	defer c.AdvanceNormalIndex()
++	for _, h := range naHits[n] {
++		ai := c.hit(fmt.Sprintf("Normal %v", n), attacks.AttackTagNormal, attacks.ICDTagNormalAttack, attack[n][c.TalentLvlAttack()])
++		ai.Element = attributes.Physical
++		if c.StatusIsActive(anchorKey) {
++			ai.Element, ai.Mult = attributes.Electro, anchorNA[n][c.TalentLvlSkill()]
++			c.QueueCharTask(func() { c.will = min(c.will+willPerHit, willMax) }, h)
++		}
++		c.Core.QueueAttack(ai, c.area(), h, h, c.particleCB)
++	}
++	return action.Info{
++		Frames: frames.NewAttackFunc(c.Character, naFrames), AnimationLength: naFrames[n][action.InvalidAction],
++		CanQueueAfter: naHits[n][len(naHits[n])-1], State: action.NormalAttackState,
++	}, nil
++}
++
++func (c *char) Skill(p map[string]int) (action.Info, error) {
++	c.Core.QueueAttack(c.hit("Scouring Anchor", attacks.AttackTagElementalArt, attacks.ICDTagNone, skill[c.TalentLvlSkill()]), c.area(), 20, 20, c.particleCB)
++	c.QueueCharTask(func() {
++		if c.StatusIsActive(anchorKey) {
++			return
++		}
++		c.AddStatus(anchorKey, 25*60, false)
++		c.anchorSrc = c.Core.F
++		c.shred(c.anchorSrc)
++		if c.Base.Cons >= 2 {
++			c.protect()
++		}
++	}, 20)
++	c.SetCDWithDelay(action.ActionSkill, 18*60, 18)
++	return action.Info{
++		Frames: frames.NewAbilFunc(skillFrames), AnimationLength: skillFrames[action.InvalidAction],
++		CanQueueAfter: skillFrames[action.ActionSwap], State: action.SkillState,
++	}, nil
++}
++
++func (c *char) shred(src int) {
++	if src != c.anchorSrc || !c.StatusIsActive(anchorKey) || c.Base.Ascension < 1 {
++		return
++	}
++	c.Core.Tasks.Add(func() { c.shred(src) }, 30)
++	el, cr := -0.15, 0.0
++	if c.StatusIsActive(reactable.PolestarFieldKey) {
++		el, cr = -0.30, -0.30
++	}
++	for _, t := range c.Core.Combat.EnemiesWithinArea(combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 10), nil) {
++		e, ok := t.(*enemy.Enemy)
++		if !ok {
++			continue
++		}
++		e.AddResistMod(info.ResistMod{Base: modifier.NewBaseWithHitlag("danica-a1-electro", 60), Ele: attributes.Electro, Value: el})
++		if cr != 0 {
++			e.AddResistMod(info.ResistMod{Base: modifier.NewBaseWithHitlag("danica-a1-cryo", 60), Ele: attributes.Cryo, Value: cr})
++		}
++	}
++}
++
++func (c *char) Burst(p map[string]int) (action.Info, error) {
++	l := c.TalentLvlBurst()
++	c.AddStatus(burstKey, 20*60, false)
++	for i, h := range []int{40, 52, 62, 72, 90} {
++		mult := burst234[l]
++		sc := 0.0
++		switch i {
++		case 0:
++			mult, sc = burst1[l], burst1SC[l]
++		case 4:
++			mult, sc = burst5[l], burst5SC[l]
++		}
++		c.Core.QueueAttack(c.hit("Rite to Cleanse the World", attacks.AttackTagElementalBurst, attacks.ICDTagElementalBurst, mult), c.area(), h, h)
++		if sc > 0 {
++			c.QueueCharTask(func() {
++				if c.StatusIsActive(reactable.PolestarFieldKey) {
++					c.Core.QueueAttack(c.sc("Rite to Cleanse the World", sc), c.area(), 0, 0)
++				}
++			}, h+2)
++		}
++	}
++	c.ConsumeEnergy(5)
++	c.SetCD(action.ActionBurst, 18*60)
++	return action.Info{
++		Frames: frames.NewAbilFunc(burstFrames), AnimationLength: burstFrames[action.InvalidAction],
++		CanQueueAfter: burstFrames[action.ActionSwap], State: action.BurstState,
++	}, nil
++}
+diff --git a/internal/characters/danica/talents.go b/internal/characters/danica/talents.go
+new file mode 100644
+index 0000000..c1ac270
+--- /dev/null
++++ b/internal/characters/danica/talents.go
+@@ -0,0 +1,20 @@
++package danica
++
++var (
++	attack = [][]float64{{0.635007, 0.686693, 0.73838, 0.812218, 0.863905, 0.922975, 1.004197, 1.085419, 1.16664, 1.255246, 1.343852, 1.432457, 1.521063, 1.609668, 1.698274}, {0.580896, 0.628178, 0.67546, 0.743006, 0.790288, 0.844325, 0.918626, 0.992926, 1.067227, 1.148282, 1.229337, 1.310392, 1.391448, 1.472503, 1.553558}, {0.378817, 0.409651, 0.440485, 0.484534, 0.515367, 0.550606, 0.59906, 0.647513, 0.695966, 0.748825, 0.801683, 0.854541, 0.907399, 0.960257, 1.013116}, {0.928293, 1.003851, 1.07941, 1.187351, 1.26291, 1.349263, 1.467998, 1.586733, 1.705468, 1.834997, 1.964526, 2.094055, 2.223585, 2.353114, 2.482643}}
++	skill = []float64{0.42752, 0.459584, 0.491648, 0.5344, 0.566464, 0.598528, 0.64128, 0.684032, 0.726784, 0.769536, 0.812288, 0.85504, 0.90848, 0.96192, 1.01536}
++	protectSC = []float64{0.6784, 0.72928, 0.78016, 0.848, 0.89888, 0.94976, 1.0176, 1.08544, 1.15328, 1.22112, 1.28896, 1.3568, 1.4416, 1.5264, 1.6112}
++	purgeSC = []float64{0.79808, 0.857936, 0.917792, 0.9976, 1.057456, 1.117312, 1.19712, 1.276928, 1.356736, 1.436544, 1.516352, 1.59616, 1.69592, 1.79568, 1.89544}
++	coord = []float64{0.3808, 0.40936, 0.43792, 0.476, 0.50456, 0.53312, 0.5712, 0.60928, 0.64736, 0.68544, 0.72352, 0.7616, 0.8092, 0.8568, 0.9044}
++	shieldAtk = []float64{2.33472, 2.509824, 2.684928, 2.9184, 3.093504, 3.268608, 3.50208, 3.735552, 3.969024, 4.202496, 4.435968, 4.66944, 4.96128, 5.25312, 5.54496}
++	shieldFlat = []float64{1463.7135, 1610.1051, 1768.6962, 1939.4865, 2122.476, 2317.665, 2525.0532, 2744.6406, 2976.4275, 3220.4138, 3476.599, 3744.984, 4025.568, 4318.3516, 4623.334}
++	anchorNA = [][]float64{{0.73672, 0.791974, 0.847228, 0.9209, 0.976154, 1.031408, 1.10508, 1.178752, 1.252424, 1.326096, 1.399768, 1.47344, 1.56553, 1.65762, 1.74971}, {0.673944, 0.72449, 0.775036, 0.84243, 0.892976, 0.943522, 1.010916, 1.07831, 1.145705, 1.213099, 1.280494, 1.347888, 1.432131, 1.516374, 1.600617}, {0.439492, 0.472454, 0.505416, 0.549365, 0.582327, 0.615289, 0.659238, 0.703187, 0.747136, 0.791086, 0.835035, 0.878984, 0.93392, 0.988857, 1.043794}, {1.076984, 1.157758, 1.238532, 1.34623, 1.427004, 1.507778, 1.615476, 1.723174, 1.830873, 1.938571, 2.04627, 2.153968, 2.288591, 2.423214, 2.557837}}
++	burst1 = []float64{0.74784, 0.803928, 0.860016, 0.9348, 0.990888, 1.046976, 1.12176, 1.196544, 1.271328, 1.346112, 1.420896, 1.49568, 1.58916, 1.68264, 1.77612}
++	burst1SC = []float64{0.44216, 0.475322, 0.508484, 0.5527, 0.585862, 0.619024, 0.66324, 0.707456, 0.751672, 0.795888, 0.840104, 0.88432, 0.93959, 0.99486, 1.05013}
++	burst234 = []float64{0.11808, 0.126936, 0.135792, 0.1476, 0.156456, 0.165312, 0.17712, 0.188928, 0.200736, 0.212544, 0.224352, 0.23616, 0.25092, 0.26568, 0.28044}
++	burst5 = []float64{0.86592, 0.930864, 0.995808, 1.0824, 1.147344, 1.212288, 1.29888, 1.385472, 1.472064, 1.558656, 1.645248, 1.73184, 1.84008, 1.94832, 2.05656}
++	burst5SC = []float64{0.66296, 0.712682, 0.762404, 0.8287, 0.878422, 0.928144, 0.99444, 1.060736, 1.127032, 1.193328, 1.259624, 1.32592, 1.40879, 1.49166, 1.57453}
++	burstAtk = []float64{0.055, 0.06, 0.065, 0.07, 0.075, 0.08, 0.085, 0.09, 0.095, 0.1, 0.106, 0.112, 0.118, 0.124, 0.13}
++	burstAtkMax = []float64{220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 424, 448, 472, 496, 520}
++	burstPurge = []float64{0.3904, 0.41968, 0.44896, 0.488, 0.51728, 0.54656, 0.5856, 0.62464, 0.66368, 0.70272, 0.74176, 0.7808, 0.8296, 0.8784, 0.9272}
++)
+diff --git a/internal/weapons/bow/silverdawn/silverdawn.go b/internal/weapons/bow/silverdawn/silverdawn.go
+new file mode 100644
+index 0000000..b350df3
+--- /dev/null
++++ b/internal/weapons/bow/silverdawn/silverdawn.go
+@@ -0,0 +1,66 @@
++package silverdawn
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++func init() { core.RegisterWeaponFunc(keys.Silverdawn, NewWeapon) }
++
++type Weapon struct{ Index int }
++
++func (w *Weapon) SetIndex(idx int) { w.Index = idx }
++func (w *Weapon) Init() error      { return nil }
++
++func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
++	const key = "silverdawn-buff"
++	v := 0.28 + 0.12*float64(p.Refine)
++	atk := make([]float64, attributes.EndStatType)
++	atk[attributes.ATKP] = v
++	cd := make([]float64, attributes.EndStatType)
++	cd[attributes.CD] = v
++	ext := 0
++	id := char.Base.Key.String()
++	char.AddStatMod(character.StatMod{Base: modifier.NewBase("silverdawn-atk", -1), AffectedStat: attributes.ATKP, Amount: func() []float64 {
++		if char.StatusIsActive(key) {
++			return atk
++		}
++		return nil
++	}})
++	char.AddAttackMod(character.AttackMod{Base: modifier.NewBase("silverdawn-cd", -1), Amount: func(a *info.AttackEvent, _ info.Target) []float64 {
++		if char.StatusIsActive(key) && a.Info.AttackTag.IsStellar() {
++			return cd
++		}
++		return nil
++	}})
++	start := func(args ...any) {
++		if c.Player.Active() != char.Index() {
++			return
++		}
++		ext = 0
++		char.AddStatus(key, 6*60, true)
++	}
++	c.Events.Subscribe(event.OnSkill, start, "silverdawn-skill-"+id)
++	c.Events.Subscribe(event.OnBurst, start, "silverdawn-burst-"+id)
++	c.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
++		a := args[1].(*info.AttackEvent)
++		if a.Info.ActorIndex != char.Index() || !a.Info.AttackTag.IsStellar() {
++			return
++		}
++		if char.StatusIsActive(key) && ext < 8 && !char.StatusIsActive("silverdawn-ext-icd") {
++			ext++
++			char.AddStatus("silverdawn-ext-icd", 6, true)
++			char.ExtendStatus(key, 3*60)
++		}
++		if !char.StatusIsActive("silverdawn-energy-icd") {
++			char.AddStatus("silverdawn-energy-icd", 18*60, true)
++			char.AddEnergy("silverdawn", 9.5+0.5*float64(p.Refine))
++		}
++	}, "silverdawn-dmg-"+id)
++	return &Weapon{}, nil
++}
+diff --git a/internal/weapons/claymore/torrentsofspring/torrentsofspring.go b/internal/weapons/claymore/torrentsofspring/torrentsofspring.go
+new file mode 100644
+index 0000000..506f83c
+--- /dev/null
++++ b/internal/weapons/claymore/torrentsofspring/torrentsofspring.go
+@@ -0,0 +1,59 @@
++package torrentsofspring
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++func init() { core.RegisterWeaponFunc(keys.TorrentsOfSpring, NewWeapon) }
++
++type Weapon struct{ Index int }
++
++func (w *Weapon) SetIndex(idx int) { w.Index = idx }
++func (w *Weapon) Init() error      { return nil }
++
++func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
++	const base, extra = "torrents-measure", "torrents-measure-extra"
++	r := float64(p.Refine)
++	atkV, scV := 0.12+0.04*r, 0.15+0.05*r
++	m := make([]float64, attributes.EndStatType)
++	id := char.Base.Key.String()
++	char.AddStatMod(character.StatMod{Base: modifier.NewBase("torrents-atk", -1), AffectedStat: attributes.ATKP, Amount: func() []float64 {
++		m[attributes.ATKP] = atkV
++		if char.StatusIsActive(base) && char.StatusIsActive(extra) {
++			m[attributes.ATKP] = 2 * atkV
++		}
++		return m
++	}})
++	c.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
++		a := args[1].(*info.AttackEvent)
++		if a.Info.ActorIndex != char.Index() || a.Info.Element != attributes.Electro {
++			return
++		}
++		char.AddStatus(base, 15*60, false)
++		if a.Info.AttackTag == attacks.AttackTagDirectStellarConduct || a.Reacted {
++			char.AddStatus(extra, 15*60, false)
++		}
++	}, "torrents-"+id)
++	c.Events.Subscribe(event.OnInitialize, func(args ...any) {
++		for _, ch := range c.Player.Chars() {
++			idx := ch.Index()
++			ch.AddReactBonusMod(character.ReactBonusMod{Base: modifier.NewBase("torrents-sc-"+id, -1), Amount: func(ai info.AttackInfo) float64 {
++				if ai.AttackTag != attacks.AttackTagDirectStellarConduct || c.Player.Active() != idx || !char.StatusIsActive(base) {
++					return 0
++				}
++				if char.StatusIsActive(extra) {
++					return 2 * scV
++				}
++				return scV
++			}})
++		}
++	}, "torrents-init-"+id)
++	return &Weapon{}, nil
++}
+diff --git a/pkg/catalog/artifact.dm.go b/pkg/catalog/artifact.dm.go
+index f8ed862..0ad5242 100644
+--- a/pkg/catalog/artifact.dm.go
++++ b/pkg/catalog/artifact.dm.go
+@@ -152,6 +152,7 @@ var ArtifactMap = map[keys.Set]*model.ArtifactData{
+ 			Circlet: "UI_RelicIcon_15027_3",
+ 		},
+ 	},
++	keys.EpochalAdvent: {SetId: 15099, TextMapId: 1, Key: "epochaladvent", ImageNames: &model.ArtifactImageData{}},
+ 	keys.DisenchantmentInDeepShadow: {
+ 		SetId:     15046,
+ 		TextMapId: 1086878883,
+diff --git a/pkg/catalog/character.dm.go b/pkg/catalog/character.dm.go
+index d48463a..cf72087 100644
+--- a/pkg/catalog/character.dm.go
++++ b/pkg/catalog/character.dm.go
+@@ -13688,6 +13688,96 @@ var CharacterMap = map[keys.Char]*model.AvatarData{
+ 			BurstEnergyCost: 60.0,
+ 		},
+ 	},
++	keys.Anastasya: {
++		Id: 10000199, Key: "anastasya", Rarity: model.QualityType_QUALITY_ORANGE, Body: model.BodyType_BODY_LADY, Region: model.AssocType_ASSOC_TYPE_SNEZHNAYA_STAR,
++		Element: model.ElementType_Ice, WeaponClass: model.WeaponType_WEAPON_BOW, IconName: "UI_AvatarIcon_Anastasya",
++		Stats: &model.AvatarStatsData{BaseHp: 991.4528, BaseAtk: 27.7438, BaseDef: 60.60779,
++			HpCurve: model.GrowCurveType_GROW_CURVE_HP_S5, AtkCurve: model.GrowCurveType_GROW_CURVE_ATTACK_S5, DefCruve: model.GrowCurveType_GROW_CURVE_HP_S5,
++			PromoData: []*model.PromotionData{
++				{MaxLevel: 20},
++				{MaxLevel: 40, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 850.0811},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 51.9669},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 23.786062},
++				}},
++				{MaxLevel: 50, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 1454.0862},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 88.89075},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 40.686684},
++					{PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT, Value: 0.096},
++				}},
++				{MaxLevel: 60, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 2259.4263},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 138.12254},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 63.220848},
++					{PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT, Value: 0.192},
++				}},
++				{MaxLevel: 70, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 2863.4312},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 175.0464},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 80.121475},
++					{PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT, Value: 0.192},
++				}},
++				{MaxLevel: 80, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 3467.4363},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 211.97025},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 97.022095},
++					{PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT, Value: 0.288},
++				}},
++				{MaxLevel: 90, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 4071.4412},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 248.8941},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 113.922714},
++					{PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT, Value: 0.384},
++				}},
++			}},
++		SkillDetails: &model.AvatarSkillsData{Skill: 100001992, Burst: 100001995, Attack: 100001991, BurstEnergyCost: 50},
++	},
++	keys.Danica: {
++		Id: 10000198, Key: "danica", Rarity: model.QualityType_QUALITY_ORANGE, Body: model.BodyType_BODY_LADY, Region: model.AssocType_ASSOC_TYPE_SNEZHNAYA_STAR,
++		Element: model.ElementType_Electric, WeaponClass: model.WeaponType_WEAPON_CLAYMORE, IconName: "UI_AvatarIcon_Danica",
++		Stats: &model.AvatarStatsData{BaseHp: 1015.2858, BaseAtk: 26.2542, BaseDef: 60.4283,
++			HpCurve: model.GrowCurveType_GROW_CURVE_HP_S5, AtkCurve: model.GrowCurveType_GROW_CURVE_ATTACK_S5, DefCruve: model.GrowCurveType_GROW_CURVE_HP_S5,
++			PromoData: []*model.PromotionData{
++				{MaxLevel: 20},
++				{MaxLevel: 40, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 870.51575},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 51.813},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 22.508959},
++				}},
++				{MaxLevel: 50, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 1489.0402},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 88.6275},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 38.502167},
++					{PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT, Value: 0.072},
++				}},
++				{MaxLevel: 60, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 2313.7393},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 137.7135},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 59.826443},
++					{PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT, Value: 0.144},
++				}},
++				{MaxLevel: 70, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 2932.2637},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 174.528},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 75.81965},
++					{PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT, Value: 0.144},
++				}},
++				{MaxLevel: 80, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 3550.788},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 211.3425},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 91.81286},
++					{PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT, Value: 0.216},
++				}},
++				{MaxLevel: 90, AddProps: []*model.PromotionAddProp{
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_HP, Value: 4169.3125},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE, Value: 248.157},
++					{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 107.80606},
++					{PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT, Value: 0.288},
++				}},
++			}},
++		SkillDetails: &model.AvatarSkillsData{Skill: 100001982, Burst: 100001985, Attack: 100001981, BurstEnergyCost: 60},
++	},
+ 	keys.Odette: {
+ 		Id:          10000150,
+ 		SubId:       15001,
+diff --git a/pkg/catalog/weapon.dm.go b/pkg/catalog/weapon.dm.go
+index a848a6f..760ec75 100644
+--- a/pkg/catalog/weapon.dm.go
++++ b/pkg/catalog/weapon.dm.go
+@@ -15001,6 +15001,60 @@ var WeaponMap = map[keys.Weapon]*model.WeaponData{
+ 			},
+ 		},
+ 	},
++	keys.Silverdawn: {
++		Id: 15599, Key: "silverdawn", Rarity: 5, WeaponClass: model.WeaponType_WEAPON_BOW, ImageName: "UI_EquipIcon_Silverdawn",
++		BaseStats: &model.WeaponStatsData{BaseProps: []*model.WeaponProp{
++			{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, InitialValue: 47.537, Curve: model.GrowCurveType_GROW_CURVE_ATTACK_302},
++			{PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT, InitialValue: 0.096, Curve: model.GrowCurveType_GROW_CURVE_CRITICAL_301},
++		}, PromoData: []*model.PromotionData{
++			{MaxLevel: 20},
++			{MaxLevel: 40, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 31.1},
++			}},
++			{MaxLevel: 50, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 62.2},
++			}},
++			{MaxLevel: 60, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 93.4},
++			}},
++			{MaxLevel: 70, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 124.5},
++			}},
++			{MaxLevel: 80, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 155.6},
++			}},
++			{MaxLevel: 90, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 186.7},
++			}},
++		}},
++	},
++	keys.TorrentsOfSpring: {
++		Id: 12599, Key: "torrentsofspring", Rarity: 5, WeaponClass: model.WeaponType_WEAPON_CLAYMORE, ImageName: "UI_EquipIcon_TorrentsOfSpring",
++		BaseStats: &model.WeaponStatsData{BaseProps: []*model.WeaponProp{
++			{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, InitialValue: 49.1377, Curve: model.GrowCurveType_GROW_CURVE_ATTACK_303},
++			{PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT, InitialValue: 0.036, Curve: model.GrowCurveType_GROW_CURVE_CRITICAL_301},
++		}, PromoData: []*model.PromotionData{
++			{MaxLevel: 20},
++			{MaxLevel: 40, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 31.1},
++			}},
++			{MaxLevel: 50, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 62.2},
++			}},
++			{MaxLevel: 60, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 93.4},
++			}},
++			{MaxLevel: 70, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 124.5},
++			}},
++			{MaxLevel: 80, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 155.6},
++			}},
++			{MaxLevel: 90, AddProps: []*model.PromotionAddProp{
++				{PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK, Value: 186.7},
++			}},
++		}},
++	},
+ 	keys.SkywardHarp: {
+ 		Id:          15501,
+ 		Key:         "skywardharp",
+diff --git a/pkg/core/keys/artifact.dm.go b/pkg/core/keys/artifact.dm.go
+index 07210d2..aaf60c5 100644
+--- a/pkg/core/keys/artifact.dm.go
++++ b/pkg/core/keys/artifact.dm.go
+@@ -56,6 +56,7 @@ const (
+ 	DefendersWill                                 // defenderswill
+ 	DesertPavilionChronicle                       // desertpavilionchronicle
+ 	DisenchantmentInDeepShadow                    // disenchantmentindeepshadow
++	EpochalAdvent                                 // epochaladvent
+ 	EchoesOfAnOffering                            // echoesofanoffering
+ 	EmblemOfSeveredFate                           // emblemofseveredfate
+ 	FinaleOfTheDeepGalleries                      // finaleofthedeepgalleries
+@@ -116,6 +117,7 @@ var _SetNames = [...]string{
+ 	"defenderswill",
+ 	"desertpavilionchronicle",
+ 	"disenchantmentindeepshadow",
++	"epochaladvent",
+ 	"echoesofanoffering",
+ 	"emblemofseveredfate",
+ 	"finaleofthedeepgalleries",
+@@ -176,6 +178,7 @@ var _SetValues = [...]Set{
+ 	DefendersWill,
+ 	DesertPavilionChronicle,
+ 	DisenchantmentInDeepShadow,
++	EpochalAdvent,
+ 	EchoesOfAnOffering,
+ 	EmblemOfSeveredFate,
+ 	FinaleOfTheDeepGalleries,
+diff --git a/pkg/core/keys/character.dm.go b/pkg/core/keys/character.dm.go
+index 2de2b88..a7b34fd 100644
+--- a/pkg/core/keys/character.dm.go
++++ b/pkg/core/keys/character.dm.go
+@@ -134,6 +134,8 @@ const (
+ 	Ningguang                     // ningguang
+ 	Noelle                        // noelle
+ 	Odette                        // odette
++	Danica                        // danica
++	Anastasya                     // anastasya
+ 	Ororon                        // ororon
+ 	Prune                         // prune
+ 	Qiqi                          // qiqi
+@@ -269,6 +271,8 @@ var _CharNames = [...]string{
+ 	"ningguang",
+ 	"noelle",
+ 	"odette",
++	"danica",
++	"anastasya",
+ 	"ororon",
+ 	"prune",
+ 	"qiqi",
+@@ -404,6 +408,8 @@ var _CharValues = [...]Char{
+ 	Ningguang,
+ 	Noelle,
+ 	Odette,
++	Danica,
++	Anastasya,
+ 	Ororon,
+ 	Prune,
+ 	Qiqi,
+diff --git a/pkg/core/keys/weapon.dm.go b/pkg/core/keys/weapon.dm.go
+index 5121af0..d03d5ae 100644
+--- a/pkg/core/keys/weapon.dm.go
++++ b/pkg/core/keys/weapon.dm.go
+@@ -234,6 +234,8 @@ const (
+ 	SkywardAtlas                                  // skywardatlas
+ 	SkywardBlade                                  // skywardblade
+ 	SkywardHarp                                   // skywardharp
++	TorrentsOfSpring                              // torrentsofspring
++	Silverdawn                                    // silverdawn
+ 	SkywardPride                                  // skywardpride
+ 	SkywardSpine                                  // skywardspine
+ 	Slingshot                                     // slingshot
+@@ -492,6 +494,8 @@ var _WeaponNames = [...]string{
+ 	"skywardatlas",
+ 	"skywardblade",
+ 	"skywardharp",
++	"torrentsofspring",
++	"silverdawn",
+ 	"skywardpride",
+ 	"skywardspine",
+ 	"slingshot",
+@@ -750,6 +754,8 @@ var _WeaponValues = [...]Weapon{
+ 	SkywardAtlas,
+ 	SkywardBlade,
+ 	SkywardHarp,
++	TorrentsOfSpring,
++	Silverdawn,
+ 	SkywardPride,
+ 	SkywardSpine,
+ 	Slingshot,
+diff --git a/pkg/shortcut/artifact.dm.go b/pkg/shortcut/artifact.dm.go
+index 3958da2..96f0636 100644
+--- a/pkg/shortcut/artifact.dm.go
++++ b/pkg/shortcut/artifact.dm.go
+@@ -39,6 +39,7 @@ var SetNameToKey = map[string]keys.Set{
+ 	"desertpavilionchronicle":            keys.DesertPavilionChronicle,
+ 	"desertpavilion":                     keys.DesertPavilionChronicle,
+ 	"dpc":                                keys.DesertPavilionChronicle,
++	"epochaladvent":                      keys.EpochalAdvent,
+ 	"disenchantmentindeepshadow":         keys.DisenchantmentInDeepShadow,
+ 	"deepshadow":                         keys.DisenchantmentInDeepShadow,
+ 	"disenchantment":                     keys.DisenchantmentInDeepShadow,
+diff --git a/pkg/shortcut/character.dm.go b/pkg/shortcut/character.dm.go
+index 95699d0..7fe23ef 100644
+--- a/pkg/shortcut/character.dm.go
++++ b/pkg/shortcut/character.dm.go
+@@ -134,6 +134,8 @@ var CharNameToKey = map[string]keys.Char{
+ 	"ningguang":               keys.Ningguang,
+ 	"ning":                    keys.Ningguang,
+ 	"noelle":                  keys.Noelle,
++	"anastasya":               keys.Anastasya,
++	"danica":                  keys.Danica,
+ 	"odette":                  keys.Odette,
+ 	"ororon":                  keys.Ororon,
+ 	"olorun":                  keys.Ororon,
+diff --git a/pkg/shortcut/weapon.dm.go b/pkg/shortcut/weapon.dm.go
+index 22c0560..4660197 100644
+--- a/pkg/shortcut/weapon.dm.go
++++ b/pkg/shortcut/weapon.dm.go
+@@ -335,6 +335,8 @@ var WeaponNameToKey = map[string]keys.Weapon{
+ 	"skywardatlas":                    keys.SkywardAtlas,
+ 	"atlas":                           keys.SkywardAtlas,
+ 	"skywardblade":                    keys.SkywardBlade,
++	"silverdawn":                      keys.Silverdawn,
++	"torrentsofspring":                keys.TorrentsOfSpring,
+ 	"skywardharp":                     keys.SkywardHarp,
+ 	"harp":                            keys.SkywardHarp,
+ 	"skywardpride":                    keys.SkywardPride,
+diff --git a/pkg/simulation/imports.artifact.dm.go b/pkg/simulation/imports.artifact.dm.go
+index 6f88f09..7073927 100644
+--- a/pkg/simulation/imports.artifact.dm.go
++++ b/pkg/simulation/imports.artifact.dm.go
+@@ -19,6 +19,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/artifacts/disenchantmentindeepshadow"
+ 	_ "github.com/genshinsim/gcsim/internal/artifacts/echoes"
+ 	_ "github.com/genshinsim/gcsim/internal/artifacts/emblem"
++	_ "github.com/genshinsim/gcsim/internal/artifacts/epochaladvent"
+ 	_ "github.com/genshinsim/gcsim/internal/artifacts/exile"
+ 	_ "github.com/genshinsim/gcsim/internal/artifacts/finaleofthedeepgalleries"
+ 	_ "github.com/genshinsim/gcsim/internal/artifacts/flowerofparadiselost"
+diff --git a/pkg/simulation/imports.character.dm.go b/pkg/simulation/imports.character.dm.go
+index 11aabf4..7e9a532 100644
+--- a/pkg/simulation/imports.character.dm.go
++++ b/pkg/simulation/imports.character.dm.go
+@@ -9,6 +9,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/characters/aloy"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/alyosha"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/amber"
++	_ "github.com/genshinsim/gcsim/internal/characters/anastasya"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/arlecchino"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/ayaka"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/ayato"
+@@ -28,6 +29,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/characters/columbina"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/cyno"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/dahlia"
++	_ "github.com/genshinsim/gcsim/internal/characters/danica"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/dehya"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/diluc"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/diona"
+diff --git a/pkg/simulation/imports.weapon.dm.go b/pkg/simulation/imports.weapon.dm.go
+index 05dae33..32899df 100644
+--- a/pkg/simulation/imports.weapon.dm.go
++++ b/pkg/simulation/imports.weapon.dm.go
+@@ -44,6 +44,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/bow/seasonedhuntersbow"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/bow/sequenceofsolitude"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/bow/sharpshooter"
++	_ "github.com/genshinsim/gcsim/internal/weapons/bow/silverdawn"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/bow/skyward"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/bow/slingshot"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/bow/snarehook"
+@@ -147,6 +148,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/starsilver"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/talkingstick"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/tidalshadow"
++	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/torrentsofspring"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/ultimateoverlordsmegamagicsword"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/unforged"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/verdict"
+diff --git a/pkg/simulation/setup.go b/pkg/simulation/setup.go
+index 95beccd..aa73951 100644
+--- a/pkg/simulation/setup.go
++++ b/pkg/simulation/setup.go
+@@ -146,7 +146,7 @@ func SetupResonance(s *core.Core) {
+ 			}
+ 		case attributes.Cryo:
+ 			m := make([]float64, attributes.EndStatType)
+-			m[attributes.CR] = .15
++			m[attributes.CR] = ShatterCR
+ 			for _, c := range chars {
+ 				c.AddAttackMod(character.AttackMod{
+ 					Base: modifier.NewBase("cryo-res", -1),
+@@ -175,7 +175,7 @@ func SetupResonance(s *core.Core) {
+ 					return
+ 				}
+ 				if e.AuraContains(attributes.Cryo) || e.AuraContains(attributes.Frozen) {
+-					ae.Snapshot.Stats[attributes.CR] += 0.15
++					ae.Snapshot.Stats[attributes.CR] += ShatterCR
+ 				}
+ 			}, "cryo-res-lunarcharge")
+ 		case attributes.Electro:
+@@ -604,3 +604,6 @@ func (s *Simulation) handleHurt() {
+ 			Write("hurt_frame", s.C.F+f)
+ 	}
+ }
++
++// ShatterCR is the CRIT Rate from Shattering Ice. The team tool sets it to 0 unless asked for.
++var ShatterCR = 0.15
+diff --git a/pkg/teamengine/teamengine.go b/pkg/teamengine/teamengine.go
+new file mode 100644
+index 0000000..f4e0a70
+--- /dev/null
++++ b/pkg/teamengine/teamengine.go
+@@ -0,0 +1,81 @@
++// Package teamengine turns a gcsim config into a small JSON-friendly result.
++package teamengine
++
++import (
++	"context"
++	"fmt"
++	"strings"
++	"time"
++
++	"github.com/genshinsim/gcsim/pkg/gcs/ast"
++	"github.com/genshinsim/gcsim/pkg/simulation"
++	"github.com/genshinsim/gcsim/pkg/simulator"
++)
++
++// SetShatter turns the CRIT Rate from Shattering Ice on or off.
++func SetShatter(on bool) {
++	simulation.ShatterCR = 0
++	if on {
++		simulation.ShatterCR = 0.15
++	}
++}
++
++type Req struct {
++	ID  string `json:"id"`
++	Cfg string `json:"cfg"`
++}
++type charOut struct {
++	Name  string             `json:"name"`
++	DPS   float64            `json:"dps"`
++	Wait  float64            `json:"energy_wait"`
++	Abils map[string]float64 `json:"abils"`
++}
++type Res struct {
++	ID    string    `json:"id"`
++	Err   string    `json:"err,omitempty"`
++	DPS   float64   `json:"dps"`
++	SD    float64   `json:"sd"`
++	Dur   float64   `json:"dur"`
++	Chars []charOut `json:"chars,omitempty"`
++}
++
++// Run simulates one request on one worker.
++func Run(r Req) (o Res) {
++	o.ID = r.ID
++	defer func() {
++		if p := recover(); p != nil {
++			o.Err = fmt.Sprint(p)
++		}
++	}()
++	file := ast.NewFile()
++	list, gcsl, err := simulator.Parse(file, r.Cfg)
++	if err != nil {
++		o.Err = strings.TrimSpace(err.Error())
++		return
++	}
++	if len(list.Errors) > 0 {
++		o.Err = list.Errors[0].Error()
++		return
++	}
++	list.Settings.NumberOfWorkers = 1
++	out, err := simulator.RunWithConfig(context.Background(), file, r.Cfg, list, gcsl, simulator.Options{}, time.Now())
++	if err != nil {
++		o.Err = strings.TrimSpace(err.Error())
++		return
++	}
++	s := out.Statistics
++	o.DPS, o.SD, o.Dur = s.DPS.GetMean(), s.DPS.GetSD(), s.Duration.GetMean()
++	for i, c := range s.CharacterDps {
++		co := charOut{Name: out.CharacterDetails[i].Name, DPS: c.GetMean(), Abils: map[string]float64{}}
++		if i < len(s.SourceDps) {
++			for k, v := range s.SourceDps[i].GetSources() {
++				co.Abils[k] = v.GetMean()
++			}
++		}
++		if i < len(s.FailedActions) {
++			co.Wait = s.FailedActions[i].GetInsufficientEnergy().GetMean()
++		}
++		o.Chars = append(o.Chars, co)
++	}
++	return
++}

@@ -1,0 +1,84 @@
+{
+ "note": "Stygian Onslaught 7.3, Dire. HP from the Stygian Onslaught Boss Matchups sheet. break_seconds, window and burst_bonus are estimates, tuned so that timed clears from mhydps.cn and stygian.moe mostly come out within about 20 seconds. Edit anything here; it is read again for every run.",
+ "time_limit": 120,
+ "play_factor": 1.0,
+ "bosses": [
+  {
+   "name": "Chimeric Shellspinner",
+   "hp": 37738913,
+   "level": 110,
+   "resist": 0.1,
+   "res": {
+    "cryo": -0.3
+   },
+   "free_damage": 0.05,
+   "window": 30,
+   "break_seconds": [
+    [
+     "stellar",
+     10
+    ],
+    [
+     "cryo",
+     25
+    ],
+    [
+     "any",
+     40
+    ]
+   ],
+   "tip": "Its shell takes almost no damage until 320 Rage is built. Cryo hits build it 3 times faster, Stellar Cryo hits 10 times.",
+   "burst_bonus": 1.4
+  },
+  {
+   "name": "Guardian Blade",
+   "hp": 21871490,
+   "level": 110,
+   "resist": 0.1,
+   "res": {},
+   "free_damage": 0.2,
+   "window": 999,
+   "break_seconds": [
+    [
+     "stellar",
+     25
+    ],
+    [
+     "pyro",
+     25
+    ],
+    [
+     "any",
+     40
+    ]
+   ],
+   "tip": "At about 80% HP it hides in a Cryo coffin. Stellar reactions or Pyro open it quickly.",
+   "burst_bonus": 1.0
+  },
+  {
+   "name": "Glacial Wolf",
+   "hp": 20201856,
+   "level": 110,
+   "resist": -0.3,
+   "res": {},
+   "free_damage": 0.2,
+   "window": 25,
+   "break_seconds": [
+    [
+     "swirl",
+     18
+    ],
+    [
+     "pyro",
+     28
+    ],
+    [
+     "any",
+     40
+    ]
+   ],
+   "tip": "The spirit's Cryo ward falls to Pyro or Electro Swirl, so bring Anemo with Pyro or Electro.",
+   "burst_bonus": 1.0
+  }
+ ]
+}

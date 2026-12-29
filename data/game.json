@@ -1,0 +1,8310 @@
+{
+"chars": {
+"Aino": {
+"name": "Aino",
+"sim": "aino",
+"ele": "hydro",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9151.2,
+"80": 10425.4,
+"90": 11201.2
+},
+"atk": {
+"70": 197.8,
+"80": 225.4,
+"90": 242.1
+},
+"def": {
+"70": 496.3,
+"80": 565.4,
+"90": 607.4
+}
+},
+"asc": {
+"eleMas": 96
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Albedo": {
+"name": "Albedo",
+"sim": "albedo",
+"ele": "geo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10746.1,
+"80": 12295.9,
+"90": 13225.6
+},
+"atk": {
+"70": 204.1,
+"80": 233.5,
+"90": 251.1
+},
+"def": {
+"70": 711.9,
+"80": 814.6,
+"90": 876.2
+}
+},
+"asc": {
+"geo_dmg_": 0.288
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Alhaitham": {
+"name": "Alhaitham",
+"sim": "alhaitham",
+"ele": "dendro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10845.6,
+"80": 12409.7,
+"90": 13348.0
+},
+"atk": {
+"70": 254.6,
+"80": 291.3,
+"90": 313.3
+},
+"def": {
+"70": 635.1,
+"80": 726.7,
+"90": 781.6
+}
+},
+"asc": {
+"dendro_dmg_": 0.288
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Aloy": {
+"name": "Aloy",
+"sim": "aloy",
+"ele": "cryo",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8855.6,
+"80": 10132.7,
+"90": 10898.9
+},
+"atk": {
+"70": 190.1,
+"80": 217.5,
+"90": 233.9
+},
+"def": {
+"70": 549.5,
+"80": 628.8,
+"90": 676.3
+}
+},
+"asc": {
+"cryo_dmg_": 0.288
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Alyosha": {
+"name": "Alyosha",
+"sim": "alyosha",
+"ele": "electro",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9773.1,
+"80": 11134.0,
+"90": 11962.4
+},
+"atk": {
+"70": 216.9,
+"80": 247.1,
+"90": 265.5
+},
+"def": {
+"70": 574.3,
+"80": 654.3,
+"90": 703.0
+}
+},
+"asc": {
+"enerRech_": 0.2667
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Amber": {
+"name": "Amber",
+"sim": "amber",
+"ele": "pyro",
+"weapon": "bow",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7729.7,
+"80": 8805.9,
+"90": 9461.2
+},
+"atk": {
+"70": 182.2,
+"80": 207.6,
+"90": 223.0
+},
+"def": {
+"70": 490.7,
+"80": 559.0,
+"90": 600.6
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Anastasya": {
+"name": "Tsaritsa",
+"sim": "anastasya",
+"ele": "cryo",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10348.1,
+"80": 11840.5,
+"90": 12735.7
+},
+"atk": {
+"70": 289.6,
+"80": 331.3,
+"90": 356.4
+},
+"def": {
+"70": 632.6,
+"80": 723.8,
+"90": 778.5
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": true
+},
+"AratakiItto": {
+"name": "Arataki Itto",
+"sim": "aratakiitto",
+"ele": "geo",
+"weapon": "claymore",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10447.6,
+"80": 11954.3,
+"90": 12858.2
+},
+"atk": {
+"70": 184.6,
+"80": 211.2,
+"90": 227.2
+},
+"def": {
+"70": 779.3,
+"80": 891.7,
+"90": 959.2
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Arlecchino": {
+"name": "Arlecchino",
+"sim": "arlecchino",
+"ele": "pyro",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10646.6,
+"80": 12182.0,
+"90": 13103.1
+},
+"atk": {
+"70": 277.9,
+"80": 318.0,
+"90": 342.0
+},
+"def": {
+"70": 621.3,
+"80": 711.0,
+"90": 764.7
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Baizhu": {
+"name": "Baizhu",
+"sim": "baizhu",
+"ele": "dendro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10845.6,
+"80": 12409.7,
+"90": 13348.0
+},
+"atk": {
+"70": 156.4,
+"80": 179.0,
+"90": 192.5
+},
+"def": {
+"70": 405.9,
+"80": 464.4,
+"90": 499.6
+}
+},
+"asc": {
+"hp_": 0.288
+},
+"heal": true,
+"shield": true,
+"unofficial": false
+},
+"Barbara": {
+"name": "Barbara",
+"sim": "barbara",
+"ele": "hydro",
+"weapon": "catalyst",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7996.2,
+"80": 9109.6,
+"90": 9787.4
+},
+"atk": {
+"70": 130.1,
+"80": 148.3,
+"90": 159.3
+},
+"def": {
+"70": 546.5,
+"80": 622.5,
+"90": 668.9
+}
+},
+"asc": {
+"hp_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Beidou": {
+"name": "Beidou",
+"sim": "beidou",
+"ele": "electro",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 10661.6,
+"80": 12146.1,
+"90": 13049.9
+},
+"atk": {
+"70": 183.9,
+"80": 209.5,
+"90": 225.1
+},
+"def": {
+"70": 529.7,
+"80": 603.5,
+"90": 648.4
+}
+},
+"asc": {
+"electro_dmg_": 0.24
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Bennett": {
+"name": "Bennett",
+"sim": "bennett",
+"ele": "pyro",
+"weapon": "sword",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 10128.5,
+"80": 11538.8,
+"90": 12397.4
+},
+"atk": {
+"70": 156.2,
+"80": 177.9,
+"90": 191.2
+},
+"def": {
+"70": 630.1,
+"80": 717.8,
+"90": 771.2
+}
+},
+"asc": {
+"enerRech_": 0.2667
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Candace": {
+"name": "Candace",
+"sim": "candace",
+"ele": "hydro",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8884.7,
+"80": 10121.8,
+"90": 10874.9
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 557.6,
+"80": 635.3,
+"90": 682.5
+}
+},
+"asc": {
+"hp_": 0.24
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Charlotte": {
+"name": "Charlotte",
+"sim": "charlotte",
+"ele": "cryo",
+"weapon": "catalyst",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8795.8,
+"80": 10020.6,
+"90": 10766.2
+},
+"atk": {
+"70": 141.4,
+"80": 161.1,
+"90": 173.1
+},
+"def": {
+"70": 446.1,
+"80": 508.2,
+"90": 546.0
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Chasca": {
+"name": "Chasca",
+"sim": "chasca",
+"ele": "anemo",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 7960.1,
+"80": 9108.1,
+"90": 9796.7
+},
+"atk": {
+"70": 281.8,
+"80": 322.4,
+"90": 346.8
+},
+"def": {
+"70": 499.6,
+"80": 571.6,
+"90": 614.8
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Chevreuse": {
+"name": "Chevreuse",
+"sim": "chevreuse",
+"ele": "pyro",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9773.1,
+"80": 11134.0,
+"90": 11962.4
+},
+"atk": {
+"70": 157.9,
+"80": 179.9,
+"90": 193.3
+},
+"def": {
+"70": 494.0,
+"80": 562.8,
+"90": 604.7
+}
+},
+"asc": {
+"hp_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Chiori": {
+"name": "Chiori",
+"sim": "chiori",
+"ele": "geo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 9293.4,
+"80": 10633.6,
+"90": 11437.7
+},
+"atk": {
+"70": 262.4,
+"80": 300.2,
+"90": 322.9
+},
+"def": {
+"70": 774.3,
+"80": 886.0,
+"90": 953.0
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Chongyun": {
+"name": "Chongyun",
+"sim": "chongyun",
+"ele": "cryo",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8973.5,
+"80": 10223.0,
+"90": 10983.7
+},
+"atk": {
+"70": 182.2,
+"80": 207.6,
+"90": 223.0
+},
+"def": {
+"70": 529.7,
+"80": 603.5,
+"90": 648.4
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Citlali": {
+"name": "Citlali",
+"sim": "citlali",
+"ele": "cryo",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 9452.6,
+"80": 10815.8,
+"90": 11633.6
+},
+"atk": {
+"70": 103.0,
+"80": 117.9,
+"90": 126.8
+},
+"def": {
+"70": 620.1,
+"80": 709.5,
+"90": 763.2
+}
+},
+"asc": {
+"eleMas": 115.2
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Clorinde": {
+"name": "Clorinde",
+"sim": "clorinde",
+"ele": "electro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10527.2,
+"80": 12045.4,
+"90": 12956.2
+},
+"atk": {
+"70": 274.0,
+"80": 313.5,
+"90": 337.2
+},
+"def": {
+"70": 637.0,
+"80": 728.8,
+"90": 783.9
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Collei": {
+"name": "Collei",
+"sim": "collei",
+"ele": "dendro",
+"weapon": "bow",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7996.2,
+"80": 9109.6,
+"90": 9787.4
+},
+"atk": {
+"70": 163.1,
+"80": 185.8,
+"90": 199.7
+},
+"def": {
+"70": 490.7,
+"80": 559.0,
+"90": 600.6
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Columbina": {
+"name": "Columbina",
+"sim": "columbina",
+"ele": "hydro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 11940.1,
+"80": 13662.1,
+"90": 14695.1
+},
+"atk": {
+"70": 77.7,
+"80": 88.9,
+"90": 95.7
+},
+"def": {
+"70": 418.4,
+"80": 478.7,
+"90": 514.9
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Cyno": {
+"name": "Cyno",
+"sim": "cyno",
+"ele": "electro",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10149.1,
+"80": 11612.8,
+"90": 12490.8
+},
+"atk": {
+"70": 258.5,
+"80": 295.7,
+"90": 318.1
+},
+"def": {
+"70": 698.2,
+"80": 798.8,
+"90": 859.2
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Dahlia": {
+"name": "Dahlia",
+"sim": "dahlia",
+"ele": "hydro",
+"weapon": "sword",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 10217.4,
+"80": 11640.0,
+"90": 12506.2
+},
+"atk": {
+"70": 154.4,
+"80": 175.9,
+"90": 189.0
+},
+"def": {
+"70": 457.2,
+"80": 520.9,
+"90": 559.7
+}
+},
+"asc": {
+"hp_": 0.24
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Danica": {
+"name": "Danica",
+"sim": "danica",
+"ele": "electro",
+"weapon": "claymore",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10596.9,
+"80": 12125.1,
+"90": 13041.9
+},
+"atk": {
+"70": 274.0,
+"80": 313.5,
+"90": 337.2
+},
+"def": {
+"70": 630.7,
+"80": 721.7,
+"90": 776.2
+}
+},
+"asc": {
+"atk_": 0.288
+},
+"heal": false,
+"shield": false,
+"unofficial": true
+},
+"Dehya": {
+"name": "Dehya",
+"sim": "dehya",
+"ele": "pyro",
+"weapon": "claymore",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 12736.1,
+"80": 14572.9,
+"90": 15674.8
+},
+"atk": {
+"70": 215.7,
+"80": 246.8,
+"90": 265.5
+},
+"def": {
+"70": 510.2,
+"80": 583.8,
+"90": 627.9
+}
+},
+"asc": {
+"hp_": 0.288
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Diluc": {
+"name": "Diluc",
+"sim": "diluc",
+"ele": "pyro",
+"weapon": "claymore",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10547.1,
+"80": 12068.2,
+"90": 12980.7
+},
+"atk": {
+"70": 272.1,
+"80": 311.3,
+"90": 334.8
+},
+"def": {
+"70": 637.0,
+"80": 728.8,
+"90": 783.9
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Diona": {
+"name": "Diona",
+"sim": "diona",
+"ele": "cryo",
+"weapon": "bow",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7818.5,
+"80": 8907.2,
+"90": 9569.9
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 490.7,
+"80": 559.0,
+"90": 600.6
+}
+},
+"asc": {
+"cryo_dmg_": 0.24
+},
+"heal": true,
+"shield": true,
+"unofficial": false
+},
+"Dori": {
+"name": "Dori",
+"sim": "dori",
+"ele": "electro",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 10128.5,
+"80": 11538.8,
+"90": 12397.4
+},
+"atk": {
+"70": 182.2,
+"80": 207.6,
+"90": 223.0
+},
+"def": {
+"70": 591.1,
+"80": 673.4,
+"90": 723.5
+}
+},
+"asc": {
+"hp_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Durin": {
+"name": "Durin",
+"sim": "durin",
+"ele": "pyro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10099.4,
+"80": 11555.8,
+"90": 12429.6
+},
+"atk": {
+"70": 281.8,
+"80": 322.4,
+"90": 346.8
+},
+"def": {
+"70": 668.2,
+"80": 764.5,
+"90": 822.4
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Emilie": {
+"name": "Emilie",
+"sim": "emilie",
+"ele": "dendro",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 11024.7,
+"80": 12614.7,
+"90": 13568.5
+},
+"atk": {
+"70": 272.1,
+"80": 311.3,
+"90": 334.8
+},
+"def": {
+"70": 593.2,
+"80": 678.8,
+"90": 730.1
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Escoffier": {
+"name": "Escoffier",
+"sim": "escoffier",
+"ele": "cryo",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10845.6,
+"80": 12409.7,
+"90": 13348.0
+},
+"atk": {
+"70": 281.8,
+"80": 322.4,
+"90": 346.8
+},
+"def": {
+"70": 594.5,
+"80": 680.2,
+"90": 731.7
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Eula": {
+"name": "Eula",
+"sim": "eula",
+"ele": "cryo",
+"weapon": "claymore",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10746.1,
+"80": 12295.9,
+"90": 13225.6
+},
+"atk": {
+"70": 277.9,
+"80": 318.0,
+"90": 342.0
+},
+"def": {
+"70": 610.1,
+"80": 698.1,
+"90": 750.9
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Faruzan": {
+"name": "Faruzan",
+"sim": "faruzan",
+"ele": "anemo",
+"weapon": "bow",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7818.5,
+"80": 8907.2,
+"90": 9569.9
+},
+"atk": {
+"70": 160.5,
+"80": 182.9,
+"90": 196.5
+},
+"def": {
+"70": 513.0,
+"80": 584.4,
+"90": 627.9
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Fischl": {
+"name": "Fischl",
+"sim": "fischl",
+"ele": "electro",
+"weapon": "bow",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7507.5,
+"80": 8552.9,
+"90": 9189.3
+},
+"atk": {
+"70": 199.6,
+"80": 227.3,
+"90": 244.3
+},
+"def": {
+"70": 485.1,
+"80": 552.7,
+"90": 593.8
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Flins": {
+"name": "Flins",
+"sim": "flins",
+"ele": "electro",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10149.1,
+"80": 11612.8,
+"90": 12490.8
+},
+"atk": {
+"70": 285.7,
+"80": 326.9,
+"90": 351.6
+},
+"def": {
+"70": 656.9,
+"80": 751.7,
+"90": 808.5
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Freminet": {
+"name": "Freminet",
+"sim": "freminet",
+"ele": "cryo",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9862.0,
+"80": 11235.2,
+"90": 12071.2
+},
+"atk": {
+"70": 208.2,
+"80": 237.2,
+"90": 254.9
+},
+"def": {
+"70": 578.8,
+"80": 659.4,
+"90": 708.5
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Furina": {
+"name": "Furina",
+"sim": "furina",
+"ele": "hydro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 12437.6,
+"80": 14231.3,
+"90": 15307.4
+},
+"atk": {
+"70": 198.2,
+"80": 226.8,
+"90": 244.0
+},
+"def": {
+"70": 565.1,
+"80": 646.6,
+"90": 695.5
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Gaming": {
+"name": "Gaming",
+"sim": "gaming",
+"ele": "pyro",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9328.9,
+"80": 10627.9,
+"90": 11418.7
+},
+"atk": {
+"70": 246.4,
+"80": 280.7,
+"90": 301.6
+},
+"def": {
+"70": 574.3,
+"80": 654.3,
+"90": 703.0
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Ganyu": {
+"name": "Ganyu",
+"sim": "ganyu",
+"ele": "cryo",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 7960.1,
+"80": 9108.1,
+"90": 9796.7
+},
+"atk": {
+"70": 272.1,
+"80": 311.3,
+"90": 334.8
+},
+"def": {
+"70": 512.1,
+"80": 585.9,
+"90": 630.2
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Gorou": {
+"name": "Gorou",
+"sim": "gorou",
+"ele": "geo",
+"weapon": "bow",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7818.5,
+"80": 8907.2,
+"90": 9569.9
+},
+"atk": {
+"70": 149.2,
+"80": 170.0,
+"90": 182.7
+},
+"def": {
+"70": 529.7,
+"80": 603.5,
+"90": 648.4
+}
+},
+"asc": {
+"geo_dmg_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"HuTao": {
+"name": "Hu Tao",
+"sim": "hutao",
+"ele": "pyro",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 12636.6,
+"80": 14459.0,
+"90": 15552.3
+},
+"atk": {
+"70": 86.5,
+"80": 99.0,
+"90": 106.4
+},
+"def": {
+"70": 711.9,
+"80": 814.6,
+"90": 876.2
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Iansan": {
+"name": "Iansan",
+"sim": "iansan",
+"ele": "electro",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8707.0,
+"80": 9919.3,
+"90": 10657.4
+},
+"atk": {
+"70": 210.0,
+"80": 239.2,
+"90": 257.0
+},
+"def": {
+"70": 521.4,
+"80": 594.0,
+"90": 638.2
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Ifa": {
+"name": "Ifa",
+"sim": "ifa",
+"ele": "anemo",
+"weapon": "catalyst",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8236.1,
+"80": 9382.9,
+"90": 10081.0
+},
+"atk": {
+"70": 145.8,
+"80": 166.1,
+"90": 178.4
+},
+"def": {
+"70": 494.6,
+"80": 563.5,
+"90": 605.4
+}
+},
+"asc": {
+"eleMas": 96
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Illuga": {
+"name": "Illuga",
+"sim": "illuga",
+"ele": "geo",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9773.1,
+"80": 11134.0,
+"90": 11962.4
+},
+"atk": {
+"70": 156.2,
+"80": 177.9,
+"90": 191.2
+},
+"def": {
+"70": 664.7,
+"80": 757.2,
+"90": 813.6
+}
+},
+"asc": {
+"eleMas": 96
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Ineffa": {
+"name": "Ineffa",
+"sim": "ineffa",
+"ele": "electro",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10248.6,
+"80": 11726.6,
+"90": 12613.3
+},
+"atk": {
+"70": 268.2,
+"80": 306.9,
+"90": 330.1
+},
+"def": {
+"70": 672.6,
+"80": 769.5,
+"90": 827.7
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Jahoda": {
+"name": "Jahoda",
+"sim": "jahoda",
+"ele": "anemo",
+"weapon": "bow",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7880.7,
+"80": 8978.0,
+"90": 9646.0
+},
+"atk": {
+"70": 182.2,
+"80": 207.6,
+"90": 223.0
+},
+"def": {
+"70": 474.0,
+"80": 540.0,
+"90": 580.1
+}
+},
+"asc": {
+"heal_": 0.1846
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Jean": {
+"name": "Jean",
+"sim": "jean",
+"ele": "anemo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 11940.1,
+"80": 13662.1,
+"90": 14695.1
+},
+"atk": {
+"70": 194.3,
+"80": 222.4,
+"90": 239.2
+},
+"def": {
+"70": 624.5,
+"80": 714.5,
+"90": 768.6
+}
+},
+"asc": {
+"heal_": 0.2215
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Kachina": {
+"name": "Kachina",
+"sim": null,
+"ele": "geo",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9639.9,
+"80": 10982.1,
+"90": 11799.3
+},
+"atk": {
+"70": 177.0,
+"80": 201.6,
+"90": 216.6
+},
+"def": {
+"70": 647.4,
+"80": 737.5,
+"90": 792.4
+}
+},
+"asc": {
+"geo_dmg_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"KaedeharaKazuha": {
+"name": "Kaedehara Kazuha",
+"sim": "kaedeharakazuha",
+"ele": "anemo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10845.6,
+"80": 12409.7,
+"90": 13348.0
+},
+"atk": {
+"70": 241.0,
+"80": 275.7,
+"90": 296.6
+},
+"def": {
+"70": 655.7,
+"80": 750.3,
+"90": 807.0
+}
+},
+"asc": {
+"eleMas": 115.2
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Kaeya": {
+"name": "Kaeya",
+"sim": "kaeya",
+"ele": "cryo",
+"weapon": "sword",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9506.6,
+"80": 10830.3,
+"90": 11636.2
+},
+"atk": {
+"70": 182.2,
+"80": 207.6,
+"90": 223.0
+},
+"def": {
+"70": 646.8,
+"80": 736.9,
+"90": 791.7
+}
+},
+"asc": {
+"enerRech_": 0.2667
+},
+"heal": true,
+"shield": true,
+"unofficial": false
+},
+"KamisatoAyaka": {
+"name": "Kamisato Ayaka",
+"sim": "kamisatoayaka",
+"ele": "cryo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10447.6,
+"80": 11954.3,
+"90": 12858.2
+},
+"atk": {
+"70": 277.9,
+"80": 318.0,
+"90": 342.0
+},
+"def": {
+"70": 637.0,
+"80": 728.8,
+"90": 783.9
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"KamisatoAyato": {
+"name": "Kamisato Ayato",
+"sim": "kamisatoayato",
+"ele": "hydro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 11144.1,
+"80": 12751.3,
+"90": 13715.4
+},
+"atk": {
+"70": 242.9,
+"80": 278.0,
+"90": 299.0
+},
+"def": {
+"70": 624.5,
+"80": 714.5,
+"90": 768.6
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Kaveh": {
+"name": "Kaveh",
+"sim": "kaveh",
+"ele": "dendro",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9773.1,
+"80": 11134.0,
+"90": 11962.4
+},
+"atk": {
+"70": 190.9,
+"80": 217.5,
+"90": 233.6
+},
+"def": {
+"70": 613.4,
+"80": 698.8,
+"90": 750.8
+}
+},
+"asc": {
+"eleMas": 96
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Keqing": {
+"name": "Keqing",
+"sim": "keqing",
+"ele": "electro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10646.6,
+"80": 12182.0,
+"90": 13103.1
+},
+"atk": {
+"70": 262.4,
+"80": 300.2,
+"90": 322.9
+},
+"def": {
+"70": 649.4,
+"80": 743.1,
+"90": 799.3
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Kinich": {
+"name": "Kinich",
+"sim": "kinich",
+"ele": "dendro",
+"weapon": "claymore",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10447.6,
+"80": 11954.3,
+"90": 12858.2
+},
+"atk": {
+"70": 270.1,
+"80": 309.1,
+"90": 332.5
+},
+"def": {
+"70": 651.3,
+"80": 745.3,
+"90": 801.6
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Kirara": {
+"name": "Kirara",
+"sim": "kirara",
+"ele": "dendro",
+"weapon": "sword",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9950.8,
+"80": 11336.4,
+"90": 12179.9
+},
+"atk": {
+"70": 182.2,
+"80": 207.6,
+"90": 223.0
+},
+"def": {
+"70": 446.1,
+"80": 508.2,
+"90": 546.0
+}
+},
+"asc": {
+"hp_": 0.24
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Klee": {
+"name": "Klee",
+"sim": "klee",
+"ele": "pyro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8358.1,
+"80": 9563.5,
+"90": 10286.6
+},
+"atk": {
+"70": 252.6,
+"80": 289.1,
+"90": 310.9
+},
+"def": {
+"70": 499.6,
+"80": 571.6,
+"90": 614.8
+}
+},
+"asc": {
+"pyro_dmg_": 0.288
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"KujouSara": {
+"name": "Kujou Sara",
+"sim": "kujousara",
+"ele": "electro",
+"weapon": "bow",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7818.5,
+"80": 8907.2,
+"90": 9569.9
+},
+"atk": {
+"70": 159.6,
+"80": 181.9,
+"90": 195.4
+},
+"def": {
+"70": 513.0,
+"80": 584.4,
+"90": 627.9
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"KukiShinobu": {
+"name": "Kuki Shinobu",
+"sim": "kukishinobu",
+"ele": "electro",
+"weapon": "sword",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 10039.7,
+"80": 11437.6,
+"90": 12288.7
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 613.4,
+"80": 698.8,
+"90": 750.8
+}
+},
+"asc": {
+"hp_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"LanYan": {
+"name": "Lan Yan",
+"sim": "lanyan",
+"ele": "anemo",
+"weapon": "catalyst",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7552.0,
+"80": 8603.5,
+"90": 9243.7
+},
+"atk": {
+"70": 204.8,
+"80": 233.3,
+"90": 250.6
+},
+"def": {
+"70": 474.0,
+"80": 540.0,
+"90": 580.1
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Lauma": {
+"name": "Lauma",
+"sim": "lauma",
+"ele": "dendro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8656.6,
+"80": 9905.0,
+"90": 10653.9
+},
+"atk": {
+"70": 207.2,
+"80": 237.0,
+"90": 255.0
+},
+"def": {
+"70": 543.3,
+"80": 621.6,
+"90": 668.6
+}
+},
+"asc": {
+"eleMas": 115.2
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Layla": {
+"name": "Layla",
+"sim": "layla",
+"ele": "cryo",
+"weapon": "sword",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9062.4,
+"80": 10324.2,
+"90": 11092.4
+},
+"atk": {
+"70": 177.0,
+"80": 201.6,
+"90": 216.6
+},
+"def": {
+"70": 535.3,
+"80": 609.8,
+"90": 655.2
+}
+},
+"asc": {
+"hp_": 0.24
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Linnea": {
+"name": "Linnea",
+"sim": "linnea",
+"ele": "geo",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8039.7,
+"80": 9199.1,
+"90": 9894.7
+},
+"atk": {
+"70": 116.6,
+"80": 133.4,
+"90": 143.5
+},
+"def": {
+"70": 736.9,
+"80": 843.1,
+"90": 906.9
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Lisa": {
+"name": "Lisa",
+"sim": "lisa",
+"ele": "electro",
+"weapon": "catalyst",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7818.5,
+"80": 8907.2,
+"90": 9569.9
+},
+"atk": {
+"70": 189.1,
+"80": 215.5,
+"90": 231.5
+},
+"def": {
+"70": 468.4,
+"80": 533.6,
+"90": 573.3
+}
+},
+"asc": {
+"eleMas": 96
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Lohen": {
+"name": "Lohen",
+"sim": null,
+"ele": "cryo",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10447.6,
+"80": 11954.3,
+"90": 12858.2
+},
+"atk": {
+"70": 279.8,
+"80": 320.2,
+"90": 344.4
+},
+"def": {
+"70": 637.0,
+"80": 728.8,
+"90": 783.9
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Lynette": {
+"name": "Lynette",
+"sim": "lynette",
+"ele": "anemo",
+"weapon": "sword",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 10128.5,
+"80": 11538.8,
+"90": 12397.4
+},
+"atk": {
+"70": 189.1,
+"80": 215.5,
+"90": 231.5
+},
+"def": {
+"70": 581.6,
+"80": 662.6,
+"90": 711.9
+}
+},
+"asc": {
+"anemo_dmg_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Lyney": {
+"name": "Lyney",
+"sim": "lyney",
+"ele": "pyro",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8955.1,
+"80": 10246.6,
+"90": 11021.3
+},
+"atk": {
+"70": 258.5,
+"80": 295.7,
+"90": 318.1
+},
+"def": {
+"70": 437.1,
+"80": 500.2,
+"90": 538.0
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Mavuika": {
+"name": "Mavuika",
+"sim": "mavuika",
+"ele": "pyro",
+"weapon": "claymore",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10198.9,
+"80": 11669.7,
+"90": 12552.1
+},
+"atk": {
+"70": 291.5,
+"80": 333.5,
+"90": 358.8
+},
+"def": {
+"70": 643.2,
+"80": 736.0,
+"90": 791.6
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Mika": {
+"name": "Mika",
+"sim": "mika",
+"ele": "cryo",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 10217.4,
+"80": 11640.0,
+"90": 12506.2
+},
+"atk": {
+"70": 182.2,
+"80": 207.6,
+"90": 223.0
+},
+"def": {
+"70": 582.7,
+"80": 663.8,
+"90": 713.2
+}
+},
+"asc": {
+"hp_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Mitya": {
+"name": "Mitya",
+"sim": null,
+"ele": "electro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 9452.6,
+"80": 10815.8,
+"90": 11633.6
+},
+"atk": {
+"70": 213.8,
+"80": 244.6,
+"90": 263.1
+},
+"def": {
+"70": 643.2,
+"80": 736.0,
+"90": 791.6
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Mona": {
+"name": "Mona",
+"sim": "mona",
+"ele": "hydro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8457.6,
+"80": 9677.3,
+"90": 10409.0
+},
+"atk": {
+"70": 233.2,
+"80": 266.8,
+"90": 287.0
+},
+"def": {
+"70": 530.8,
+"80": 607.3,
+"90": 653.3
+}
+},
+"asc": {
+"enerRech_": 0.32
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Mualani": {
+"name": "Mualani",
+"sim": "mualani",
+"ele": "hydro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 12338.1,
+"80": 14117.5,
+"90": 15184.9
+},
+"atk": {
+"70": 147.7,
+"80": 169.0,
+"90": 181.8
+},
+"def": {
+"70": 463.4,
+"80": 530.2,
+"90": 570.3
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Nahida": {
+"name": "Nahida",
+"sim": "nahida",
+"ele": "dendro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8417.8,
+"80": 9631.8,
+"90": 10360.0
+},
+"atk": {
+"70": 242.9,
+"80": 278.0,
+"90": 299.0
+},
+"def": {
+"70": 512.1,
+"80": 585.9,
+"90": 630.2
+}
+},
+"asc": {
+"eleMas": 115.2
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Navia": {
+"name": "Navia",
+"sim": "navia",
+"ele": "geo",
+"weapon": "claymore",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10278.5,
+"80": 11760.8,
+"90": 12650.0
+},
+"atk": {
+"70": 285.7,
+"80": 326.9,
+"90": 351.6
+},
+"def": {
+"70": 644.5,
+"80": 737.4,
+"90": 793.1
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Nefer": {
+"name": "Nefer",
+"sim": null,
+"ele": "dendro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10322.2,
+"80": 11810.9,
+"90": 12703.9
+},
+"atk": {
+"70": 279.8,
+"80": 320.2,
+"90": 344.4
+},
+"def": {
+"70": 649.4,
+"80": 743.1,
+"90": 799.3
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Neuvillette": {
+"name": "Neuvillette",
+"sim": "neuvillette",
+"ele": "hydro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 11940.1,
+"80": 13662.1,
+"90": 14695.1
+},
+"atk": {
+"70": 169.3,
+"80": 193.7,
+"90": 208.3
+},
+"def": {
+"70": 468.4,
+"80": 535.9,
+"90": 576.4
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Nicole": {
+"name": "Nicole",
+"sim": "nicole",
+"ele": "pyro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8457.6,
+"80": 9677.3,
+"90": 10409.0
+},
+"atk": {
+"70": 277.9,
+"80": 318.0,
+"90": 342.0
+},
+"def": {
+"70": 457.1,
+"80": 523.0,
+"90": 562.6
+}
+},
+"asc": {
+"atk_": 0.288
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Nilou": {
+"name": "Nilou",
+"sim": "nilou",
+"ele": "hydro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 12338.1,
+"80": 14117.5,
+"90": 15184.9
+},
+"atk": {
+"70": 186.6,
+"80": 213.5,
+"90": 229.6
+},
+"def": {
+"70": 592.0,
+"80": 677.4,
+"90": 728.6
+}
+},
+"asc": {
+"hp_": 0.288
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Ningguang": {
+"name": "Ningguang",
+"sim": "ningguang",
+"ele": "geo",
+"weapon": "catalyst",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7996.2,
+"80": 9109.6,
+"90": 9787.4
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 468.4,
+"80": 533.6,
+"90": 573.3
+}
+},
+"asc": {
+"geo_dmg_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Noelle": {
+"name": "Noelle",
+"sim": "noelle",
+"ele": "geo",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9862.0,
+"80": 11235.2,
+"90": 12071.2
+},
+"atk": {
+"70": 156.2,
+"80": 177.9,
+"90": 191.2
+},
+"def": {
+"70": 652.4,
+"80": 743.2,
+"90": 798.6
+}
+},
+"asc": {
+"def_": 0.3
+},
+"heal": true,
+"shield": true,
+"unofficial": false
+},
+"Odette": {
+"name": "Odette",
+"sim": "odette",
+"ele": "cryo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10547.1,
+"80": 12068.2,
+"90": 12980.7
+},
+"atk": {
+"70": 272.1,
+"80": 311.3,
+"90": 334.8
+},
+"def": {
+"70": 639.5,
+"80": 731.7,
+"90": 787.0
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Ororon": {
+"name": "Ororon",
+"sim": "ororon",
+"ele": "electro",
+"weapon": "bow",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7552.0,
+"80": 8603.5,
+"90": 9243.7
+},
+"atk": {
+"70": 199.6,
+"80": 227.3,
+"90": 244.3
+},
+"def": {
+"70": 479.5,
+"80": 546.3,
+"90": 587.0
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Prune": {
+"name": "Prune",
+"sim": "prune",
+"ele": "anemo",
+"weapon": "catalyst",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7907.3,
+"80": 9008.4,
+"90": 9678.7
+},
+"atk": {
+"70": 180.5,
+"80": 205.6,
+"90": 220.9
+},
+"def": {
+"70": 474.0,
+"80": 540.0,
+"90": 580.1
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Qiqi": {
+"name": "Qiqi",
+"sim": "qiqi",
+"ele": "cryo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10049.6,
+"80": 11498.9,
+"90": 12368.4
+},
+"atk": {
+"70": 233.2,
+"80": 266.8,
+"90": 287.0
+},
+"def": {
+"70": 749.4,
+"80": 857.4,
+"90": 922.3
+}
+},
+"asc": {
+"heal_": 0.2215
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"RaidenShogun": {
+"name": "Raiden Shogun",
+"sim": "raidenshogun",
+"ele": "electro",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10487.4,
+"80": 11999.9,
+"90": 12907.2
+},
+"atk": {
+"70": 274.0,
+"80": 313.5,
+"90": 337.2
+},
+"def": {
+"70": 641.3,
+"80": 733.8,
+"90": 789.3
+}
+},
+"asc": {
+"enerRech_": 0.32
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Razor": {
+"name": "Razor",
+"sim": "razor",
+"ele": "electro",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9773.1,
+"80": 11134.0,
+"90": 11962.4
+},
+"atk": {
+"70": 190.9,
+"80": 217.5,
+"90": 233.6
+},
+"def": {
+"70": 613.4,
+"80": 698.8,
+"90": 750.8
+}
+},
+"asc": {
+"physical_dmg_": 0.3
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Rosaria": {
+"name": "Rosaria",
+"sim": "rosaria",
+"ele": "cryo",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 10039.7,
+"80": 11437.6,
+"90": 12288.7
+},
+"atk": {
+"70": 196.1,
+"80": 223.4,
+"90": 240.0
+},
+"def": {
+"70": 579.9,
+"80": 660.7,
+"90": 709.8
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Sandrone": {
+"name": "Sandrone",
+"sim": "sandrone",
+"ele": "cryo",
+"weapon": "claymore",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10746.1,
+"80": 12295.9,
+"90": 13225.6
+},
+"atk": {
+"70": 277.9,
+"80": 318.0,
+"90": 342.0
+},
+"def": {
+"70": 611.4,
+"80": 699.5,
+"90": 752.4
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"SangonomiyaKokomi": {
+"name": "Sangonomiya Kokomi",
+"sim": "sangonomiyakokomi",
+"ele": "hydro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10945.1,
+"80": 12523.6,
+"90": 13470.5
+},
+"atk": {
+"70": 190.5,
+"80": 217.9,
+"90": 234.4
+},
+"def": {
+"70": 533.9,
+"80": 610.9,
+"90": 657.1
+}
+},
+"asc": {
+"hydro_dmg_": 0.288
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Sayu": {
+"name": "Sayu",
+"sim": "sayu",
+"ele": "anemo",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9684.3,
+"80": 11032.7,
+"90": 11853.7
+},
+"atk": {
+"70": 199.6,
+"80": 227.3,
+"90": 244.3
+},
+"def": {
+"70": 608.4,
+"80": 693.1,
+"90": 744.6
+}
+},
+"asc": {
+"eleMas": 96
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Sethos": {
+"name": "Sethos",
+"sim": "sethos",
+"ele": "electro",
+"weapon": "bow",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7996.2,
+"80": 9109.6,
+"90": 9787.4
+},
+"atk": {
+"70": 185.7,
+"80": 211.5,
+"90": 227.3
+},
+"def": {
+"70": 457.2,
+"80": 520.9,
+"90": 559.7
+}
+},
+"asc": {
+"eleMas": 96
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Shenhe": {
+"name": "Shenhe",
+"sim": "shenhe",
+"ele": "cryo",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10557.1,
+"80": 12079.6,
+"90": 12992.9
+},
+"atk": {
+"70": 246.8,
+"80": 282.4,
+"90": 303.8
+},
+"def": {
+"70": 674.4,
+"80": 771.7,
+"90": 830.0
+}
+},
+"asc": {
+"atk_": 0.288
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"ShikanoinHeizou": {
+"name": "Shikanoin Heizou",
+"sim": "shikanoinheizou",
+"ele": "anemo",
+"weapon": "catalyst",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8707.0,
+"80": 9919.3,
+"90": 10657.4
+},
+"atk": {
+"70": 183.9,
+"80": 209.5,
+"90": 225.1
+},
+"def": {
+"70": 558.7,
+"80": 636.5,
+"90": 683.9
+}
+},
+"asc": {
+"anemo_dmg_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Sigewinne": {
+"name": "Sigewinne",
+"sim": "sigewinne",
+"ele": "hydro",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10845.6,
+"80": 12409.7,
+"90": 13348.0
+},
+"atk": {
+"70": 156.4,
+"80": 179.0,
+"90": 192.5
+},
+"def": {
+"70": 405.9,
+"80": 464.4,
+"90": 499.6
+}
+},
+"asc": {
+"hp_": 0.288
+},
+"heal": true,
+"shield": true,
+"unofficial": false
+},
+"Skirk": {
+"name": "Skirk",
+"sim": "skirk",
+"ele": "cryo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10089.4,
+"80": 11544.5,
+"90": 12417.4
+},
+"atk": {
+"70": 291.5,
+"80": 333.5,
+"90": 358.8
+},
+"def": {
+"70": 655.1,
+"80": 749.5,
+"90": 806.2
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Somnia": {
+"name": "Somnia",
+"sim": null,
+"ele": "electro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8417.8,
+"80": 9631.8,
+"90": 10360.0
+},
+"atk": {
+"70": 242.9,
+"80": 278.0,
+"90": 299.0
+},
+"def": {
+"70": 512.1,
+"80": 585.9,
+"90": 630.2
+}
+},
+"asc": {
+"eleMas": 115.19999694824219
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Sucrose": {
+"name": "Sucrose",
+"sim": "sucrose",
+"ele": "anemo",
+"weapon": "catalyst",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7552.0,
+"80": 8603.5,
+"90": 9243.7
+},
+"atk": {
+"70": 138.8,
+"80": 158.2,
+"90": 169.9
+},
+"def": {
+"70": 574.3,
+"80": 654.3,
+"90": 703.0
+}
+},
+"asc": {
+"anemo_dmg_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Tartaglia": {
+"name": "Tartaglia",
+"sim": "tartaglia",
+"ele": "hydro",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10646.6,
+"80": 12182.0,
+"90": 13103.1
+},
+"atk": {
+"70": 244.9,
+"80": 280.2,
+"90": 301.4
+},
+"def": {
+"70": 661.9,
+"80": 757.4,
+"90": 814.7
+}
+},
+"asc": {
+"hydro_dmg_": 0.288
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Thoma": {
+"name": "Thoma",
+"sim": "thoma",
+"ele": "pyro",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8440.4,
+"80": 9615.7,
+"90": 10331.2
+},
+"atk": {
+"70": 164.8,
+"80": 187.8,
+"90": 201.8
+},
+"def": {
+"70": 613.4,
+"80": 698.8,
+"90": 750.8
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Tighnari": {
+"name": "Tighnari",
+"sim": "tighnari",
+"ele": "dendro",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8815.8,
+"80": 10087.2,
+"90": 10849.9
+},
+"atk": {
+"70": 217.7,
+"80": 249.0,
+"90": 267.9
+},
+"def": {
+"70": 512.1,
+"80": 585.9,
+"90": 630.2
+}
+},
+"asc": {
+"dendro_dmg_": 0.288
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Valeriy": {
+"name": "Valeriy",
+"sim": null,
+"ele": "electro",
+"weapon": "sword",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8173.9,
+"80": 9312.0,
+"90": 10004.9
+},
+"atk": {
+"70": 208.2,
+"80": 237.2,
+"90": 254.9
+},
+"def": {
+"70": 574.3,
+"80": 654.3,
+"90": 703.0
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Varesa": {
+"name": "Varesa",
+"sim": "varesa",
+"ele": "electro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10318.3,
+"80": 11806.3,
+"90": 12699.0
+},
+"atk": {
+"70": 289.6,
+"80": 331.3,
+"90": 356.4
+},
+"def": {
+"70": 635.1,
+"80": 726.7,
+"90": 781.6
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Varka": {
+"name": "Varka",
+"sim": "varka",
+"ele": "anemo",
+"weapon": "claymore",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10248.6,
+"80": 11726.6,
+"90": 12613.3
+},
+"atk": {
+"70": 286.6,
+"80": 328.0,
+"90": 352.8
+},
+"def": {
+"70": 646.3,
+"80": 739.5,
+"90": 795.5
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Venti": {
+"name": "Venti",
+"sim": "venti",
+"ele": "anemo",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8557.1,
+"80": 9791.2,
+"90": 10531.5
+},
+"atk": {
+"70": 213.8,
+"80": 244.6,
+"90": 263.1
+},
+"def": {
+"70": 543.3,
+"80": 621.6,
+"90": 668.6
+}
+},
+"asc": {
+"enerRech_": 0.32
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Vesna": {
+"name": "Vesna",
+"sim": null,
+"ele": "anemo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10776.0,
+"80": 12330.0,
+"90": 13262.3
+},
+"atk": {
+"70": 287.6,
+"80": 329.1,
+"90": 354.0
+},
+"def": {
+"70": 593.2,
+"80": 678.8,
+"90": 730.1
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Vodyanitsa": {
+"name": "Vodyanitsa",
+"sim": "vodyanitsa",
+"ele": "hydro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 12039.6,
+"80": 13775.9,
+"90": 14817.6
+},
+"atk": {
+"70": 87.5,
+"80": 100.1,
+"90": 107.6
+},
+"def": {
+"70": 393.4,
+"80": 450.2,
+"90": 484.2
+}
+},
+"asc": {
+"hp_": 0.288
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Wanderer": {
+"name": "Wanderer",
+"sim": "wanderer",
+"ele": "anemo",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8258.6,
+"80": 9449.6,
+"90": 10164.1
+},
+"atk": {
+"70": 266.2,
+"80": 304.6,
+"90": 327.7
+},
+"def": {
+"70": 493.3,
+"80": 564.5,
+"90": 607.2
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Wriothesley": {
+"name": "Wriothesley",
+"sim": "wriothesley",
+"ele": "cryo",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 11044.6,
+"80": 12637.4,
+"90": 13593.0
+},
+"atk": {
+"70": 252.6,
+"80": 289.1,
+"90": 310.9
+},
+"def": {
+"70": 620.1,
+"80": 709.5,
+"90": 763.2
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Xiangling": {
+"name": "Xiangling",
+"sim": "xiangling",
+"ele": "pyro",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8884.7,
+"80": 10121.8,
+"90": 10874.9
+},
+"atk": {
+"70": 183.9,
+"80": 209.5,
+"90": 225.1
+},
+"def": {
+"70": 546.5,
+"80": 622.5,
+"90": 668.9
+}
+},
+"asc": {
+"eleMas": 96
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Xianyun": {
+"name": "Xianyun",
+"sim": "xianyun",
+"ele": "anemo",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8457.6,
+"80": 9677.3,
+"90": 10409.0
+},
+"atk": {
+"70": 272.1,
+"80": 311.3,
+"90": 334.8
+},
+"def": {
+"70": 465.2,
+"80": 532.3,
+"90": 572.6
+}
+},
+"asc": {
+"atk_": 0.288
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Xiao": {
+"name": "Xiao",
+"sim": "xiao",
+"ele": "anemo",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10348.1,
+"80": 11840.5,
+"90": 12735.7
+},
+"atk": {
+"70": 283.7,
+"80": 324.7,
+"90": 349.2
+},
+"def": {
+"70": 649.4,
+"80": 743.1,
+"90": 799.3
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Xilonen": {
+"name": "Xilonen",
+"sim": "xilonen",
+"ele": "geo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10079.5,
+"80": 11533.1,
+"90": 12405.1
+},
+"atk": {
+"70": 223.5,
+"80": 255.7,
+"90": 275.1
+},
+"def": {
+"70": 755.6,
+"80": 864.6,
+"90": 930.0
+}
+},
+"asc": {
+"def_": 0.36
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Xingqiu": {
+"name": "Xingqiu",
+"sim": "xingqiu",
+"ele": "hydro",
+"weapon": "sword",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8351.6,
+"80": 9514.5,
+"90": 10222.4
+},
+"atk": {
+"70": 164.8,
+"80": 187.8,
+"90": 201.8
+},
+"def": {
+"70": 618.9,
+"80": 705.1,
+"90": 757.6
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Xinyan": {
+"name": "Xinyan",
+"sim": "xinyan",
+"ele": "pyro",
+"weapon": "claymore",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 9151.2,
+"80": 10425.4,
+"90": 11201.2
+},
+"atk": {
+"70": 203.0,
+"80": 231.3,
+"90": 248.5
+},
+"def": {
+"70": 652.4,
+"80": 743.2,
+"90": 798.6
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"YaeMiko": {
+"name": "Yae Miko",
+"sim": "yaemiko",
+"ele": "electro",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8427.7,
+"80": 9643.1,
+"90": 10372.3
+},
+"atk": {
+"70": 276.0,
+"80": 315.8,
+"90": 339.6
+},
+"def": {
+"70": 462.1,
+"80": 528.8,
+"90": 568.7
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Yanfei": {
+"name": "Yanfei",
+"sim": "yanfei",
+"ele": "pyro",
+"weapon": "catalyst",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 7640.8,
+"80": 8704.7,
+"90": 9352.4
+},
+"atk": {
+"70": 196.1,
+"80": 223.4,
+"90": 240.0
+},
+"def": {
+"70": 479.5,
+"80": 546.3,
+"90": 587.0
+}
+},
+"asc": {
+"pyro_dmg_": 0.24
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Yaoyao": {
+"name": "Yaoyao",
+"sim": "yaoyao",
+"ele": "dendro",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 10039.7,
+"80": 11437.6,
+"90": 12288.7
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 613.4,
+"80": 698.8,
+"90": 750.8
+}
+},
+"asc": {
+"hp_": 0.24
+},
+"heal": true,
+"shield": false,
+"unofficial": false
+},
+"Yelan": {
+"name": "Yelan",
+"sim": "yelan",
+"ele": "hydro",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 11741.1,
+"80": 13434.4,
+"90": 14450.2
+},
+"atk": {
+"70": 198.2,
+"80": 226.8,
+"90": 244.0
+},
+"def": {
+"70": 445.2,
+"80": 509.5,
+"90": 548.0
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"Yoimiya": {
+"name": "Yoimiya",
+"sim": "yoimiya",
+"ele": "pyro",
+"weapon": "bow",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8258.6,
+"80": 9449.6,
+"90": 10164.1
+},
+"atk": {
+"70": 262.4,
+"80": 300.2,
+"90": 322.9
+},
+"def": {
+"70": 499.6,
+"80": 571.6,
+"90": 614.8
+}
+},
+"asc": {
+"critRate_": 0.192
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"YumemizukiMizuki": {
+"name": "Yumemizuki Mizuki",
+"sim": "yumemizukimizuki",
+"ele": "anemo",
+"weapon": "catalyst",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10348.1,
+"80": 11840.5,
+"90": 12735.7
+},
+"atk": {
+"70": 174.9,
+"80": 200.1,
+"90": 215.3
+},
+"def": {
+"70": 615.1,
+"80": 703.8,
+"90": 757.0
+}
+},
+"asc": {
+"eleMas": 115.2
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"YunJin": {
+"name": "Yun Jin",
+"sim": "yunjin",
+"ele": "geo",
+"weapon": "polearm",
+"rarity": 4,
+"base": {
+"hp": {
+"70": 8707.0,
+"80": 9919.3,
+"90": 10657.4
+},
+"atk": {
+"70": 156.2,
+"80": 177.9,
+"90": 191.2
+},
+"def": {
+"70": 600.0,
+"80": 683.5,
+"90": 734.4
+}
+},
+"asc": {
+"enerRech_": 0.2667
+},
+"heal": false,
+"shield": true,
+"unofficial": false
+},
+"Zhongli": {
+"name": "Zhongli",
+"sim": "zhongli",
+"ele": "geo",
+"weapon": "polearm",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 11940.1,
+"80": 13662.1,
+"90": 14695.1
+},
+"atk": {
+"70": 204.1,
+"80": 233.5,
+"90": 251.1
+},
+"def": {
+"70": 599.5,
+"80": 685.9,
+"90": 737.8
+}
+},
+"asc": {
+"geo_dmg_": 0.288
+},
+"heal": true,
+"shield": true,
+"unofficial": false
+},
+"Zibai": {
+"name": "Zibai",
+"sim": "zibai",
+"ele": "geo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 10497.4,
+"80": 12011.2,
+"90": 12919.4
+},
+"atk": {
+"70": 182.7,
+"80": 209.0,
+"90": 224.8
+},
+"def": {
+"70": 777.5,
+"80": 889.6,
+"90": 956.9
+}
+},
+"asc": {
+"critDMG_": 0.384
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"TravelerAnemo": {
+"name": "Traveler (Anemo)",
+"sim": "lumineanemo",
+"ele": "anemo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8884.7,
+"80": 10121.8,
+"90": 10874.9
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 557.6,
+"80": 635.3,
+"90": 682.5
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"TravelerCryo": {
+"name": "Traveler (Cryo)",
+"sim": "luminecryo",
+"ele": "cryo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8884.7,
+"80": 10121.8,
+"90": 10874.9
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 557.6,
+"80": 635.3,
+"90": 682.5
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"TravelerDendro": {
+"name": "Traveler (Dendro)",
+"sim": "luminedendro",
+"ele": "dendro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8884.7,
+"80": 10121.8,
+"90": 10874.9
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 557.6,
+"80": 635.3,
+"90": 682.5
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"TravelerElectro": {
+"name": "Traveler (Electro)",
+"sim": "lumineelectro",
+"ele": "electro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8884.7,
+"80": 10121.8,
+"90": 10874.9
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 557.6,
+"80": 635.3,
+"90": 682.5
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"TravelerGeo": {
+"name": "Traveler (Geo)",
+"sim": "luminegeo",
+"ele": "geo",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8884.7,
+"80": 10121.8,
+"90": 10874.9
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 557.6,
+"80": 635.3,
+"90": 682.5
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"TravelerHydro": {
+"name": "Traveler (Hydro)",
+"sim": "luminehydro",
+"ele": "hydro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8884.7,
+"80": 10121.8,
+"90": 10874.9
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 557.6,
+"80": 635.3,
+"90": 682.5
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+},
+"TravelerPyro": {
+"name": "Traveler (Pyro)",
+"sim": "luminepyro",
+"ele": "pyro",
+"weapon": "sword",
+"rarity": 5,
+"base": {
+"hp": {
+"70": 8884.7,
+"80": 10121.8,
+"90": 10874.9
+},
+"atk": {
+"70": 173.5,
+"80": 197.7,
+"90": 212.4
+},
+"def": {
+"70": 557.6,
+"80": 635.3,
+"90": 682.5
+}
+},
+"asc": {
+"atk_": 0.24
+},
+"heal": false,
+"shield": false,
+"unofficial": false
+}
+},
+"weapons": {
+"LightOfFoliarIncision": {
+"name": "Light of Foliar Incision",
+"sim": "lightoffoliarincision",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"NewBough": {
+"name": "New Bough",
+"sim": "newbough",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critDMG_",
+0.5513
+],
+"unofficial": false
+},
+"RoyalLongsword": {
+"name": "Royal Longsword",
+"sim": "royallongsword",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"SapwoodBlade": {
+"name": "Sapwood Blade",
+"sim": "sapwoodblade",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"SwordOfDescension": {
+"name": "Sword of Descension",
+"sim": "swordofdescension",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 360.9,
+"80": 413.6,
+"90": 440.2
+},
+"sub": [
+"atk_",
+0.3519
+],
+"unofficial": false
+},
+"LightbearingMoonshard": {
+"name": "Lightbearing Moonshard",
+"sim": "lightbearingmoonshard",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"BlackcliffLongsword": {
+"name": "Blackcliff Longsword",
+"sim": "blackclifflongsword",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"critDMG_",
+0.3675
+],
+"unofficial": false
+},
+"HaranGeppakuFutsu": {
+"name": "Haran Geppaku Futsu",
+"sim": "harangeppakufutsu",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critRate_",
+0.3308
+],
+"unofficial": false
+},
+"CalamityOfEshu": {
+"name": "Calamity of Eshu",
+"sim": "calamityofeshu",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"AmenomaKageuchi": {
+"name": "Amenoma Kageuchi",
+"sim": "amenomakageuchi",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"atk_",
+0.5513
+],
+"unofficial": false
+},
+"FavoniusSword": {
+"name": "Favonius Sword",
+"sim": "favoniussword",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"enerRech_",
+0.6125
+],
+"unofficial": false
+},
+"LionsRoar": {
+"name": "Lion's Roar",
+"sim": "lionsroar",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"FreedomSworn": {
+"name": "Freedom-Sworn",
+"sim": "freedomsworn",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"eleMas",
+198.4608
+],
+"unofficial": false
+},
+"UrakuMisugiri": {
+"name": "Uraku Misugiri",
+"sim": "urakumisugiri",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"SummitShaper": {
+"name": "Summit Shaper",
+"sim": "summitshaper",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"atk_",
+0.4962
+],
+"unofficial": false
+},
+"Emberwell": {
+"name": "Emberwell",
+"sim": "emberwell",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"FluteOfEzpitzal": {
+"name": "Flute of Ezpitzal",
+"sim": "fluteofezpitzal",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"def_",
+0.6897
+],
+"unofficial": false
+},
+"SturdyBone": {
+"name": "Sturdy Bone",
+"sim": "sturdybone",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"MistsplitterReforged": {
+"name": "Mistsplitter Reforged",
+"sim": "mistsplitterreforged",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critDMG_",
+0.441
+],
+"unofficial": false
+},
+"AthameArtis": {
+"name": "Athame Artis",
+"sim": "athameartis",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critRate_",
+0.3308
+],
+"unofficial": false
+},
+"SplendorOfTranquilWaters": {
+"name": "Splendor of Tranquil Waters",
+"sim": "splendoroftranquilwaters",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"TheAlleyFlash": {
+"name": "The Alley Flash",
+"sim": "thealleyflash",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 495.7,
+"80": 570.6,
+"90": 620.0
+},
+"sub": [
+"eleMas",
+55.1279
+],
+"unofficial": false
+},
+"HereticsMoltenBlade": {
+"name": "Heretic's Molten Blade",
+"sim": "hereticsmoltenblade",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"PrimordialJadeCutter": {
+"name": "Primordial Jade Cutter",
+"sim": "primordialjadecutter",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critRate_",
+0.441
+],
+"unofficial": false
+},
+"CinnabarSpindle": {
+"name": "Cinnabar Spindle",
+"sim": "cinnabarspindle",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"def_",
+0.6897
+],
+"unofficial": false
+},
+"KeyOfKhajNisut": {
+"name": "Key of Khaj-Nisut",
+"sim": "keyofkhajnisut",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"hp_",
+0.6615
+],
+"unofficial": false
+},
+"Absolution": {
+"name": "Absolution",
+"sim": "absolution",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critDMG_",
+0.441
+],
+"unofficial": false
+},
+"TheDockhandsAssistant": {
+"name": "The Dockhand's Assistant",
+"sim": "thedockhandsassistant",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"hp_",
+0.4135
+],
+"unofficial": false
+},
+"FilletBlade": {
+"name": "Fillet Blade",
+"sim": "filletblade",
+"type": "sword",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"atk_",
+0.3519
+],
+"unofficial": false
+},
+"WolfFang": {
+"name": "Wolf-Fang",
+"sim": "wolffang",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"SilverSword": {
+"name": "Silver Sword",
+"sim": "silversword",
+"type": "sword",
+"rarity": 2,
+"base": {
+"70": 243.2,
+"80": 266.0,
+"90": 288.6
+},
+"sub": null,
+"unofficial": false
+},
+"XiphosMoonlight": {
+"name": "Xiphos' Moonlight",
+"sim": "xiphosmoonlight",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"PrototypeRancour": {
+"name": "Prototype Rancour",
+"sim": "prototyperancour",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"physical_dmg_",
+0.3449
+],
+"unofficial": false
+},
+"KagotsurubeIsshin": {
+"name": "Kagotsurube Isshin",
+"sim": "kagotsurubeisshin",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"ExaiphanesBlade": {
+"name": "Exaiphanes Blade",
+"sim": "exaiphanesblade",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critRate_",
+0.3308
+],
+"unofficial": false
+},
+"SilverLight": {
+"name": "Silver Light",
+"sim": "silverlight",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"MoonweaversDawn": {
+"name": "Moonweaver's Dawn",
+"sim": "moonweaversdawn",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"DullBlade": {
+"name": "Dull Blade",
+"sim": "dullblade",
+"type": "sword",
+"rarity": 1,
+"base": {
+"70": 185.4,
+"80": 201.5,
+"90": 217.5
+},
+"sub": null,
+"unofficial": false
+},
+"CoolSteel": {
+"name": "Cool Steel",
+"sim": "coolsteel",
+"type": "sword",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"atk_",
+0.3519
+],
+"unofficial": false
+},
+"WhitelakeFrostfeather": {
+"name": "Whitelake Frostfeather",
+"sim": "whitelakefrostfeather",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critRate_",
+0.2205
+],
+"unofficial": false
+},
+"FleuveCendreFerryman": {
+"name": "Fleuve Cendre Ferryman",
+"sim": "fleuvecendreferryman",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"ToukabouShigure": {
+"name": "Toukabou Shigure",
+"sim": "toukaboushigure",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"HarbingerOfDawn": {
+"name": "Harbinger of Dawn",
+"sim": "harbingerofdawn",
+"type": "sword",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"critDMG_",
+0.4686
+],
+"unofficial": false
+},
+"DarkIronSword": {
+"name": "Dark Iron Sword",
+"sim": "darkironsword",
+"type": "sword",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"eleMas",
+140.5764
+],
+"unofficial": false
+},
+"TheBlackSword": {
+"name": "The Black Sword",
+"sim": "theblacksword",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"SwordOfNarzissenkreuz": {
+"name": "Sword of Narzissenkreuz",
+"sim": "swordofnarzissenkreuz",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"SkywardBlade": {
+"name": "Skyward Blade",
+"sim": "skywardblade",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"enerRech_",
+0.5513
+],
+"unofficial": false
+},
+"TheFlute": {
+"name": "The Flute",
+"sim": "theflute",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"SerenitysCall": {
+"name": "Serenity's Call",
+"sim": "serenityscall",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"enerRech_",
+0.6125
+],
+"unofficial": false
+},
+"FesteringDesire": {
+"name": "Festering Desire",
+"sim": "festeringdesire",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"Azurelight": {
+"name": "Azurelight",
+"sim": "azurelight",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critRate_",
+0.2205
+],
+"unofficial": false
+},
+"BeyondTheChrysalis": {
+"name": "Beyond the Chrysalis",
+"sim": "beyondthechrysalis",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critDMG_",
+0.441
+],
+"unofficial": false
+},
+"AquilaFavonia": {
+"name": "Aquila Favonia",
+"sim": "aquilafavonia",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"physical_dmg_",
+0.4135
+],
+"unofficial": false
+},
+"FinaleOfTheDeep": {
+"name": "Finale of the Deep",
+"sim": "finaleofthedeep",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"SkyriderSword": {
+"name": "Skyrider Sword",
+"sim": "skyridersword",
+"type": "sword",
+"rarity": 3,
+"base": {
+"70": 293.7,
+"80": 333.8,
+"90": 354.4
+},
+"sub": [
+"enerRech_",
+0.5207
+],
+"unofficial": false
+},
+"IronSting": {
+"name": "Iron Sting",
+"sim": "ironsting",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"SacrificialSword": {
+"name": "Sacrificial Sword",
+"sim": "sacrificialsword",
+"type": "sword",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"enerRech_",
+0.6125
+],
+"unofficial": false
+},
+"TravelersHandySword": {
+"name": "Traveler's Handy Sword",
+"sim": "travelershandysword",
+"type": "sword",
+"rarity": 3,
+"base": {
+"70": 363.4,
+"80": 415.5,
+"90": 448.2
+},
+"sub": [
+"def_",
+0.2928
+],
+"unofficial": false
+},
+"PeakPatrolSong": {
+"name": "Peak Patrol Song",
+"sim": "peakpatrolsong",
+"type": "sword",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"def_",
+0.8269
+],
+"unofficial": false
+},
+"Akuoumaru": {
+"name": "Akuoumaru",
+"sim": "akuoumaru",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"BlackcliffSlasher": {
+"name": "Blackcliff Slasher",
+"sim": "blackcliffslasher",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critDMG_",
+0.5513
+],
+"unofficial": false
+},
+"GestOfTheMightyWolf": {
+"name": "Gest of the Mighty Wolf",
+"sim": "gestofthemightywolf",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critRate_",
+0.3308
+],
+"unofficial": false
+},
+"SongOfBrokenPines": {
+"name": "Song of Broken Pines",
+"sim": "songofbrokenpines",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 586.5,
+"80": 678.6,
+"90": 740.6
+},
+"sub": [
+"physical_dmg_",
+0.2067
+],
+"unofficial": false
+},
+"BloodtaintedGreatsword": {
+"name": "Bloodtainted Greatsword",
+"sim": "bloodtaintedgreatsword",
+"type": "claymore",
+"rarity": 3,
+"base": {
+"70": 293.7,
+"80": 333.8,
+"90": 354.4
+},
+"sub": [
+"eleMas",
+187.4352
+],
+"unofficial": false
+},
+"SnowTombedStarsilver": {
+"name": "Snow-Tombed Starsilver",
+"sim": "snowtombedstarsilver",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"physical_dmg_",
+0.3449
+],
+"unofficial": false
+},
+"TheBell": {
+"name": "The Bell",
+"sim": "thebell",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"hp_",
+0.4135
+],
+"unofficial": false
+},
+"WolfsGravestone": {
+"name": "Wolf's Gravestone",
+"sim": "wolfsgravestone",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"atk_",
+0.4962
+],
+"unofficial": false
+},
+"TidalShadow": {
+"name": "Tidal Shadow",
+"sim": "tidalshadow",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"LithicBlade": {
+"name": "Lithic Blade",
+"sim": "lithicblade",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"PortablePowerSaw": {
+"name": "Portable Power Saw",
+"sim": "portablepowersaw",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"hp_",
+0.5513
+],
+"unofficial": false
+},
+"AThousandBlazingSuns": {
+"name": "A Thousand Blazing Suns",
+"sim": "athousandblazingsuns",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 586.5,
+"80": 678.6,
+"90": 740.6
+},
+"sub": [
+"critRate_",
+0.1103
+],
+"unofficial": false
+},
+"Verdict": {
+"name": "Verdict",
+"sim": "verdict",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critRate_",
+0.2205
+],
+"unofficial": false
+},
+"WhiteIronGreatsword": {
+"name": "White Iron Greatsword",
+"sim": "whiteirongreatsword",
+"type": "claymore",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"def_",
+0.4392
+],
+"unofficial": false
+},
+"ForestRegalia": {
+"name": "Forest Regalia",
+"sim": "forestregalia",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"SkywardPride": {
+"name": "Skyward Pride",
+"sim": "skywardpride",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"enerRech_",
+0.3675
+],
+"unofficial": false
+},
+"BeaconOfTheReedSea": {
+"name": "Beacon of the Reed Sea",
+"sim": "beaconofthereedsea",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critRate_",
+0.3308
+],
+"unofficial": false
+},
+"Whiteblind": {
+"name": "Whiteblind",
+"sim": "whiteblind",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"def_",
+0.5173
+],
+"unofficial": false
+},
+"TorrentsOfSpring": {
+"name": "Torrents of Spring",
+"sim": "torrentsofspring",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 586.5,
+"80": 678.6,
+"90": 740.6
+},
+"sub": [
+"atk_",
+0.1654
+],
+"unofficial": true
+},
+"MasterKey": {
+"name": "Master Key",
+"sim": "masterkey",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"enerRech_",
+0.6125
+],
+"unofficial": false
+},
+"PrototypeArchaic": {
+"name": "Prototype Archaic",
+"sim": "prototypearchaic",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"FangOfTheMountainKing": {
+"name": "Fang of the Mountain King",
+"sim": "fangofthemountainking",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 586.5,
+"80": 678.6,
+"90": 740.6
+},
+"sub": [
+"critRate_",
+0.1103
+],
+"unofficial": false
+},
+"SacrificialGreatsword": {
+"name": "Sacrificial Greatsword",
+"sim": "sacrificialgreatsword",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"MailedFlower": {
+"name": "Mailed Flower",
+"sim": "mailedflower",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"eleMas",
+110.256
+],
+"unofficial": false
+},
+"TalkingStick": {
+"name": "Talking Stick",
+"sim": "talkingstick",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"critRate_",
+0.1838
+],
+"unofficial": false
+},
+"DebateClub": {
+"name": "Debate Club",
+"sim": "debateclub",
+"type": "claymore",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"atk_",
+0.3519
+],
+"unofficial": false
+},
+"UltimateOverlordsMegaMagicSword": {
+"name": "\"Ultimate Overlord's Mega Magic Sword\"",
+"sim": "ultimateoverlordsmegamagicsword",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"OldMercsPal": {
+"name": "Old Merc's Pal",
+"sim": "oldmercspal",
+"type": "claymore",
+"rarity": 2,
+"base": {
+"70": 243.2,
+"80": 266.0,
+"90": 288.6
+},
+"sub": null,
+"unofficial": false
+},
+"WasterGreatsword": {
+"name": "Waster Greatsword",
+"sim": "wastergreatsword",
+"type": "claymore",
+"rarity": 1,
+"base": {
+"70": 185.4,
+"80": 201.5,
+"90": 217.5
+},
+"sub": null,
+"unofficial": false
+},
+"BladeOfAtonement": {
+"name": "Blade of Atonement",
+"sim": "bladeofatonement",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"FlameForgedInsight": {
+"name": "Flame-Forged Insight",
+"sim": "flameforgedinsight",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"SkyriderGreatsword": {
+"name": "Skyrider Greatsword",
+"sim": "skyridergreatsword",
+"type": "claymore",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"physical_dmg_",
+0.4392
+],
+"unofficial": false
+},
+"ForgedByTheGoldenMelody": {
+"name": "Forged by the Golden Melody",
+"sim": "forgedbythegoldenmelody",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"Rainslasher": {
+"name": "Rainslasher",
+"sim": "rainslasher",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"KatsuragikiriNagamasa": {
+"name": "Katsuragikiri Nagamasa",
+"sim": "katsuragikirinagamasa",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"FavoniusGreatsword": {
+"name": "Favonius Greatsword",
+"sim": "favoniusgreatsword",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"enerRech_",
+0.6125
+],
+"unofficial": false
+},
+"FerrousShadow": {
+"name": "Ferrous Shadow",
+"sim": "ferrousshadow",
+"type": "claymore",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"hp_",
+0.3519
+],
+"unofficial": false
+},
+"BlazingLionfang": {
+"name": "Blazing Lionfang",
+"sim": null,
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"ATeaspoonOfTranscendence": {
+"name": "A Teaspoon of Transcendence",
+"sim": "ateaspoonoftranscendence",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critDMG_",
+0.441
+],
+"unofficial": false
+},
+"FruitfulHook": {
+"name": "Fruitful Hook",
+"sim": "fruitfulhook",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"RoyalGreatsword": {
+"name": "Royal Greatsword",
+"sim": "royalgreatsword",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"MakhairaAquamarine": {
+"name": "Makhaira Aquamarine",
+"sim": "makhairaaquamarine",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"EarthShaker": {
+"name": "Earth Shaker",
+"sim": "earthshaker",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"TheUnforged": {
+"name": "The Unforged",
+"sim": "theunforged",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"atk_",
+0.4962
+],
+"unofficial": false
+},
+"SerpentSpine": {
+"name": "Serpent Spine",
+"sim": "serpentspine",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"RedhornStonethresher": {
+"name": "Redhorn Stonethresher",
+"sim": "redhornstonethresher",
+"type": "claymore",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"LuxuriousSeaLord": {
+"name": "Luxurious Sea-Lord",
+"sim": "luxurioussealord",
+"type": "claymore",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"atk_",
+0.5513
+],
+"unofficial": false
+},
+"BlackcliffAgate": {
+"name": "Blackcliff Agate",
+"sim": "blackcliffagate",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critDMG_",
+0.5513
+],
+"unofficial": false
+},
+"NightweaversLookingGlass": {
+"name": "Nightweaver's Looking Glass",
+"sim": "nightweaverslookingglass",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"eleMas",
+264.6144
+],
+"unofficial": false
+},
+"TomeOfTheEternalFlow": {
+"name": "Tome of the Eternal Flow",
+"sim": "tomeoftheeternalflow",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"CranesEchoingCall": {
+"name": "Crane's Echoing Call",
+"sim": "cranesechoingcall",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 586.5,
+"80": 678.6,
+"90": 740.6
+},
+"sub": [
+"atk_",
+0.1654
+],
+"unofficial": false
+},
+"VividNotions": {
+"name": "Vivid Notions",
+"sim": "vividnotions",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critDMG_",
+0.441
+],
+"unofficial": false
+},
+"TulaytullahsRemembrance": {
+"name": "Tulaytullah's Remembrance",
+"sim": "tulaytullahsremembrance",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critDMG_",
+0.441
+],
+"unofficial": false
+},
+"LostPrayerToTheSacredWinds": {
+"name": "Lost Prayer to the Sacred Winds",
+"sim": "lostprayertothesacredwinds",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critRate_",
+0.3308
+],
+"unofficial": false
+},
+"HymnOfTheMaelstrom": {
+"name": "Hymn of the Maelstrom",
+"sim": "hymnofthemaelstrom",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"hp_",
+0.6615
+],
+"unofficial": false
+},
+"MemoryOfDust": {
+"name": "Memory of Dust",
+"sim": "memoryofdust",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"atk_",
+0.4962
+],
+"unofficial": false
+},
+"NocturnesCurtainCall": {
+"name": "Nocturne's Curtain Call",
+"sim": "nocturnescurtaincall",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"OtherworldlyStory": {
+"name": "Otherworldly Story",
+"sim": "otherworldlystory",
+"type": "catalyst",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"enerRech_",
+0.3905
+],
+"unofficial": false
+},
+"EmeraldOrb": {
+"name": "Emerald Orb",
+"sim": "emeraldorb",
+"type": "catalyst",
+"rarity": 3,
+"base": {
+"70": 363.4,
+"80": 415.5,
+"90": 448.2
+},
+"sub": [
+"eleMas",
+93.7176
+],
+"unofficial": false
+},
+"ReliquaryOfTruth": {
+"name": "Reliquary of Truth",
+"sim": "reliquaryoftruth",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"FavoniusCodex": {
+"name": "Favonius Codex",
+"sim": "favoniuscodex",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"DodocoTales": {
+"name": "Dodoco Tales",
+"sim": "dodocotales",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"atk_",
+0.5513
+],
+"unofficial": false
+},
+"EchoesOfTheHeart": {
+"name": "Echoes of the Heart",
+"sim": "echoesoftheheart",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"CashflowSupervision": {
+"name": "Cashflow Supervision",
+"sim": "cashflowsupervision",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critRate_",
+0.2205
+],
+"unofficial": false
+},
+"AngelosHeptades": {
+"name": "Angelos' Heptades",
+"sim": "angelosheptades",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 586.5,
+"80": 678.6,
+"90": 740.6
+},
+"sub": [
+"atk_",
+0.1654
+],
+"unofficial": false
+},
+"OathswornEye": {
+"name": "Oathsworn Eye",
+"sim": "oathsworneye",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"JadefallsSplendor": {
+"name": "Jadefall's Splendor",
+"sim": "jadefallssplendor",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"hp_",
+0.4962
+],
+"unofficial": false
+},
+"WanderingEvenstar": {
+"name": "Wandering Evenstar",
+"sim": "wanderingevenstar",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"EyeOfPerception": {
+"name": "Eye of Perception",
+"sim": "eyeofperception",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"atk_",
+0.5513
+],
+"unofficial": false
+},
+"DawningFrost": {
+"name": "Dawning Frost",
+"sim": "dawningfrost",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critDMG_",
+0.5513
+],
+"unofficial": false
+},
+"SolarPearl": {
+"name": "Solar Pearl",
+"sim": "solarpearl",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"RingOfYaxche": {
+"name": "Ring of Yaxche",
+"sim": "ringofyaxche",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"hp_",
+0.4135
+],
+"unofficial": false
+},
+"AThousandFloatingDreams": {
+"name": "A Thousand Floating Dreams",
+"sim": "athousandfloatingdreams",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"eleMas",
+264.6144
+],
+"unofficial": false
+},
+"PocketGrimoire": {
+"name": "Pocket Grimoire",
+"sim": "pocketgrimoire",
+"type": "catalyst",
+"rarity": 2,
+"base": {
+"70": 243.2,
+"80": 266.0,
+"90": 288.6
+},
+"sub": null,
+"unofficial": false
+},
+"EverlastingMoonglow": {
+"name": "Everlasting Moonglow",
+"sim": "everlastingmoonglow",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"hp_",
+0.4962
+],
+"unofficial": false
+},
+"MappaMare": {
+"name": "Mappa Mare",
+"sim": "mappamare",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"eleMas",
+110.256
+],
+"unofficial": false
+},
+"EtherlightSpindlelute": {
+"name": "Etherlight Spindlelute",
+"sim": "etherlightspindlelute",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"AshGravenDrinkingHorn": {
+"name": "Ash-Graven Drinking Horn",
+"sim": "ashgravendrinkinghorn",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"hp_",
+0.4135
+],
+"unofficial": false
+},
+"SacrificialFragments": {
+"name": "Sacrificial Fragments",
+"sim": "sacrificialfragments",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"eleMas",
+220.512
+],
+"unofficial": false
+},
+"TwinNephrite": {
+"name": "Twin Nephrite",
+"sim": "twinnephrite",
+"type": "catalyst",
+"rarity": 3,
+"base": {
+"70": 363.4,
+"80": 415.5,
+"90": 448.2
+},
+"sub": [
+"critRate_",
+0.1562
+],
+"unofficial": false
+},
+"HakushinRing": {
+"name": "Hakushin Ring",
+"sim": "hakushinring",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"FlowingPurity": {
+"name": "Flowing Purity",
+"sim": "flowingpurity",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"StarsealedEdict": {
+"name": "Starsealed Edict",
+"sim": "starsealededict",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"SurfsUp": {
+"name": "Surf's Up",
+"sim": "surfsup",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"TheWidsith": {
+"name": "The Widsith",
+"sim": "thewidsith",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critDMG_",
+0.5513
+],
+"unofficial": false
+},
+"SacrificialJade": {
+"name": "Sacrificial Jade",
+"sim": "sacrificialjade",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"critRate_",
+0.3675
+],
+"unofficial": false
+},
+"ThrillingTalesOfDragonSlayers": {
+"name": "Thrilling Tales of Dragon Slayers",
+"sim": "thrillingtalesofdragonslayers",
+"type": "catalyst",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"hp_",
+0.3519
+],
+"unofficial": false
+},
+"Frostbearer": {
+"name": "Frostbearer",
+"sim": "frostbearer",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"QuantumCatalyst": {
+"name": "Quantum Cat-alyst",
+"sim": null,
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critRate_",
+0.3308
+],
+"unofficial": false
+},
+"BlackmarrowLantern": {
+"name": "Blackmarrow Lantern",
+"sim": "blackmarrowlantern",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"eleMas",
+220.512
+],
+"unofficial": false
+},
+"StarcallersWatch": {
+"name": "Starcaller's Watch",
+"sim": "starcallerswatch",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"eleMas",
+264.6144
+],
+"unofficial": false
+},
+"WaveridingWhirl": {
+"name": "Waveriding Whirl",
+"sim": "waveridingwhirl",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"enerRech_",
+0.6125
+],
+"unofficial": false
+},
+"SunnyMorningSleepIn": {
+"name": "Sunny Morning Sleep-In",
+"sim": "sunnymorningsleepin",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"eleMas",
+264.6144
+],
+"unofficial": false
+},
+"ClashOfKings": {
+"name": "Clash of Kings",
+"sim": "clashofkings",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"RoyalGrimoire": {
+"name": "Royal Grimoire",
+"sim": "royalgrimoire",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"PrototypeAmber": {
+"name": "Prototype Amber",
+"sim": "prototypeamber",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"hp_",
+0.4135
+],
+"unofficial": false
+},
+"MagicGuide": {
+"name": "Magic Guide",
+"sim": "magicguide",
+"type": "catalyst",
+"rarity": 3,
+"base": {
+"70": 293.7,
+"80": 333.8,
+"90": 354.4
+},
+"sub": [
+"eleMas",
+187.4352
+],
+"unofficial": false
+},
+"ApprenticesNotes": {
+"name": "Apprentice's Notes",
+"sim": "apprenticesnotes",
+"type": "catalyst",
+"rarity": 1,
+"base": {
+"70": 185.4,
+"80": 201.5,
+"90": 217.5
+},
+"sub": null,
+"unofficial": false
+},
+"KagurasVerity": {
+"name": "Kagura's Verity",
+"sim": "kagurasverity",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critDMG_",
+0.6615
+],
+"unofficial": false
+},
+"WintersHeavyHeart": {
+"name": "Winter's Heavy Heart",
+"sim": "wintersheavyheart",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critDMG_",
+0.5513
+],
+"unofficial": false
+},
+"FruitOfFulfillment": {
+"name": "Fruit of Fulfillment",
+"sim": "fruitoffulfillment",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"WineAndSong": {
+"name": "Wine and Song",
+"sim": "wineandsong",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"BalladOfTheBoundlessBlue": {
+"name": "Ballad of the Boundless Blue",
+"sim": "balladoftheboundlessblue",
+"type": "catalyst",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"SkywardAtlas": {
+"name": "Skyward Atlas",
+"sim": "skywardatlas",
+"type": "catalyst",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"atk_",
+0.3308
+],
+"unofficial": false
+},
+"TheCatch": {
+"name": "\"The Catch\"",
+"sim": "thecatch",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"RightfulReward": {
+"name": "Rightful Reward",
+"sim": "rightfulreward",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"hp_",
+0.2756
+],
+"unofficial": false
+},
+"RoyalSpear": {
+"name": "Royal Spear",
+"sim": "royalspear",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"Deathmatch": {
+"name": "Deathmatch",
+"sim": "deathmatch",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"critRate_",
+0.3675
+],
+"unofficial": false
+},
+"FootprintOfTheRainbow": {
+"name": "Footprint of the Rainbow",
+"sim": "footprintoftherainbow",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"def_",
+0.5173
+],
+"unofficial": false
+},
+"DragonspineSpear": {
+"name": "Dragonspine Spear",
+"sim": "dragonspinespear",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"physical_dmg_",
+0.6897
+],
+"unofficial": false
+},
+"StaffOfTheScarletSands": {
+"name": "Staff of the Scarlet Sands",
+"sim": "staffofthescarletsands",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critRate_",
+0.441
+],
+"unofficial": false
+},
+"DisasterAndRemorse": {
+"name": "Disaster and Remorse",
+"sim": "disasterandremorse",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critRate_",
+0.2205
+],
+"unofficial": false
+},
+"IronPoint": {
+"name": "Iron Point",
+"sim": "ironpoint",
+"type": "polearm",
+"rarity": 2,
+"base": {
+"70": 243.2,
+"80": 266.0,
+"90": 288.6
+},
+"sub": null,
+"unofficial": false
+},
+"MountainBracingBolt": {
+"name": "Mountain-Bracing Bolt",
+"sim": "mountainbracingbolt",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"CrimsonMoonsSemblance": {
+"name": "Crimson Moon's Semblance",
+"sim": "crimsonmoonssemblance",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critRate_",
+0.2205
+],
+"unofficial": false
+},
+"Halberd": {
+"name": "Halberd",
+"sim": "halberd",
+"type": "polearm",
+"rarity": 3,
+"base": {
+"70": 363.4,
+"80": 415.5,
+"90": 448.2
+},
+"sub": [
+"atk_",
+0.2346
+],
+"unofficial": false
+},
+"LithicSpear": {
+"name": "Lithic Spear",
+"sim": "lithicspear",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"MissiveWindspear": {
+"name": "Missive Windspear",
+"sim": "missivewindspear",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"KitainCrossSpear": {
+"name": "Kitain Cross Spear",
+"sim": "kitaincrossspear",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"eleMas",
+110.256
+],
+"unofficial": false
+},
+"WavebreakersFin": {
+"name": "Wavebreaker's Fin",
+"sim": "wavebreakersfin",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 495.7,
+"80": 570.6,
+"90": 620.0
+},
+"sub": [
+"atk_",
+0.1378
+],
+"unofficial": false
+},
+"EngulfingLightning": {
+"name": "Engulfing Lightning",
+"sim": "engulfinglightning",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"enerRech_",
+0.5513
+],
+"unofficial": false
+},
+"WhiteTassel": {
+"name": "White Tassel",
+"sim": "whitetassel",
+"type": "polearm",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"critRate_",
+0.2343
+],
+"unofficial": false
+},
+"CrescentPike": {
+"name": "Crescent Pike",
+"sim": "crescentpike",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"physical_dmg_",
+0.3449
+],
+"unofficial": false
+},
+"Moonpiercer": {
+"name": "Moonpiercer",
+"sim": "moonpiercer",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"eleMas",
+110.256
+],
+"unofficial": false
+},
+"DialoguesOfTheDesertSages": {
+"name": "Dialogues of the Desert Sages",
+"sim": "dialoguesofthedesertsages",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"hp_",
+0.4135
+],
+"unofficial": false
+},
+"PrototypeStarglitter": {
+"name": "Prototype Starglitter",
+"sim": "prototypestarglitter",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"DragonsBane": {
+"name": "Dragon's Bane",
+"sim": "dragonsbane",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"eleMas",
+220.512
+],
+"unofficial": false
+},
+"StaffOfHoma": {
+"name": "Staff of Homa",
+"sim": "staffofhoma",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critDMG_",
+0.6615
+],
+"unofficial": false
+},
+"PrimordialJadeWingedSpear": {
+"name": "Primordial Jade Winged-Spear",
+"sim": "primordialjadewingedspear",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critRate_",
+0.2205
+],
+"unofficial": false
+},
+"BlackcliffPole": {
+"name": "Blackcliff Pole",
+"sim": "blackcliffpole",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critDMG_",
+0.5513
+],
+"unofficial": false
+},
+"BeginnersProtector": {
+"name": "Beginner's Protector",
+"sim": "beginnersprotector",
+"type": "polearm",
+"rarity": 1,
+"base": {
+"70": 185.4,
+"80": 201.5,
+"90": 217.5
+},
+"sub": null,
+"unofficial": false
+},
+"FracturedHalo": {
+"name": "Fractured Halo",
+"sim": "fracturedhalo",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critDMG_",
+0.6615
+],
+"unofficial": false
+},
+"Frostbreath": {
+"name": "Frostbreath",
+"sim": "frostbreath",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"BalladOfTheFjords": {
+"name": "Ballad of the Fjords",
+"sim": "balladofthefjords",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"ProspectorsDrill": {
+"name": "Prospector's Drill",
+"sim": "prospectorsdrill",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"VortexVanquisher": {
+"name": "Vortex Vanquisher",
+"sim": "vortexvanquisher",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"atk_",
+0.4962
+],
+"unofficial": false
+},
+"SymphonistOfScents": {
+"name": "Symphonist of Scents",
+"sim": "symphonistofscents",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critDMG_",
+0.6615
+],
+"unofficial": false
+},
+"CalamityQueller": {
+"name": "Calamity Queller",
+"sim": "calamityqueller",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 586.5,
+"80": 678.6,
+"90": 740.6
+},
+"sub": [
+"atk_",
+0.1654
+],
+"unofficial": false
+},
+"SacrificersStaff": {
+"name": "Sacrificer's Staff",
+"sim": "sacrificersstaff",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 495.7,
+"80": 570.6,
+"90": 620.0
+},
+"sub": [
+"critRate_",
+0.0919
+],
+"unofficial": false
+},
+"FavoniusLance": {
+"name": "Favonius Lance",
+"sim": "favoniuslance",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"BloodsoakedRuins": {
+"name": "Bloodsoaked Ruins",
+"sim": "bloodsoakedruins",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critRate_",
+0.2205
+],
+"unofficial": false
+},
+"SkywardSpine": {
+"name": "Skyward Spine",
+"sim": "skywardspine",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"enerRech_",
+0.3675
+],
+"unofficial": false
+},
+"ProspectorsShovel": {
+"name": "Prospector's Shovel",
+"sim": "prospectorsshovel",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"TamayurateiNoOhanashi": {
+"name": "Tamayuratei no Ohanashi",
+"sim": "tamayurateinoohanashi",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"SongOfTheVigil": {
+"name": "Song of the Vigil",
+"sim": "songofthevigil",
+"type": "polearm",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"eleMas",
+110.256
+],
+"unofficial": false
+},
+"BlackTassel": {
+"name": "Black Tassel",
+"sim": "blacktassel",
+"type": "polearm",
+"rarity": 3,
+"base": {
+"70": 293.7,
+"80": 333.8,
+"90": 354.4
+},
+"sub": [
+"hp_",
+0.4692
+],
+"unofficial": false
+},
+"LumidouceElegy": {
+"name": "Lumidouce Elegy",
+"sim": "lumidouceelegy",
+"type": "polearm",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critRate_",
+0.3308
+],
+"unofficial": false
+},
+"ThunderingPulse": {
+"name": "Thundering Pulse",
+"sim": "thunderingpulse",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critDMG_",
+0.6615
+],
+"unofficial": false
+},
+"SkywardHarp": {
+"name": "Skyward Harp",
+"sim": "skywardharp",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critRate_",
+0.2205
+],
+"unofficial": false
+},
+"SequenceOfSolitude": {
+"name": "Sequence of Solitude",
+"sim": "sequenceofsolitude",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"hp_",
+0.4135
+],
+"unofficial": false
+},
+"RecurveBow": {
+"name": "Recurve Bow",
+"sim": "recurvebow",
+"type": "bow",
+"rarity": 3,
+"base": {
+"70": 293.7,
+"80": 333.8,
+"90": 354.4
+},
+"sub": [
+"hp_",
+0.4692
+],
+"unofficial": false
+},
+"KingsSquire": {
+"name": "King's Squire",
+"sim": "kingssquire",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"atk_",
+0.5513
+],
+"unofficial": false
+},
+"ElegyForTheEnd": {
+"name": "Elegy for the End",
+"sim": "elegyfortheend",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"enerRech_",
+0.5513
+],
+"unofficial": false
+},
+"FadingTwilight": {
+"name": "Fading Twilight",
+"sim": "fadingtwilight",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"SharpshootersOath": {
+"name": "Sharpshooter's Oath",
+"sim": "sharpshootersoath",
+"type": "bow",
+"rarity": 3,
+"base": {
+"70": 328.5,
+"80": 374.7,
+"90": 401.3
+},
+"sub": [
+"critDMG_",
+0.4686
+],
+"unofficial": false
+},
+"ChainBreaker": {
+"name": "Chain Breaker",
+"sim": "chainbreaker",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"Cloudforged": {
+"name": "Cloudforged",
+"sim": "cloudforged",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"ScionOfTheBlazingSun": {
+"name": "Scion of the Blazing Sun",
+"sim": "scionoftheblazingsun",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"critRate_",
+0.1838
+],
+"unofficial": false
+},
+"SilvershowerHeartstrings": {
+"name": "Silvershower Heartstrings",
+"sim": "silvershowerheartstrings",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"hp_",
+0.6615
+],
+"unofficial": false
+},
+"CompoundBow": {
+"name": "Compound Bow",
+"sim": "compoundbow",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"physical_dmg_",
+0.6897
+],
+"unofficial": false
+},
+"HuntersPath": {
+"name": "Hunter's Path",
+"sim": "hunterspath",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critRate_",
+0.441
+],
+"unofficial": false
+},
+"FavoniusWarbow": {
+"name": "Favonius Warbow",
+"sim": "favoniuswarbow",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"enerRech_",
+0.6125
+],
+"unofficial": false
+},
+"TheViridescentHunt": {
+"name": "The Viridescent Hunt",
+"sim": "theviridescenthunt",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"WindblumeOde": {
+"name": "Windblume Ode",
+"sim": "windblumeode",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"PrototypeCrescent": {
+"name": "Prototype Crescent",
+"sim": "prototypecrescent",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"IbisPiercer": {
+"name": "Ibis Piercer",
+"sim": "ibispiercer",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"Silverdawn": {
+"name": "Silverdawn",
+"sim": "silverdawn",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critDMG_",
+0.441
+],
+"unofficial": true
+},
+"Messenger": {
+"name": "Messenger",
+"sim": "messenger",
+"type": "bow",
+"rarity": 3,
+"base": {
+"70": 363.4,
+"80": 415.5,
+"90": 448.2
+},
+"sub": [
+"critDMG_",
+0.3124
+],
+"unofficial": false
+},
+"AlleyHunter": {
+"name": "Alley Hunter",
+"sim": "alleyhunter",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"PolarStar": {
+"name": "Polar Star",
+"sim": "polarstar",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critRate_",
+0.3308
+],
+"unofficial": false
+},
+"SeasonedHuntersBow": {
+"name": "Seasoned Hunter's Bow",
+"sim": "seasonedhuntersbow",
+"type": "bow",
+"rarity": 2,
+"base": {
+"70": 243.2,
+"80": 266.0,
+"90": 288.6
+},
+"sub": null,
+"unofficial": false
+},
+"SnareHook": {
+"name": "Snare Hook",
+"sim": "snarehook",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"enerRech_",
+0.6125
+],
+"unofficial": false
+},
+"MouunsMoon": {
+"name": "Mouun's Moon",
+"sim": "mouunsmoon",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"TheDaybreakChronicles": {
+"name": "The Daybreak Chronicles",
+"sim": "thedaybreakchronicles",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 537.3,
+"80": 621.0,
+"90": 674.3
+},
+"sub": [
+"critDMG_",
+0.441
+],
+"unofficial": false
+},
+"RoyalBow": {
+"name": "Royal Bow",
+"sim": "royalbow",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"GoldenFrostboundOath": {
+"name": "Golden Frostbound Oath",
+"sim": "goldenfrostboundoath",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"TheFirstGreatMagic": {
+"name": "The First Great Magic",
+"sim": "thefirstgreatmagic",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critDMG_",
+0.6615
+],
+"unofficial": false
+},
+"RainbowSerpentsRainBow": {
+"name": "Rainbow Serpent's Rain Bow",
+"sim": "rainbowserpentsrainbow",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"HuntersBow": {
+"name": "Hunter's Bow",
+"sim": "huntersbow",
+"type": "bow",
+"rarity": 1,
+"base": {
+"70": 185.4,
+"80": 201.5,
+"90": 217.5
+},
+"sub": null,
+"unofficial": false
+},
+"BlackcliffWarbow": {
+"name": "Blackcliff Warbow",
+"sim": "blackcliffwarbow",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"critDMG_",
+0.3675
+],
+"unofficial": false
+},
+"RangeGauge": {
+"name": "Range Gauge",
+"sim": "rangegauge",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"atk_",
+0.2756
+],
+"unofficial": false
+},
+"TheStringless": {
+"name": "The Stringless",
+"sim": "thestringless",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"eleMas",
+165.384
+],
+"unofficial": false
+},
+"CovenantOfFrostAndSnow": {
+"name": "Covenant of Frost and Snow",
+"sim": "covenantoffrostandsnow",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"def_",
+0.5173
+],
+"unofficial": false
+},
+"SongOfStillness": {
+"name": "Song of Stillness",
+"sim": "songofstillness",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"Predator": {
+"name": "Predator",
+"sim": "predator",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"BreezeborneRefrain": {
+"name": "Breezeborne Refrain",
+"sim": "breezebornerefrain",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"AmosBow": {
+"name": "Amos' Bow",
+"sim": "amosbow",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"atk_",
+0.4962
+],
+"unofficial": false
+},
+"SacrificialBow": {
+"name": "Sacrificial Bow",
+"sim": "sacrificialbow",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 454.7,
+"80": 522.6,
+"90": 564.8
+},
+"sub": [
+"enerRech_",
+0.3063
+],
+"unofficial": false
+},
+"EndOfTheLine": {
+"name": "End of the Line",
+"sim": "endoftheline",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"enerRech_",
+0.4594
+],
+"unofficial": false
+},
+"AstralVulturesCrimsonPlumage": {
+"name": "Astral Vulture's Crimson Plumage",
+"sim": "astralvulturescrimsonplumage",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 488.1,
+"80": 563.3,
+"90": 608.1
+},
+"sub": [
+"critDMG_",
+0.6615
+],
+"unofficial": false
+},
+"Slingshot": {
+"name": "Slingshot",
+"sim": "slingshot",
+"type": "bow",
+"rarity": 3,
+"base": {
+"70": 293.7,
+"80": 333.8,
+"90": 354.4
+},
+"sub": [
+"critRate_",
+0.3124
+],
+"unofficial": false
+},
+"Rust": {
+"name": "Rust",
+"sim": "rust",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"FlowerWreathedFeathers": {
+"name": "Flower-Wreathed Feathers",
+"sim": "flowerwreathedfeathers",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"atk_",
+0.4135
+],
+"unofficial": false
+},
+"JadeVista": {
+"name": "Jade Vista",
+"sim": "jadevista",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"critRate_",
+0.2756
+],
+"unofficial": false
+},
+"Hamayumi": {
+"name": "Hamayumi",
+"sim": "hamayumi",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 372.7,
+"80": 426.6,
+"90": 454.4
+},
+"sub": [
+"atk_",
+0.5513
+],
+"unofficial": false
+},
+"RavenBow": {
+"name": "Raven Bow",
+"sim": "ravenbow",
+"type": "bow",
+"rarity": 3,
+"base": {
+"70": 363.4,
+"80": 415.5,
+"90": 448.2
+},
+"sub": [
+"eleMas",
+93.7176
+],
+"unofficial": false
+},
+"AquaSimulacra": {
+"name": "Aqua Simulacra",
+"sim": "aquasimulacra",
+"type": "bow",
+"rarity": 5,
+"base": {
+"70": 438.9,
+"80": 505.7,
+"90": 541.8
+},
+"sub": [
+"critDMG_",
+0.882
+],
+"unofficial": false
+},
+"MitternachtsWaltz": {
+"name": "Mitternachts Waltz",
+"sim": "mitternachtswaltz",
+"type": "bow",
+"rarity": 4,
+"base": {
+"70": 413.7,
+"80": 474.6,
+"90": 509.6
+},
+"sub": [
+"physical_dmg_",
+0.5173
+],
+"unofficial": false
+}
+},
+"sets": {
+"ResolutionOfSojourner": {
+"name": "Resolution of Sojourner",
+"sim": "resolutionofsojourner"
+},
+"BraveHeart": {
+"name": "Brave Heart",
+"sim": "braveheart"
+},
+"DefendersWill": {
+"name": "Defender's Will",
+"sim": "defenderswill"
+},
+"TinyMiracle": {
+"name": "Tiny Miracle",
+"sim": null
+},
+"Berserker": {
+"name": "Berserker",
+"sim": "berserker"
+},
+"MartialArtist": {
+"name": "Martial Artist",
+"sim": "martialartist"
+},
+"Instructor": {
+"name": "Instructor",
+"sim": "instructor"
+},
+"Gambler": {
+"name": "Gambler",
+"sim": "gambler"
+},
+"TheExile": {
+"name": "The Exile",
+"sim": "theexile"
+},
+"Adventurer": {
+"name": "Adventurer",
+"sim": null
+},
+"LuckyDog": {
+"name": "Lucky Dog",
+"sim": null
+},
+"Scholar": {
+"name": "Scholar",
+"sim": "scholar"
+},
+"TravelingDoctor": {
+"name": "Traveling Doctor",
+"sim": null
+},
+"BlizzardStrayer": {
+"name": "Blizzard Strayer",
+"sim": "blizzardstrayer"
+},
+"Thundersoother": {
+"name": "Thundersoother",
+"sim": "thundersoother"
+},
+"Lavawalker": {
+"name": "Lavawalker",
+"sim": "lavawalker"
+},
+"MaidenBeloved": {
+"name": "Maiden Beloved",
+"sim": "maidenbeloved"
+},
+"GladiatorsFinale": {
+"name": "Gladiator's Finale",
+"sim": "gladiatorsfinale"
+},
+"ViridescentVenerer": {
+"name": "Viridescent Venerer",
+"sim": "viridescentvenerer"
+},
+"WanderersTroupe": {
+"name": "Wanderer's Troupe",
+"sim": "wandererstroupe"
+},
+"ThunderingFury": {
+"name": "Thundering Fury",
+"sim": "thunderingfury"
+},
+"CrimsonWitchOfFlames": {
+"name": "Crimson Witch of Flames",
+"sim": "crimsonwitchofflames"
+},
+"NoblesseOblige": {
+"name": "Noblesse Oblige",
+"sim": "noblesseoblige"
+},
+"BloodstainedChivalry": {
+"name": "Bloodstained Chivalry",
+"sim": "bloodstainedchivalry"
+},
+"PrayersForIllumination": {
+"name": "Prayers for Illumination",
+"sim": null
+},
+"PrayersForDestiny": {
+"name": "Prayers for Destiny",
+"sim": null
+},
+"PrayersForWisdom": {
+"name": "Prayers for Wisdom",
+"sim": null
+},
+"PrayersToSpringtime": {
+"name": "Prayers to Springtime",
+"sim": null
+},
+"ArchaicPetra": {
+"name": "Archaic Petra",
+"sim": "archaicpetra"
+},
+"RetracingBolide": {
+"name": "Retracing Bolide",
+"sim": "retracingbolide"
+},
+"HeartOfDepth": {
+"name": "Heart of Depth",
+"sim": "heartofdepth"
+},
+"TenacityOfTheMillelith": {
+"name": "Tenacity of the Millelith",
+"sim": "tenacityofthemillelith"
+},
+"PaleFlame": {
+"name": "Pale Flame",
+"sim": "paleflame"
+},
+"ShimenawasReminiscence": {
+"name": "Shimenawa's Reminiscence",
+"sim": "shimenawasreminiscence"
+},
+"EmblemOfSeveredFate": {
+"name": "Emblem of Severed Fate",
+"sim": "emblemofseveredfate"
+},
+"HuskOfOpulentDreams": {
+"name": "Husk of Opulent Dreams",
+"sim": "huskofopulentdreams"
+},
+"OceanHuedClam": {
+"name": "Ocean-Hued Clam",
+"sim": "oceanhuedclam"
+},
+"VermillionHereafter": {
+"name": "Vermillion Hereafter",
+"sim": "vermillionhereafter"
+},
+"EchoesOfAnOffering": {
+"name": "Echoes of an Offering",
+"sim": "echoesofanoffering"
+},
+"DeepwoodMemories": {
+"name": "Deepwood Memories",
+"sim": "deepwoodmemories"
+},
+"GildedDreams": {
+"name": "Gilded Dreams",
+"sim": "gildeddreams"
+},
+"DesertPavilionChronicle": {
+"name": "Desert Pavilion Chronicle",
+"sim": "desertpavilionchronicle"
+},
+"FlowerOfParadiseLost": {
+"name": "Flower of Paradise Lost",
+"sim": "flowerofparadiselost"
+},
+"NymphsDream": {
+"name": "Nymph's Dream",
+"sim": "nymphsdream"
+},
+"VourukashasGlow": {
+"name": "Vourukasha's Glow",
+"sim": "vourukashasglow"
+},
+"MarechausseeHunter": {
+"name": "Marechaussee Hunter",
+"sim": "marechausseehunter"
+},
+"GoldenTroupe": {
+"name": "Golden Troupe",
+"sim": "goldentroupe"
+},
+"SongOfDaysPast": {
+"name": "Song of Days Past",
+"sim": "songofdayspast"
+},
+"NighttimeWhispersInTheEchoingWoods": {
+"name": "Nighttime Whispers in the Echoing Woods",
+"sim": "nighttimewhispersintheechoingwoods"
+},
+"FragmentOfHarmonicWhimsy": {
+"name": "Fragment of Harmonic Whimsy",
+"sim": "fragmentofharmonicwhimsy"
+},
+"UnfinishedReverie": {
+"name": "Unfinished Reverie",
+"sim": "unfinishedreverie"
+},
+"ScrollOfTheHeroOfCinderCity": {
+"name": "Scroll of the Hero of Cinder City",
+"sim": "scrolloftheheroofcindercity"
+},
+"ObsidianCodex": {
+"name": "Obsidian Codex",
+"sim": "obsidiancodex"
+},
+"LongNightsOath": {
+"name": "Long Night's Oath",
+"sim": "longnightsoath"
+},
+"FinaleOfTheDeepGalleries": {
+"name": "Finale of the Deep Galleries",
+"sim": "finaleofthedeepgalleries"
+},
+"NightOfTheSkysUnveiling": {
+"name": "Night of the Sky's Unveiling",
+"sim": "nightoftheskysunveiling"
+},
+"SilkenMoonsSerenade": {
+"name": "Silken Moon's Serenade",
+"sim": "silkenmoonsserenade"
+},
+"AubadeOfMorningstarAndMoon": {
+"name": "Aubade of Morningstar and Moon",
+"sim": "aubadeofmorningstarandmoon"
+},
+"ADayCarvedFromRisingWinds": {
+"name": "A Day Carved From Rising Winds",
+"sim": "adaycarvedfromrisingwinds"
+},
+"CelestialGift": {
+"name": "Celestial Gift",
+"sim": "celestialgift"
+},
+"DisenchantmentInDeepShadow": {
+"name": "Disenchantment in Deep Shadow",
+"sim": "disenchantmentindeepshadow"
+},
+"ScarletProof": {
+"name": "Scarlet Proof",
+"sim": "scarletproof"
+},
+"HeartOfTheFurnace": {
+"name": "Heart of the Furnace",
+"sim": "heartofthefurnace"
+},
+"EpochalAdvent": {
+"name": "Epochal Advent",
+"sim": "epochaladvent"
+},
+"EmpyreanSojourn": {
+"name": "Empyrean Sojourn",
+"sim": null
+}
+}
+}

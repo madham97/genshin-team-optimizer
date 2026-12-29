@@ -1,0 +1,64 @@
+# Genshin Team Optimizer
+
+Simulates teams from your own roster and artifacts, and tells you which team with which sets does the most damage. It runs in your browser or on your PC, and your data stays with you.
+
+## Use it in the browser
+
+Open the GitHub page of this repository. Nothing to install. Your roster stays in your browser and is never uploaded. The first visit downloads about 21 MB, and simulations are about 7 times slower than on Windows, so a full three-team plan takes a few minutes on a fast PC.
+
+## Or run it on Windows (faster)
+
+1. Install Python 3.8 or newer from python.org if you do not have it. Tick "Add Python to PATH". No extra packages are needed.
+2. Download this repository (Code, then Download ZIP), unpack it and double-click `Start Team Optimizer.bat`, or run `python app.py`. It opens in your browser.
+
+## Load your characters
+
+In Genshin Optimizer go to Settings, then Database, then Download. Drop that file on the page. Export again whenever your gear changes.
+
+## What it does
+
+| Page | Use it for |
+|---|---|
+| Three teams | Three teams for Stygian Onslaught with no shared characters, weapons or artifacts, each matched to a Dire boss |
+| Compare teams | Building your own teams and ranking them. Choose best artifacts or equipped ones, and change weapon, set or rotation per character |
+| Find teammates | Picking an on-field character and letting it test your roster for the best partners |
+| Proven clears | Recorded 7.3 Dire clears you own the characters for |
+| Settings | Ping, enemy level, resistance and number of enemies |
+
+Artifacts at level 16 and higher are used. Flower to circlet, main stats and substats all count.
+
+## How far to trust it
+
+- DPS comes from [gcsim](https://github.com/genshinsim/gcsim) (AGPL-3.0). Use it to compare teams. It is not the exact number you will see in game.
+- Tsaritsa, Danica, Silverdawn, Torrents of Spring and Epochal Advent are not in gcsim. They were added from game data with estimated animation timing and energy, and are marked "Estimate". Against recorded runs, Tsaritsa's teams come out in line with fully modelled ones.
+- Against record runs on mhydps.cn with equal gear, strong players reach about 1.3 to 1.5 times the simulated DPS. `data/benchmarks.json` holds those runs and the small per-carry corrections used for boss times.
+- Boss times are rough. For Tsaritsa and Sandrone teams they come out within about 20 seconds of real timed clears. Other carries are less certain.
+- Kachina, Lohen, Mitya, Nefer, Somnia, Valeriy and Vesna have no simulator model, so they cannot be used.
+- Mavuika uses simple normal attacks only, not her charged attack spin combos.
+
+## Things you can edit
+
+| File | What |
+|---|---|
+| `data/bosses.json` | Boss HP, resistances and shield times. Update this each season |
+| `data/clears.json` | Recorded clears |
+| `data/benchmarks.json` | Record DPS runs and per-carry corrections |
+| `data/my_profiles.json` | Create it to change how a character is played, for example `{"Flins": {"er": 115, "carry": "! E N1 E Q N4"}}` |
+| `gto/profiles.py` | The built-in rotations, stat priorities and sets, with the shorthand explained at the top |
+
+`python app.py --workers 8` limits how many CPU threads it uses. By default it uses all but two.
+
+## Building the simulator
+
+`engine/source/changes.patch` holds every change to [gcsim](https://github.com/genshinsim/gcsim) commit f9fe5f2. Apply it to a checkout with `git apply`, then:
+
+```
+go build -o teamengine.exe ./cmd/teamengine
+GOOS=js GOARCH=wasm go build -pgo=cmd/wasm/default.pgo -ldflags="-s -w" -o sim.wasm ./cmd/teamwasm   # then gzip it to engine/web/sim.wasm.gz
+```
+
+## Licence and credits
+
+AGPL-3.0, the same as gcsim, which does the simulating. `vendor/pyodide` is [Pyodide](https://github.com/pyodide/pyodide) (MPL-2.0), and `engine/web/wasm_exec.js` comes from Go (BSD). Character data comes from [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer) (MIT). Recorded clears and runs come from the Stygian Onslaught Boss Matchups sheet and mhydps.cn.
+
+This is a fan project and is not affiliated with HoYoverse.

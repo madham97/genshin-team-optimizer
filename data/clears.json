@@ -1,0 +1,3031 @@
+{
+"bosses": {
+"Chimeric Shellspinner": [
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Anastasya",
+"weapon": "Silverdawn"
+},
+{
+"cons": 1,
+"refine": 1,
+"key": "YaeMiko",
+"weapon": "Widsith"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Odette",
+"weapon": "Freedom"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Danica",
+"weapon": "Torrents"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Anastasya",
+"weapon": "Silverdawn"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Danica",
+"weapon": "Torrents"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Ember"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Alyosha",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"level": 95,
+"key": "Anastasya",
+"weapon": "Silverdawn"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Alyosha",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": 2,
+"key": "Diona",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 5,
+"key": "Mitya",
+"weapon": "Winter"
+},
+{
+"cons": 0,
+"refine": 5,
+"key": "Anastasya",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Valeriy",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"key": "Mitya",
+"weapon": "Edict"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Valeriy",
+"weapon": "Finale"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Anastasya",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"key": "Vesna",
+"weapon": "Chrysalis"
+},
+{
+"cons": 0,
+"refine": 5,
+"key": "Anastasya",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Diona",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Faruzan",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 6,
+"refine": 5,
+"key": "TravelerCryo",
+"weapon": "Exai"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Danica",
+"weapon": "Torrents"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Odette",
+"weapon": "Chrysalis"
+},
+{
+"cons": 0,
+"refine": 5,
+"key": "Anastasya",
+"weapon": "Breeze"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 6,
+"refine": 5,
+"key": "TravelerCryo",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": 3,
+"key": "Alyosha",
+"weapon": "Frost"
+},
+{
+"cons": 2,
+"refine": 4,
+"key": "Odette",
+"weapon": "Bough"
+},
+{
+"cons": 0,
+"refine": 4,
+"key": "Anastasya",
+"weapon": "Breeze"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": null,
+"key": "YumemizukiMizuki",
+"weapon": "Sac"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Odette",
+"weapon": "Silver"
+},
+{
+"cons": 0,
+"refine": 2,
+"key": "Anastasya",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": 5,
+"key": "TravelerCryo",
+"weapon": "Exai"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 6,
+"refine": 1,
+"key": "YumemizukiMizuki",
+"weapon": "Reliquary"
+},
+{
+"cons": 1,
+"refine": 4,
+"key": "Odette",
+"weapon": "Bough"
+},
+{
+"cons": 0,
+"refine": 3,
+"key": "Anastasya",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Faruzan",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 5,
+"key": "Sandrone",
+"weapon": "WGS"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Danica",
+"weapon": "UOMMS"
+},
+{
+"cons": 0,
+"refine": 3,
+"key": "Odette",
+"weapon": "Bough"
+},
+{
+"cons": 0,
+"refine": 3,
+"key": "Anastasya",
+"weapon": "Breeze"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Sandrone",
+"weapon": "Teaspoon"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Danica",
+"weapon": "Torrents"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Odette",
+"weapon": "Whitelake"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Alyosha",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Sandrone",
+"weapon": "Teaspoon"
+},
+{
+"cons": 1,
+"refine": 5,
+"key": "YaeMiko",
+"weapon": "Winter"
+},
+{
+"cons": 0,
+"refine": 5,
+"key": "Odette",
+"weapon": "Bough"
+},
+{
+"cons": 0,
+"refine": 5,
+"key": "Anastasya",
+"weapon": "Breeze"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 4,
+"level": 95,
+"key": "Wriothesley",
+"weapon": "Winter"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Danica",
+"weapon": "Pride"
+},
+{
+"cons": 0,
+"refine": 5,
+"key": "Odette",
+"weapon": "Bough"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"key": "Wriothesley",
+"weapon": "Cashflow"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Danica",
+"weapon": "UOMMS"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Exai"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Anastasya",
+"weapon": "Harp"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"key": "YaeMiko",
+"weapon": "Kagura"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Odette",
+"weapon": "Whitelake"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Danica",
+"weapon": "Torrents"
+},
+{
+"cons": 2,
+"refine": 5,
+"key": "Anastasya",
+"weapon": "Breeze"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": null,
+"level": 100,
+"key": "Zibai",
+"weapon": "Ezpitzal"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Linnea",
+"weapon": "Covenant"
+},
+{
+"cons": 2,
+"refine": 5,
+"key": "Columbina",
+"weapon": "Sac Jade"
+},
+{
+"cons": 6,
+"refine": 4,
+"key": "Illuga",
+"weapon": "Frost"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Nefer",
+"weapon": "Reliquary"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Lauma",
+"weapon": "NWeaver"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Columbina",
+"weapon": "Nocturne"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Nilou",
+"weapon": "Key"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"key": "Mavuika",
+"weapon": "ATBS"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Citlali",
+"weapon": "Starcaller"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Nicole",
+"weapon": "Angelos"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 3,
+"refine": 1,
+"level": 95,
+"key": "Arlecchino",
+"weapon": "CMS"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Citlali",
+"weapon": "TTDS"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Nicole",
+"weapon": "Starcaller"
+},
+{
+"cons": 6,
+"refine": 1,
+"key": "Sucrose",
+"weapon": "Evenstar"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"key": "Arlecchino",
+"weapon": "CMS"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Citlali",
+"weapon": "Sac"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Nicole",
+"weapon": "Starcaller"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Xilonen",
+"weapon": "PPS"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"key": "TravelerCryo",
+"cons": 6
+},
+{
+"key": "Odette",
+"cons": 2
+},
+{
+"key": "Alyosha",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 120
+},
+{
+"team": [
+{
+"key": "Anastasya",
+"cons": 0
+},
+{
+"key": "Odette",
+"cons": 0
+},
+{
+"key": "Alyosha",
+"cons": 6
+},
+{
+"key": "Diona",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 120
+},
+{
+"team": [
+{
+"key": "Mitya",
+"cons": 2
+},
+{
+"key": "Anastasya",
+"cons": 0
+},
+{
+"key": "Valeriy",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 116
+},
+{
+"team": [
+{
+"key": "Sandrone",
+"cons": 0
+},
+{
+"key": "Odette",
+"cons": 2
+},
+{
+"key": "Alyosha",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 120
+},
+{
+"team": [
+{
+"key": "Wriothesley",
+"cons": 2
+},
+{
+"key": "Odette",
+"cons": 0
+},
+{
+"key": "Danica",
+"cons": 0
+},
+{
+"key": "Sucrose",
+"cons": 0
+}
+],
+"tier": "low",
+"time": 119
+},
+{
+"team": [
+{
+"key": "YumemizukiMizuki",
+"cons": 2
+},
+{
+"key": "TravelerCryo",
+"cons": 6
+},
+{
+"key": "Odette",
+"cons": 2
+},
+{
+"key": "Anastasya",
+"cons": 0
+}
+],
+"tier": "medium",
+"time": 115
+},
+{
+"team": [
+{
+"key": "Mavuika",
+"cons": 2
+},
+{
+"key": "Citlali",
+"cons": 2
+},
+{
+"key": "TravelerCryo",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "medium",
+"time": 116
+},
+{
+"team": [
+{
+"key": "Nefer",
+"cons": 6
+},
+{
+"key": "Lauma",
+"cons": 0
+},
+{
+"key": "Aino",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 119
+},
+{
+"team": [
+{
+"key": "Arlecchino",
+"cons": 2
+},
+{
+"key": "Citlali",
+"cons": 2
+},
+{
+"key": "Bennett",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "medium",
+"time": 120
+}
+],
+"Guardian Blade": [
+{
+"team": [
+{
+"cons": 0,
+"refine": 3,
+"key": "Anastasya",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": 3,
+"key": "Alyosha",
+"weapon": "Frost"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Anastasya",
+"weapon": "Silverdawn"
+},
+{
+"cons": 1,
+"refine": null,
+"key": "YaeMiko",
+"weapon": "Widsith"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Qiqi",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Alyosha",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": null,
+"key": "Danica",
+"weapon": "Atone"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Exai"
+},
+{
+"cons": 1,
+"refine": null,
+"key": "YaeMiko",
+"weapon": "Echoes"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Qiqi",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 4,
+"key": "Mitya",
+"weapon": "Winter"
+},
+{
+"cons": 6,
+"refine": 4,
+"key": "Diona",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Valeriy",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 5,
+"key": "Vesna",
+"weapon": "Bough"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": 5,
+"key": "Diona",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Faruzan",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Vesna",
+"weapon": "Chrysalis"
+},
+{
+"cons": 6,
+"refine": 5,
+"key": "TravelerCryo",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Diona",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Faruzan",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 4,
+"refine": 3,
+"key": "TravelerCryo",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": 2,
+"key": "Alyosha",
+"weapon": "Frost"
+},
+{
+"cons": 0,
+"refine": 2,
+"key": "Odette",
+"weapon": "Bough"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 3,
+"refine": 3,
+"key": "TravelerCryo",
+"weapon": "Exai"
+},
+{
+"cons": 1,
+"refine": null,
+"key": "YaeMiko",
+"weapon": "Widsith"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Odette",
+"weapon": "Absol"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": null,
+"key": "YumemizukiMizuki",
+"weapon": "Widsith"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Silver"
+},
+{
+"cons": 4,
+"refine": 3,
+"key": "TravelerCryo",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": null,
+"key": "Sandrone",
+"weapon": "Tidal"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Alyosha",
+"weapon": "Fav"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Exai"
+},
+{
+"cons": 4,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Sandrone",
+"weapon": "ATBS"
+},
+{
+"cons": 1,
+"refine": null,
+"key": "YaeMiko",
+"weapon": "Echoes"
+},
+{
+"cons": 5,
+"refine": null,
+"key": "Qiqi",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": null,
+"key": "Sandrone",
+"weapon": "Teaspoon"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Alyosha",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": 5,
+"key": "Diona",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"key": "Wriothesley",
+"weapon": "Cashflow"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Silver"
+},
+{
+"cons": 6,
+"refine": 5,
+"key": "Fischl",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"key": "Cyno",
+"weapon": "SOSS"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Exai"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "YaeMiko",
+"weapon": "Widsith"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Alyosha",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": null,
+"key": "YaeMiko",
+"weapon": "Widsith"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Odette",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Alyosha",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Zibai",
+"weapon": "Moonshard"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Linnea",
+"weapon": "Golden"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Columbina",
+"weapon": "Surf"
+},
+{
+"cons": 1,
+"refine": 1,
+"key": "Klee",
+"weapon": "ATFD"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": null,
+"key": "Zibai",
+"weapon": "Ezpitzal"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Illuga",
+"weapon": "DBane"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Columbina",
+"weapon": "Sac Jade"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Bennett",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"key": "Columbina",
+"weapon": "Nocturne"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Lauma",
+"weapon": "Etherlight"
+},
+{
+"cons": 4,
+"refine": null,
+"key": "TravelerCryo",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Nefer",
+"weapon": "Reliquary"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Lauma",
+"weapon": "Etherlight"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Columbina",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Bennett",
+"weapon": "Sap"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Flins",
+"weapon": "Ruins"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Ineffa",
+"weapon": "Halo"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Columbina",
+"weapon": "Nocturne"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Odette",
+"weapon": "PJC"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Flins",
+"weapon": "Ruins"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Ineffa",
+"weapon": "Halo"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Columbina",
+"weapon": "Fav"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Danica",
+"weapon": "Archaic"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"key": "Flins",
+"weapon": "Ruins"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Ineffa",
+"weapon": "Halo"
+},
+{
+"cons": 0,
+"refine": 5,
+"key": "Columbina",
+"weapon": "Sac Jade"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "TravelerCryo",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Ineffa",
+"weapon": "Halo"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Columbina",
+"weapon": "Nocturne"
+},
+{
+"cons": 4,
+"refine": null,
+"key": "TravelerCryo",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"key": "Skirk",
+"weapon": "Azure"
+},
+{
+"cons": 1,
+"refine": null,
+"key": "Escoffier",
+"weapon": "Fav"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Vodyanitsa",
+"weapon": "TTDS"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Furina",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 5,
+"level": 95,
+"key": "Mavuika",
+"weapon": "Serpent"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Citlali",
+"weapon": "Sac"
+},
+{
+"cons": 6,
+"refine": 1,
+"key": "Bennett",
+"weapon": "Aquila"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Mavuika",
+"weapon": "ATBS"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Citlali",
+"weapon": "TTDS"
+},
+{
+"cons": 6,
+"refine": 1,
+"key": "Bennett",
+"weapon": "Skyward"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Xilonen",
+"weapon": "PPS"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"key": "Chasca",
+"weapon": "Astral"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Odette",
+"weapon": "Exai"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "YaeMiko",
+"weapon": "Kagura"
+},
+{
+"cons": 6,
+"refine": 1,
+"key": "Iansan",
+"weapon": "Fork"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 5,
+"key": "Mualani",
+"weapon": "Sac Jade"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Xiangling",
+"weapon": "Fav"
+},
+{
+"cons": 3,
+"refine": null,
+"key": "Mona",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 5,
+"key": "Clorinde",
+"weapon": "BSword"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Chevreuse",
+"weapon": "Fav"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Durin",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": 1,
+"key": "Fischl",
+"weapon": "Harp"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"key": "Arlecchino",
+"weapon": "PJWS"
+},
+{
+"cons": 4,
+"refine": null,
+"key": "Mona",
+"weapon": "TTDS"
+},
+{
+"cons": 6,
+"refine": 1,
+"key": "Bennett",
+"weapon": "Aquila"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Fischl",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"key": "Arlecchino",
+"weapon": "CMS"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Citlali",
+"weapon": "Sac"
+},
+{
+"cons": 6,
+"refine": 1,
+"key": "Bennett",
+"weapon": "Skyward"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"key": "Arlecchino",
+"weapon": "CMS"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Chevreuse",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Fischl",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Bennett",
+"weapon": "Sap"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 6,
+"refine": 5,
+"level": 95,
+"key": "Gaming",
+"weapon": "Hook"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Citlali",
+"weapon": "Sac"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Bennett",
+"weapon": "Fav"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Xianyun",
+"weapon": "Skyward"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 3,
+"refine": 1,
+"key": "Neuvillette",
+"weapon": "Tome"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Vodyanitsa",
+"weapon": "PAmber"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Xilonen",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Yanfei",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 3,
+"refine": 1,
+"level": 95,
+"key": "RaidenShogun",
+"weapon": "Engulfing"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Chevreuse",
+"weapon": "Fav"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Durin",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Fischl",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"level": 100,
+"key": "HuTao",
+"weapon": "Homa"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Xingqiu",
+"weapon": "Sac"
+},
+{
+"cons": 5,
+"refine": null,
+"key": "Mona",
+"weapon": "TTDS"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Nicole",
+"weapon": "Atlas"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 2,
+"key": "HuTao",
+"weapon": "Homa"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Yelan",
+"weapon": "Fav"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Furina",
+"weapon": "Key"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Citlali",
+"weapon": "PAmber"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"key": "Mitya",
+"cons": 0
+},
+{
+"key": "Valeriy",
+"cons": 6
+},
+{
+"key": "Diona",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 107
+},
+{
+"team": [
+{
+"key": "Vesna",
+"cons": 0
+},
+{
+"key": "Faruzan",
+"cons": 6
+},
+{
+"key": "TravelerCryo",
+"cons": 6
+},
+{
+"key": "Diona",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 119
+},
+{
+"team": [
+{
+"key": "Mavuika",
+"cons": 0
+},
+{
+"key": "Iansan",
+"cons": 6
+},
+{
+"key": "Chevreuse",
+"cons": 6
+},
+{
+"key": "Ororon",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 119
+},
+{
+"team": [
+{
+"key": "Anastasya",
+"cons": 0
+},
+{
+"key": "Odette",
+"cons": 0
+},
+{
+"key": "Alyosha",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 118
+},
+{
+"team": [
+{
+"key": "Nefer",
+"cons": 0
+},
+{
+"key": "Lauma",
+"cons": 0
+},
+{
+"key": "Columbina",
+"cons": 0
+},
+{
+"key": "Bennett",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 119
+},
+{
+"team": [
+{
+"key": "Danica",
+"cons": 1
+},
+{
+"key": "Odette",
+"cons": 0
+},
+{
+"key": "Anastasya",
+"cons": 0
+},
+{
+"key": "Alyosha",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 115
+},
+{
+"team": [
+{
+"key": "Sandrone",
+"cons": 0
+},
+{
+"key": "Diona",
+"cons": 6
+},
+{
+"key": "Alyosha",
+"cons": 6
+},
+{
+"key": "Iansan",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 117
+},
+{
+"team": [
+{
+"key": "YumemizukiMizuki",
+"cons": 6
+},
+{
+"key": "TravelerCryo",
+"cons": 6
+},
+{
+"key": "Diona",
+"cons": 6
+},
+{
+"key": "Faruzan",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 109
+},
+{
+"team": [
+{
+"key": "Arlecchino",
+"cons": 1
+},
+{
+"key": "Mona",
+"cons": 4
+},
+{
+"key": "Sucrose",
+"cons": 6
+},
+{
+"key": "Bennett",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 109
+}
+],
+"Glacial Wolf": [
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Anastasya",
+"weapon": "Silverdawn"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Alyosha",
+"weapon": "Fav"
+},
+{
+"cons": 0,
+"refine": 5,
+"key": "Odette",
+"weapon": "Bough"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Mitya",
+"weapon": "Edict"
+},
+{
+"cons": 6,
+"refine": 5,
+"key": "Diona",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Valeriy",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"key": "Vesna",
+"weapon": "Chrysalis"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "TravelerCryo",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": 3,
+"key": "Faruzan",
+"weapon": "Breeze"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Bennett",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 5,
+"key": "TravelerCryo",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Bennett",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Rosaria",
+"weapon": "Fav"
+},
+{
+"cons": 2,
+"refine": 5,
+"key": "Xianyun",
+"weapon": "Atlas"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 6,
+"refine": null,
+"key": "YumemizukiMizuki",
+"weapon": "Sac"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Anastasya",
+"weapon": "Harp"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Faruzan",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Xiangling",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Sandrone",
+"weapon": "Teaspoon"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Alyosha",
+"weapon": "Fav"
+},
+{
+"cons": 0,
+"refine": 5,
+"key": "Odette",
+"weapon": "Bough"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Fav"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"key": "Wriothesley",
+"weapon": "Cashflow"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Odette",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Fischl",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 5,
+"key": "Lohen",
+"weapon": "DMatch"
+},
+{
+"cons": 0,
+"refine": 5,
+"key": "Durin",
+"weapon": "Wolf"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Nicole",
+"weapon": "Atlas"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Prune",
+"weapon": "Oaths"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 5,
+"key": "Varka",
+"weapon": "Serpent"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Prune",
+"weapon": "Oaths"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Nicole",
+"weapon": "Purity"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Bennett",
+"weapon": "Sap"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": null,
+"key": "Zibai",
+"weapon": "Ezpitzal"
+},
+{
+"cons": 2,
+"refine": 5,
+"key": "Columbina",
+"weapon": "Sac Jade"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Fischl",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"key": "Columbina",
+"weapon": "Nocturne"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Lauma",
+"weapon": "Etherlight"
+},
+{
+"cons": 3,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "TravelerPyro",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": 1,
+"key": "Columbina",
+"weapon": "Nocturne"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Lauma",
+"weapon": "Etherlight"
+},
+{
+"cons": 6,
+"refine": 1,
+"key": "Sucrose",
+"weapon": "ATFD"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Fischl",
+"weapon": "Fav"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 2,
+"refine": null,
+"key": "Nefer",
+"weapon": "BMarrow"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Columbina",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Fischl",
+"weapon": "Fav"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Flins",
+"weapon": "Ruins"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Ineffa",
+"weapon": "Halo"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Columbina",
+"weapon": "Nocturne"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Flins",
+"weapon": "Homa"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Ineffa",
+"weapon": "Homa"
+},
+{
+"cons": 2,
+"refine": 5,
+"key": "Columbina",
+"weapon": "Sac Jade"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Ineffa",
+"weapon": "Halo"
+},
+{
+"cons": 2,
+"refine": 1,
+"key": "Columbina",
+"weapon": "Nocturne"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Fischl",
+"weapon": "Sac"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": null,
+"key": "Mavuika",
+"weapon": "Mailed"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Citlali",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": 1,
+"key": "Bennett",
+"weapon": "Alley"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 1,
+"key": "Mavuika",
+"weapon": "ATBS"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Rosaria",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Iansan",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": null,
+"key": "Mavuika",
+"weapon": "Tidal"
+},
+{
+"cons": 6,
+"refine": null,
+"level": 100,
+"key": "Mona",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Iansan",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 0,
+"refine": 5,
+"key": "Mualani",
+"weapon": "Whirl"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "Mavuika",
+"weapon": "WGS"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Mona",
+"weapon": "Fav"
+},
+{
+"cons": 3,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 5,
+"key": "Mualani",
+"weapon": "Sac Jade"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "TravelerPyro",
+"weapon": "Fav"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Mona",
+"weapon": "Fav"
+},
+{
+"cons": 4,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"key": "Arlecchino",
+"weapon": "PJWS"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Citlali",
+"weapon": "Sac"
+},
+{
+"cons": 6,
+"refine": 2,
+"key": "Bennett",
+"weapon": "Skyward"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "TTDS"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": null,
+"key": "Arlecchino",
+"weapon": "WTassel"
+},
+{
+"cons": 4,
+"refine": null,
+"key": "Mona",
+"weapon": "TTDS"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Bennett",
+"weapon": "Exai"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Sucrose",
+"weapon": "Sac"
+}
+],
+"tier": "low"
+},
+{
+"team": [
+{
+"cons": 1,
+"refine": 1,
+"level": 95,
+"key": "Arlecchino",
+"weapon": "CMS"
+},
+{
+"cons": 0,
+"refine": null,
+"key": "Xilonen",
+"weapon": "Fav"
+},
+{
+"cons": 0,
+"refine": 1,
+"key": "KaedeharaKazuha",
+"weapon": "Freedom"
+},
+{
+"cons": 6,
+"refine": 1,
+"key": "Bennett",
+"weapon": "Skyward"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"cons": 6,
+"refine": 5,
+"key": "Gaming",
+"weapon": "Hook"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Rosaria",
+"weapon": "Fav"
+},
+{
+"cons": 6,
+"refine": null,
+"key": "Bennett",
+"weapon": "Fav"
+},
+{
+"cons": 2,
+"refine": null,
+"key": "Xianyun",
+"weapon": "Crane"
+}
+],
+"tier": "medium"
+},
+{
+"team": [
+{
+"key": "Mitya",
+"cons": 0
+},
+{
+"key": "Valeriy",
+"cons": 6
+},
+{
+"key": "Diona",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 114
+},
+{
+"team": [
+{
+"key": "Mavuika",
+"cons": 0
+},
+{
+"key": "Iansan",
+"cons": 6
+},
+{
+"key": "Rosaria",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 118
+},
+{
+"team": [
+{
+"key": "Anastasya",
+"cons": 0
+},
+{
+"key": "Odette",
+"cons": 0
+},
+{
+"key": "Alyosha",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 120
+},
+{
+"team": [
+{
+"key": "Arlecchino",
+"cons": 1
+},
+{
+"key": "Citlali",
+"cons": 0
+},
+{
+"key": "Sucrose",
+"cons": 6
+},
+{
+"key": "Bennett",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 113
+},
+{
+"team": [
+{
+"key": "Nefer",
+"cons": 2
+},
+{
+"key": "Aino",
+"cons": 6
+},
+{
+"key": "Fischl",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 117
+},
+{
+"team": [
+{
+"key": "Sandrone",
+"cons": 0
+},
+{
+"key": "Odette",
+"cons": 0
+},
+{
+"key": "Alyosha",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 118
+},
+{
+"team": [
+{
+"key": "Flins",
+"cons": 0
+},
+{
+"key": "Columbina",
+"cons": 2
+},
+{
+"key": "Fischl",
+"cons": 6
+},
+{
+"key": "Sucrose",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 116
+},
+{
+"team": [
+{
+"key": "Mualani",
+"cons": 0
+},
+{
+"key": "Mona",
+"cons": 2
+},
+{
+"key": "Mavuika",
+"cons": 0
+},
+{
+"key": "Sucrose",
+"cons": 3
+}
+],
+"tier": "low",
+"time": 118
+},
+{
+"team": [
+{
+"key": "YumemizukiMizuki",
+"cons": 6
+},
+{
+"key": "Anastasya",
+"cons": 0
+},
+{
+"key": "Faruzan",
+"cons": 6
+},
+{
+"key": "Xiangling",
+"cons": 6
+}
+],
+"tier": "low",
+"time": 119
+}
+]
+},
+"sources": [
+{
+"name": "Stygian Onslaught Boss Matchups sheet",
+"url": "https://docs.google.com/spreadsheets/d/1TGJcI7nKwQ8I-UPG_EFhCJjCrUOT46olmSf_VWt00Vg/"
+},
+{
+"name": "mhydps.cn Stygian page (timed clears)",
+"url": "https://www.mhydps.cn/"
+}
+]
+}

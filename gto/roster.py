@@ -1,0 +1,75 @@
+"""Reads a Genshin Optimizer / GOOD export."""
+import json, os
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GAME = json.load(open(os.path.join(HERE, 'data', 'game.json'), encoding='utf-8'))
+SLOTS = ('flower', 'plume', 'sands', 'goblet', 'circlet')
+PCT = {'hp_', 'atk_', 'def_', 'enerRech_', 'critRate_', 'critDMG_', 'heal_', 'physical_dmg_', 'anemo_dmg_', 'geo_dmg_',
+       'electro_dmg_', 'hydro_dmg_', 'pyro_dmg_', 'cryo_dmg_', 'dendro_dmg_'}
+SIM = {'hp': 'hp', 'atk': 'atk', 'def': 'def', 'hp_': 'hp%', 'atk_': 'atk%', 'def_': 'def%', 'eleMas': 'em',
+       'enerRech_': 'er', 'critRate_': 'cr', 'critDMG_': 'cd', 'heal_': 'heal', 'physical_dmg_': 'phys%',
+       'anemo_dmg_': 'anemo%', 'geo_dmg_': 'geo%', 'electro_dmg_': 'electro%', 'hydro_dmg_': 'hydro%',
+       'pyro_dmg_': 'pyro%', 'cryo_dmg_': 'cryo%', 'dendro_dmg_': 'dendro%'}
+MAIN = {'hp': 4780, 'atk': 311, 'hp_': .466, 'atk_': .466, 'def_': .583, 'eleMas': 186.5, 'enerRech_': .518, 'critRate_': .311,
+        'critDMG_': .622, 'heal_': .359, 'physical_dmg_': .583}
+CAPS = [20, 40, 50, 60, 70, 80, 90]
+
+
+def main_value(key, rarity, level):
+    full = MAIN.get(key, .466)
+    if rarity >= 5:
+        base, top = .15, 20                       # a level 0 piece has about 15% of its level 20 main stat
+    else:
+        full, base, top = full * .7475, .18, 16
+    return full * (base + (1 - base) * min(level, top) / top)
+
+
+class Artifact:
+    __slots__ = ('id', 'set', 'slot', 'main', 'level', 'rarity', 'location', 'subs', 'stats')
+
+    def __init__(self, i, a):
+        self.id, self.set, self.slot, self.main = i, a['setKey'], a['slotKey'], a['mainStatKey']
+        self.level, self.rarity, self.location = a.get('level', 0), a.get('rarity', 5), a.get('location', '')
+        self.subs = [(s['key'], s['value']) for s in a.get('substats', []) if s.get('key')]
+        self.stats = {self.main: main_value(self.main, self.rarity, self.level)}
+        for k, v in self.subs:
+            self.stats[k] = self.stats.get(k, 0) + (v / 100 if k in PCT else v)
+
+    def show(self):
+        return dict(id=self.id, set=self.set, setName=GAME['sets'].get(self.set, {}).get('name', self.set), slot=self.slot,
+                    main=self.main, level=self.level, subs=self.subs, location=self.location)
+
+
+class Roster:
+    def __init__(self, good, min_level=16):
+        if not isinstance(good, dict) or 'characters' not in good or 'artifacts' not in good:
+            raise ValueError('This is not a Genshin Optimizer export. In Genshin Optimizer open Settings, then Database, then Download.')
+        self.weapons = [dict(w, id=i) for i, w in enumerate(good.get('weapons', [])) if w.get('key') in GAME['weapons']]
+        at = {w['location']: w for w in self.weapons if w.get('location')}
+        self.chars, self.unknown = {}, []
+        for c in good['characters']:
+            k = c['key']
+            g = GAME['chars'].get(k)
+            if not g:
+                self.unknown.append(k)
+                continue
+            cap = CAPS[max(0, min(6, c.get('ascension', 0)))]
+            level = min(c.get('level', 1), 90)
+            weapon = at.get(k) or (at.get('Traveler') if k.startswith('Traveler') else None)
+            self.chars[k] = dict(key=k, level=level, cap=max(cap, level), cons=c.get('constellation', 0), talent=c.get('talent', {}),
+                                 weapon=weapon and weapon['id'])
+        self.artifacts = {i: Artifact(i, a) for i, a in enumerate(good['artifacts'])
+                          if a.get('level', 0) >= min_level and a.get('rarity', 0) >= 4 and a.get('setKey') in GAME['sets']}
+        self.total_artifacts = len(good['artifacts'])
+
+    def equipped(self, char):
+        loc = 'Traveler' if char.startswith('Traveler') else char
+        return [a.id for a in self.artifacts.values() if a.location in (loc, char)]
+
+    def weapon_by_id(self, i):
+        return next((w for w in self.weapons if w['id'] == i), None)
+
+    def usable_weapons(self, char, min_level=70):
+        t = GAME['chars'][char]['weapon']
+        ws = [w for w in self.weapons if GAME['weapons'][w['key']]['type'] == t and GAME['weapons'][w['key']]['sim'] and w.get('level', 1) >= min_level]
+        return sorted(ws, key=lambda w: (-GAME['weapons'][w['key']]['rarity'], -w['level']))

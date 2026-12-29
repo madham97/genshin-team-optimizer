@@ -1,0 +1,284 @@
+"""Turns a team into a simulator config, and picks artifacts from the ones you own."""
+import itertools, json, os
+from . import profiles
+from .roster import GAME, HERE, PCT, SIM, SLOTS
+
+PROFILES = profiles.load()
+_mine = os.path.join(HERE, 'data', 'my_profiles.json')
+if os.path.exists(_mine):
+    for k, v in json.load(open(_mine, encoding='utf-8')).items():
+        if k in PROFILES:
+            PROFILES[k].update({'alts': []} if 'carry' in v else {})
+            PROFILES[k].update(v)
+
+TWO_PC = {  # 2-piece bonuses that the quick score understands
+    'GladiatorsFinale': {'atk_': .18}, 'ShimenawasReminiscence': {'atk_': .18}, 'EchoesOfAnOffering': {'atk_': .18}, 'VermillionHereafter': {'atk_': .18},
+    'NighttimeWhispersInTheEchoingWoods': {'atk_': .18}, 'FragmentOfHarmonicWhimsy': {'atk_': .18}, 'UnfinishedReverie': {'atk_': .18},
+    'DisenchantmentInDeepShadow': {'atk_': .18}, 'EpochalAdvent': {'atk_': .18}, 'ADayCarvedFromRisingWinds': {'atk_': .18},
+    'WanderersTroupe': {'eleMas': 80}, 'GildedDreams': {'eleMas': 80}, 'FlowerOfParadiseLost': {'eleMas': 80}, 'Instructor': {'eleMas': 80},
+    'AubadeOfMorningstarAndMoon': {'eleMas': 80}, 'NightOfTheSkysUnveiling': {'eleMas': 80},
+    'EmblemOfSeveredFate': {'enerRech_': .2}, 'TheExile': {'enerRech_': .2}, 'SilkenMoonsSerenade': {'enerRech_': .2},
+    'TenacityOfTheMillelith': {'hp_': .2}, 'VourukashasGlow': {'hp_': .2}, 'HuskOfOpulentDreams': {'def_': .3},
+    'CrimsonWitchOfFlames': {'pyro_dmg_': .15}, 'HeartOfDepth': {'hydro_dmg_': .15}, 'NymphsDream': {'hydro_dmg_': .15}, 'BlizzardStrayer': {'cryo_dmg_': .15},
+    'FinaleOfTheDeepGalleries': {'cryo_dmg_': .15}, 'ThunderingFury': {'electro_dmg_': .15}, 'ViridescentVenerer': {'anemo_dmg_': .15},
+    'DesertPavilionChronicle': {'anemo_dmg_': .15}, 'ArchaicPetra': {'geo_dmg_': .15}, 'DeepwoodMemories': {'dendro_dmg_': .15},
+    'PaleFlame': {'physical_dmg_': .25}, 'BloodstainedChivalry': {'physical_dmg_': .25}, 'GoldenTroupe': {'atk_': .12}, 'MarechausseeHunter': {'atk_': .08},
+}
+FOUR_CR = {'MarechausseeHunter': .3, 'BlizzardStrayer': .3, 'ObsidianCodex': .4, 'EpochalAdvent': .3, 'NightOfTheSkysUnveiling': .2,
+           'EmblemOfSeveredFate': 0}
+BASE_KEY = {'atk': 'atk_', 'hp': 'hp_', 'def': 'def_'}
+
+
+class Member:
+    """One character in a team: which weapon, which artifacts, how they are played."""
+
+    def __init__(self, roster, key, weapon=None, artifacts=None, carry=False, sets=None, rotation=None):
+        self.roster, self.key, self.carry = roster, key, carry
+        self.c, self.g, self.p = roster.chars[key], GAME['chars'][key], PROFILES[key]
+        self.weapon = roster.weapon_by_id(weapon if weapon is not None else self.c['weapon']) or self._fallback()
+        self.artifacts = list(artifacts or [])
+        self.sets = sets or []
+        self.rotation = rotation
+
+    def _fallback(self):
+        ws = self.roster.usable_weapons(self.key, 1)
+        return ws[0] if ws else None
+
+    @property
+    def script(self):
+        if self.rotation:
+            return self.rotation
+        a, b = (self.p['carry'], self.p['support']) if self.carry else (self.p['support'], self.p['carry'])
+        return a or b
+
+    def lines(self):
+        s, c, w = self.g['sim'], self.c, self.weapon
+        cap = 90 if c['cap'] <= 90 else c['cap']
+        t = c['talent']
+        out = [f"{s} char lvl={c['level']}/{max(c['cap'], 20) if c['cap'] <= 90 else cap} cons={c['cons']} talent={t.get('auto', 1)},{t.get('skill', 1)},{t.get('burst', 1)};"]
+        gw = GAME['weapons'][w['key']] if w else None
+        if gw and gw['sim']:
+            lv = w.get('level', 1)
+            wc = [20, 40, 50, 60, 70, 80, 90][min(w.get('ascension', 0), 6)]
+            out.append(f"{s} add weapon=\"{gw['sim']}\" refine={w.get('refinement', 1)} lvl={lv}/{max(wc, lv)};")
+        else:
+            out.append(f"{s} add weapon=\"{ {'sword': 'dullblade', 'claymore': 'wastergreatsword', 'polearm': 'beginnersprotector', 'catalyst': 'apprenticesnotes', 'bow': 'huntersbow'}[self.g['weapon']]}\" refine=1 lvl=1/20;")
+        count, tot = {}, {}
+        for i in self.artifacts:
+            a = self.roster.artifacts[i]
+            count[a.set] = count.get(a.set, 0) + 1
+            for k, v in a.stats.items():
+                tot[k] = tot.get(k, 0) + v
+        for k, n in count.items():
+            if n >= 2 and GAME['sets'][k]['sim']:
+                out.append(f"{s} add set=\"{GAME['sets'][k]['sim']}\" count={n};")
+        if tot:
+            out.append(f'{s} add stats ' + ' '.join(f'{SIM[k]}={v:.4f}' for k, v in tot.items() if k in SIM) + ';')
+        return out
+
+
+class Settings:
+    def __init__(self, ping=80, level=100, resist=.1, res=None, duration=100, targets=1, energy=True):
+        self.ping, self.level, self.resist, self.res = ping, level, resist, res or {}
+        self.duration, self.targets, self.energy = duration, targets, energy
+
+
+def config(members, st, it=60, script=None):
+    """The carry must be last in the rotation; everyone else is refreshed whenever their skill or burst is back."""
+    lag = round(st.ping / 1000 * 60)              # frames
+    o = [f'options iteration={it} duration={st.duration} swap_delay={12 + lag} skill_delay={lag} burst_delay={lag};']
+    res = ' '.join(f'{k}={v}' for k, v in st.res.items())
+    spots = [(0, 2.4), (1.5, 2.4), (-1.5, 2.4), (0, 3.6), (1.5, 3.6)]
+    for i in range(st.targets):
+        o.append(f'target lvl={st.level} resist={st.resist} {res} pos={spots[i % 5][0]},{spots[i % 5][1]} radius=1.5;')
+    if st.energy:
+        o.append('energy every interval=480,720 amount=1;')
+    for m in members:
+        o += m.lines()
+    order = [m for m in members if not m.carry] + [m for m in members if m.carry]
+    o.append(f"active {(order[-1] if '>>' in order[-1].script else order[0]).g['sim']};")
+    return '\n'.join(o) + '\n' + (script or team_script(members))
+
+
+def team_script(members):
+    order = [m for m in members if not m.carry] + [m for m in members if m.carry]
+    pre, main = '', []
+    for m in order:
+        rot = m.script
+        if '>>' in rot:
+            a, rot = rot.split('>>', 1)
+            pre += f"  # {m.g['name']} opener\n" + profiles.to_gcsl(m.g['sim'], a)
+        main.append(f"  # {m.g['name']}\n" + profiles.to_gcsl(m.g['sim'], rot))
+    body = pre + ''.join(main)
+    last = order[-1].g['sim']
+    return f'while 1 {{\n  let start = f();\n{body}  if f() == start {{ {last} attack; }}\n}}\n'
+
+
+# ---------- artifact picking ----------
+
+def allowed_mains(m):
+    p, ele = m.p, m.g['ele']
+    sc = [x for x in p['scale']]
+    base = [BASE_KEY[x] for x in sc if x in BASE_KEY] + (['eleMas'] if 'em' in sc else [])
+    if p['kind'] == '-':
+        core = base + ['enerRech_', 'hp_']
+        return {'sands': set(core), 'goblet': set(base + ['hp_']), 'circlet': set(core + ['critRate_', 'heal_'])}
+    dmg = [] if p['kind'] == 'rx' else (['physical_dmg_'] if p['kind'] == 'ph' else [ele + '_dmg_'])
+    return {'sands': set(base + ['enerRech_', 'eleMas']), 'goblet': set(base + dmg + ['eleMas']), 'circlet': set(base + ['critRate_', 'critDMG_'])}
+
+
+class Scorer:
+    """Fast estimate of how good a set of stats is for one character. The simulator has the final word."""
+
+    def __init__(self, m, er, crit_bias=0.0):
+        g, w = m.g, m.weapon
+        lv = '90' if m.c['level'] > 80 else '80' if m.c['level'] > 70 else '70'
+        self.m, self.er, p = m, er / 100, m.p
+        gw = GAME['weapons'][w['key']] if w else {'base': {'70': 100}, 'sub': None}
+        wl = str(min(90, max(70, (w or {}).get('level', 70) // 10 * 10)))
+        self.base = {'atk': g['base']['atk'][lv] + gw['base'].get(wl, 300), 'hp': g['base']['hp'][lv], 'def': g['base']['def'][lv]}
+        self.fixed = {'critRate_': .05, 'critDMG_': .5, 'enerRech_': 1.0}
+        for k, v in list(g['asc'].items()) + ([tuple(gw['sub'])] if gw['sub'] else []):
+            self.fixed[k] = self.fixed.get(k, 0) + v
+        self.kind = p['kind']
+        self.scale = p['scale']
+        self.dmg = {'el': g['ele'] + '_dmg_', 'ph': 'physical_dmg_'}.get(self.kind)
+        self.extra_cr = 0
+        self.bias = crit_bias
+
+        self.weights = {}
+        for i, x in enumerate(self.scale):
+            w = 1 if i == 0 else .25
+            if x == 'em':
+                self.weights['eleMas'] = self.weights.get('eleMas', 0) + w / (450 if i == 0 else 900)
+            else:
+                k = BASE_KEY[x]
+                self.weights[k] = self.weights.get(k, 0) + w
+                self.weights[x] = self.weights.get(x, 0) + w / self.base[x]
+        self.start = self.vec(self.fixed)
+        self.start = (self.start[0] + sum((1 if i == 0 else .25) * (1 + (600 / self.base['atk'] if x == 'atk' else 0)) for i, x in enumerate(self.scale)), *self.start[1:])
+
+    def vec(self, stats):
+        """Boil stats down to: scaling, EM, CRIT Rate, CRIT DMG, Energy Recharge, DMG bonus."""
+        w, g = self.weights, stats.get
+        return (sum(w[k] * v for k, v in stats.items() if k in w), g('eleMas', 0), g('critRate_', 0), g('critDMG_', 0), g('enerRech_', 0), g(self.dmg, 0) if self.dmg else 0)
+
+    def __call__(self, t):
+        return self.score(self.vec(t))
+
+    def score(self, x):
+        b = self.start
+        s, em, cr, cd, er, dm = x[0] + b[0], x[1] + b[1], x[2] + b[2], x[3] + b[3], x[4] + b[4], x[5] + b[5]
+        k = self.kind
+        if k == '-':
+            v = s * (1 + .15 * (cr if cr < 1 else 1))
+        else:
+            cr += self.extra_cr
+            v = s * (1 + (cr if cr < 1 else 1) * cd)
+            v *= 1 + 6 * em / (em + 2000) if k == 'rx' else 1.4 + dm
+        if er < self.er:
+            v *= max(.15, 1 - 1.6 * (self.er - er))
+        return v
+
+
+def candidates(m, used=(), er_steps=(0, 20), limit=None, sets=None):
+    """Good builds for one character, one per set and energy target. Returns [(label, [artifact ids])]."""
+    r, used = m.roster, set(used)
+    mains = allowed_mains(m)
+    pool = {s: [] for s in SLOTS}
+    for a in r.artifacts.values():
+        if a.id in used:
+            continue
+        if a.slot in mains and a.main not in mains[a.slot]:
+            continue
+        pool[a.slot].append(a)
+    if any(not v for v in pool.values()):
+        for a in r.artifacts.values():
+            if a.id not in used and not pool[a.slot]:
+                pool[a.slot] = [x for x in r.artifacts.values() if x.slot == a.slot and x.id not in used]
+    want = sets or m.sets or m.p['sets']
+    out, seen = [], set()
+    for step in er_steps:
+        sc = Scorer(m, m.p['er'] + step)
+        ref = {}
+        for k in ('atk_', 'enerRech_'):
+            ref[k] = .25
+        ref.update({'critRate_': .35, 'critDMG_': .7})
+        for x in m.p['scale']:
+            ref[BASE_KEY.get(x, 'eleMas')] = .4 if x != 'em' else 200
+
+        def solo(a, sc=sc):
+            t = dict(ref)
+            for k, v in a.stats.items():
+                t[k] = t.get(k, 0) + v
+            return sc(t)
+        ranked = {s: sorted(((solo(a), a) for a in v), key=lambda x: -x[0]) for s, v in pool.items()}
+        for sk in list(want) + [None]:
+            sc.extra_cr = FOUR_CR.get(sk, 0)
+            best = None
+            if sk:
+                on = {s: [a for _, a in v if a.set == sk][:5] for s, v in ranked.items()}
+                off = {s: [a for _, a in v if a.set != sk][:5] for s, v in ranked.items()}
+                for o in SLOTS:
+                    if any(not on[s] for s in SLOTS if s != o):
+                        continue
+                    best = search([on[s] if s != o else off[s] + on[s][:2] for s in SLOTS], sc, best)
+            else:
+                best = search([[a for _, a in ranked[s][:6]] for s in SLOTS], sc, best)
+            if best:
+                ids = [a.id for a in best[1]]
+                if tuple(ids) not in seen:
+                    seen.add(tuple(ids))
+                    out.append((describe(r, ids), ids, best[0]))
+    if limit:
+        out = sorted(out, key=lambda x: want.index(r_set(r, x[1])) if r_set(r, x[1]) in want else 99)[:limit]
+    return out
+
+
+def search(slots, sc, best):
+    """Best combination of five pieces, one from each slot's shortlist."""
+    if any(not s for s in slots):
+        return best
+    V = [[(a, a.set, sc.vec(a.stats)) for a in s] for s in slots]
+    two = {}
+    for s in V:
+        for _, k, _ in s:
+            if k not in two:
+                two[k] = sc.vec(TWO_PC.get(k, {}))
+    score, pre = sc.score, []
+    for a in V[0]:
+        for b in V[1]:
+            for c in V[2]:
+                v = tuple(x + y + z for x, y, z in zip(a[2], b[2], c[2]))
+                pre.append((score((v[0], v[1], v[2] + .15, v[3] + .4, v[4], v[5])), (a[0], b[0], c[0]), (a[1], b[1], c[1]), v))
+    pre.sort(key=lambda x: -x[0])
+    for _, tr, sets, v in pre[:25]:
+        for d, ds, dv in V[3]:
+            v4 = tuple(x + y for x, y in zip(v, dv))
+            for e, es, ev in V[4]:
+                v5 = tuple(x + y for x, y in zip(v4, ev))
+                al = (*sets, ds, es)
+                for k in set(al):
+                    if al.count(k) >= 2:
+                        v5 = tuple(x + y for x, y in zip(v5, two[k]))
+                val = score(v5)
+                if best is None or val > best[0]:
+                    best = (val, (*tr, d, e))
+    return best
+
+
+def r_set(r, ids):
+    cnt = {}
+    for i in ids:
+        cnt[r.artifacts[i].set] = cnt.get(r.artifacts[i].set, 0) + 1
+    return next((k for k, n in cnt.items() if n >= 4), None)
+
+
+def describe(r, ids):
+    cnt = {}
+    for i in ids:
+        cnt[r.artifacts[i].set] = cnt.get(r.artifacts[i].set, 0) + 1
+    big = [(n, k) for k, n in cnt.items() if n >= 2]
+    if not big:
+        return 'No set bonus'
+    return ' + '.join(f"{min(4, n) if n >= 4 else 2} {GAME['sets'][k]['name']}" for n, k in sorted(big, reverse=True))

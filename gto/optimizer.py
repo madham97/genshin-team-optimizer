@@ -1,0 +1,482 @@
+"""Team-level work: optimise a team, suggest teammates, split a roster into three teams, check bosses."""
+import itertools, json, math, os
+from .build import PROFILES, Member, Settings, Scorer, allowed_mains, candidates, config, describe
+from .profiles import split_parts
+from .roster import GAME, HERE, SLOTS
+
+STELLAR = {'Anastasya', 'Danica', 'Sandrone', 'Odette', 'YaeMiko', 'Alyosha', 'Qiqi', 'Diona'}
+
+
+BENCH = json.load(open(os.path.join(HERE, 'data', 'benchmarks.json'), encoding='utf-8'))
+CARRY = BENCH['carry_factor']       # carries that real runs show the simulator undervalues
+
+
+class Stopped(Exception):
+    pass
+
+
+class UserError(Exception):
+    pass
+
+
+class Optimizer:
+    def __init__(self, roster, engine, settings=None, say=None, stop=None):
+        self.r, self.e, self.st = roster, engine, settings or Settings()
+        self.say, self.stop = say or (lambda *a: None), stop or (lambda: False)
+        self.quick = {}
+
+    # ----- helpers
+    async def sims(self, cfgs, text=None, lo=0, hi=1):
+        out = self.e.run(cfgs, (lambda d, n: self.say(text, lo + (hi - lo) * d / max(1, n))) if text else None, self.stop)
+        if hasattr(out, '__await__'):       # the browser version runs simulations in web workers
+            out = await out
+        if self.stop():
+            raise Stopped()
+        return out
+
+    def members(self, spec):
+        """spec: [{key, carry, weapon, artifacts, sets, rotation}]"""
+        ms = []
+        for s in spec:
+            k = s['key']
+            if k not in self.r.chars:
+                raise UserError(f"{GAME['chars'].get(k, {}).get('name', k)} is not in your roster.")
+            if not GAME['chars'][k]['sim']:
+                raise UserError(f"{GAME['chars'][k]['name']} has no simulator model yet, so no DPS can be calculated.")
+            m = Member(self.r, k, s.get('weapon'), s.get('artifacts'), bool(s.get('carry')), s.get('sets'), s.get('rotation') or None)
+            m.locked = bool(s.get('artifacts'))
+            m.weapon_locked = s.get('weapon') is not None
+            ms.append(m)
+        if len({m.key for m in ms}) < len(ms) or sum(m.key.startswith('Traveler') for m in ms) > 1:
+            raise UserError('The same character is in this team twice.')
+        if ms and not any(m.carry for m in ms):
+            next((m for m in ms if m.p['carry']), ms[-1]).carry = True
+        return ms
+
+    def quick_build(self, key, carry):
+        if (key, carry) not in self.quick:
+            m = Member(self.r, key, carry=carry)
+            c = candidates(m, er_steps=(10,))
+            want = m.p['sets']
+            # prefer the character's usual sets, in order, unless the pieces are much worse
+            best = max(c, key=lambda x: x[2] * (1.25 - .04 * want.index(s4) if (s4 := four(self.r, x[1])) in want else 1), default=None)
+            m.artifacts = best[1] if best else []
+            self.quick[key, carry] = m
+        return self.quick[key, carry]
+
+    # ----- full optimisation of one team
+    async def optimise(self, spec, used=(), used_weapons=(), weapons=False, lo=0.0, hi=1.0, label=''):
+        ms = self.members(spec)
+        used, used_weapons = set(used), set(used_weapons)
+        for m in ms:
+            used |= set(m.artifacts)
+        for m in ms:      # a weapon can only be in one place
+            if m.weapon and m.weapon['id'] in used_weapons:
+                m.weapon = next((w for w in self.r.usable_weapons(m.key, 1) if w['id'] not in used_weapons), None)
+            if m.weapon:
+                used_weapons.add(m.weapon['id'])
+        step = lambda f: lo + (hi - lo) * f
+        rank = {'el': 0, 'ph': 0, 'rx': 0, '-': 1}
+        for m in sorted(ms, key=lambda m: (not m.carry, rank[m.p['kind']])):
+            if m.locked:
+                continue
+            c = candidates(m, used, (10,))
+            want = m.sets or m.p['sets']
+            if c:
+                m.artifacts = max(c, key=lambda x: x[2] * (1.2 if four(self.r, x[1]) in want[:2] else 1.1 if four(self.r, x[1]) in want else 1))[1]
+                used |= set(m.artifacts)
+        self.say(label + 'Testing rotation order', step(.05))
+        cur = await self.tune_rotation(ms)
+        for rnd in range(2):
+            by = sorted(ms, key=lambda m: -cur['dmg'].get(m.key, 0))
+            for n, m in enumerate(by):
+                f = .15 + .3 * rnd + .3 * n / len(by)
+                if weapons and not m.weapon_locked and rnd == 0:
+                    self.say(f"{label}Testing weapons on {m.g['name']}", step(f))
+                    cur = await self.try_weapons(ms, m, used_weapons, cur)
+                if m.locked:
+                    continue
+                self.say(f"{label}Testing artifact sets on {m.g['name']}", step(f))
+                cur = await self.try_builds(ms, m, used, cur)
+        for m in sorted(ms, key=lambda m: -cur['dmg'].get(m.key, 0))[:2]:
+            if not m.locked:
+                self.say(f"{label}Fine-tuning pieces on {m.g['name']}", step(.8))
+                cur = await self.swap_pieces(ms, m, used, cur)
+        self.say(label + 'Final rotation check', step(.92))
+        await self.tune_rotation(ms)
+        res = await self.report(ms, 400)
+        res['usedWeapons'] = [m.weapon['id'] for m in ms if m.weapon]
+        return res
+
+    async def measure(self, ms, it):
+        r = (await self.sims([config(ms, self.st, it)]))[0]
+        if r.get('err'):
+            raise UserError(clean(r['err']))
+        return dict(dps=r['dps'], dmg={m.key: c['dps'] for m, c in zip(ms, r['chars'])})
+
+    async def pick(self, ms, options, it, apply, margin=.004):
+        """Simulate options (callables' args); apply the best if it clearly beats the first one."""
+        cfgs = []
+        for o in options:
+            apply(o)
+            cfgs.append(config(ms, self.st, it))
+        rs = await self.sims(cfgs)
+        best = max(range(len(rs)), key=lambda i: rs[i]['dps'] * (1 + margin if i == 0 else 1))
+        apply(options[best])
+        if rs[best].get('err'):
+            raise UserError(clean(rs[best]['err']))
+        return dict(dps=rs[best]['dps'], dmg={m.key: c['dps'] for m, c in zip(ms, rs[best]['chars'])})
+
+    async def try_builds(self, ms, m, used, cur):
+        others = used - set(m.artifacts)
+        opts = [m.artifacts] + [c[1] for c in candidates(m, others, (0, 20, 45))]
+        r = await self.pick(ms, opts, 60, lambda o: setattr(m, 'artifacts', list(o)))
+        used.clear()
+        used.update(others, m.artifacts)
+        return r
+
+    async def try_weapons(self, ms, m, used_w, cur):
+        mine = m.weapon
+        opts = [mine] + [w for w in self.r.usable_weapons(m.key) if w['id'] not in used_w]
+        r = await self.pick(ms, opts[:16], 60, lambda w: setattr(m, 'weapon', w))
+        if mine:
+            used_w.discard(mine['id'])
+        if m.weapon:
+            used_w.add(m.weapon['id'])
+        return r
+
+    async def swap_pieces(self, ms, m, used, cur):
+        mains, sc = allowed_mains(m), Scorer(m, m.p['er'])
+        for _ in range(2):
+            now = list(m.artifacts)
+            others = used - set(now)
+            by_slot = {self.r.artifacts[i].slot: i for i in now}
+            opts = [now]
+            for s in SLOTS:
+                pool = []
+                for a in self.r.artifacts.values():
+                    if a.slot != s or a.id in used or (s in mains and a.main not in mains[s]):
+                        continue
+                    new = [i for i in now if i != by_slot.get(s)] + [a.id]
+                    t = {}
+                    for i in new:
+                        for k, v in self.r.artifacts[i].stats.items():
+                            t[k] = t.get(k, 0) + v
+                    keep = four(self.r, new) == four(self.r, now)
+                    pool.append((sc(t) * (1 if keep else .8), new))
+                opts += [n for _, n in sorted(pool, key=lambda x: -x[0])[:6]]
+            cur = await self.pick(ms, opts, 100, lambda o: setattr(m, 'artifacts', list(o)), .006)
+            used.clear()
+            used.update(others, m.artifacts)
+            if m.artifacts == now:
+                break
+        return cur
+
+    async def tune_rotation(self, ms):
+        """Try support orders and small variants (no burst, one normal after the skill, burst first)."""
+        sup = [m for m in ms if not m.carry]
+        car = [m for m in ms if m.carry]
+        orders = [list(p) + car for p in itertools.permutations(sup)]
+
+        def order(o):
+            ms[:] = o
+        r = await self.pick(ms, [list(ms)] + orders, 40, order)
+        for m in car:
+            if not m.rotation and m.p.get('alts'):
+                r = await self.pick(ms, [None] + m.p['alts'], 60, lambda v, m=m: setattr(m, 'rotation', v), .008)
+        for m in sup:
+            if m.rotation or not m.p['support']:
+                continue
+            r = await self.pick(ms, [None] + variants(m.p['support']), 50, lambda v, m=m: setattr(m, 'rotation', v), .008)
+        return r
+
+    # ----- results for the page
+    async def report(self, ms, it=300, script=None):
+        r = (await self.sims([config(ms, self.st, it, script)]))[0]
+        if r.get('err'):
+            raise UserError(clean(r['err']))
+        out = []
+        for m, c in zip(ms, r['chars']):
+            stats = {'critRate_': .05, 'critDMG_': .5, 'enerRech_': 1.0}
+            for i in m.artifacts:
+                for k, v in self.r.artifacts[i].stats.items():
+                    stats[k] = stats.get(k, 0) + v
+            gw = m.weapon and GAME['weapons'][m.weapon['key']]
+            for k, v in list(m.g['asc'].items()) + ([gw['sub']] if gw and gw['sub'] else []):
+                stats[k] = stats.get(k, 0) + v
+            est = m.g['unofficial'] or bool(gw and (gw['unofficial'] or not gw['sim'])) or any(self.r.artifacts[i].set == 'EpochalAdvent' for i in m.artifacts)
+            out.append(dict(key=m.key, name=m.g['name'], ele=m.g['ele'], carry=m.carry, dps=c['dps'], cons=m.c['cons'], level=m.c['level'],
+                            abils=sorted(c['abils'].items(), key=lambda x: -x[1])[:6], sets=describe(self.r, m.artifacts), estimate=est,
+                            weapon=m.weapon and dict(id=m.weapon['id'], name=gw['name'], refine=m.weapon.get('refinement', 1), sim=bool(gw['sim'])),
+                            artifacts=[self.r.artifacts[i].show() for i in m.artifacts], stats=stats, rotation=m.script, sustain=m.p['sustain']))
+        tags = []
+        if any(x['estimate'] for x in out):
+            tags.append('estimate')
+        return dict(dps=r['dps'], sd=r['sd'], chars=out, estimate=bool(tags), sustain=any(m.p['sustain'] for m in ms), recorded=recorded([m.key for m in ms]),
+                    script=script, spec=[dict(key=m.key, carry=m.carry, weapon=m.weapon and m.weapon['id'], artifacts=m.artifacts, rotation=m.script) for m in ms])
+
+    # ----- suggestions
+    def pool(self, exclude=(), min_level=80):
+        return [k for k, c in self.r.chars.items() if GAME['chars'][k]['sim'] and c['level'] >= min_level and k not in exclude and PROFILES[k]['support']]
+
+    async def rank(self, carry, must=(), exclude=(), min_level=80, sustain=True, lo=0.0, hi=1.0, keep=16, label=''):
+        """Ranks teams for one carry with quick builds. Returns [(dps, [keys])]."""
+        name = GAME['chars'][carry]['name']
+        pool = [k for k in self.pool(set(exclude) | {carry} | set(must), min_level)]
+        free = 3 - len(must)
+        cm = self.quick_build(carry, True)
+        self.say(f'{label}Preparing builds', lo)
+        for k in list(pool) + list(must):
+            self.quick_build(k, False)
+            if self.stop():
+                raise Stopped()
+        ok = lambda ks: sum(k.startswith('Traveler') for k in (*ks, carry)) < 2
+        team = lambda ks: [self.quick[k, False] for k in ks] + [cm]
+        if free <= 0:
+            combos = [tuple(must)]
+        else:
+            if free >= 2 and len(pool) > keep:
+                pairs = [p for p in itertools.combinations(pool, 2) if ok(p)]
+                rs = await self.sims([config(team((*must, *p)), self.st, 6) for p in pairs], f'{label}{name}: trying {len(pairs)} support pairs', lo, lo + (hi - lo) * .45)
+                val = {k: [] for k in pool}
+                for p, x in zip(pairs, rs):
+                    for k in p:
+                        val[k].append(x['dps'])
+                score = {k: sum(sorted(v)[-6:]) for k, v in val.items()}
+                order = sorted(pool, key=lambda k: -score[k])
+                short = order[:keep]
+                if sustain:
+                    short += [k for k in order if PROFILES[k]['sustain'] and k not in short][:4]
+            else:
+                short = pool
+            combos = [(*must, *c) for c in itertools.combinations(short, free) if ok(c)]
+            if sustain:
+                combos = [c for c in combos if any(PROFILES[k]['sustain'] for k in (*c, carry))] or combos
+        rs = await self.sims([config(team(c), self.st, 16) for c in combos], f'{label}{name}: comparing {len(combos)} full teams', lo + (hi - lo) * .45, hi)
+        return sorted(((x['dps'], list(c)) for c, x in zip(combos, rs) if not x.get('err')), key=lambda x: -x[0])
+
+    async def suggest(self, carry, must=(), exclude=(), min_level=80, sustain=True, top=5, weapons=False):
+        ranked = await self.rank(carry, must, exclude, min_level, sustain, 0, .5)
+        if not ranked:
+            raise UserError('No team fits these limits. Lower the minimum level or remove an exclusion.')
+        out = []
+        for i, (_, ks) in enumerate(ranked[:top]):
+            spec = [dict(key=k) for k in ks] + [dict(key=carry, carry=True)]
+            out.append(await self.optimise(spec, weapons=weapons, lo=.5 + .5 * i / top, hi=.5 + .5 * (i + 1) / top, label=f'Team {i + 1} of {top}: '))
+        return dict(teams=sorted(out, key=lambda x: -x['dps']), compared=len(ranked))
+
+    async def split(self, carries, exclude=(), min_level=80, sustain=True, goal='bosses', weapons=False):
+        if len(carries) < 3:
+            raise UserError('Pick at least three on-field characters.')
+        ranks = {}
+        for i, c in enumerate(carries):
+            ranks[c] = (await self.rank(c, (), set(exclude), min_level, sustain, .5 * i / len(carries), .5 * (i + 1) / len(carries), 20))[:900]
+        self.say('Finding three teams that do not share anyone', .5)
+        best = None
+        for trio in itertools.combinations(carries, 3):
+            lists = [[(d, frozenset(k), k) for d, k in ranks[c] if not set(k) & set(trio)] for c in trio]
+            if any(not x for x in lists):
+                continue
+            if goal != 'bosses':
+                best = best_disjoint(lists, trio, goal, best)
+                continue
+            data = load_bosses()
+            for bosses in itertools.permutations(data['bosses'], 3):
+                scored = []
+                for c, b, rows in zip(trio, bosses, lists):
+                    res = b.get('res', {}).get(GAME['chars'][c]['ele'], 0) + b['resist']
+                    gain = (1 - res if res >= 0 else 1 - res / 2) / (1 - self.st.resist)
+                    scored.append(sorted(((min(1.5, data['time_limit'] / boss_time(b, d * gain * carry_factor(c, k), strengths([*k, c]), data['play_factor'])[0]), f, k) for d, f, k in rows), key=lambda x: -x[0]))
+                best = best_disjoint(scored, trio, 'weakest', best)
+        if not best:
+            raise UserError('Could not make three teams without sharing characters. Add more on-field picks or lower the minimum level.')
+        _, trio, picks = best
+        order = sorted(range(3), key=lambda i: picks[i][0])
+        used, usedw, out = set(), set(), [None] * 3
+        for n, i in enumerate(order):
+            spec = [dict(key=k) for k in picks[i][2]] + [dict(key=trio[i], carry=True)]
+            t = await self.optimise(spec, used, usedw, weapons, .52 + .14 * n, .52 + .14 * (n + 1), f'Team {n + 1} of 3: ')
+            for ch in t['chars']:
+                used |= {a['id'] for a in ch['artifacts']}
+            usedw |= set(t['usedWeapons'])
+            out[i] = t
+        self.say('Matching teams to bosses', .95)
+        checks = [await self.bosses(t['spec']) for t in out]
+        perm = min(itertools.permutations(range(3)), key=lambda p: (sum(checks[i][b]['time'] > checks[i][b]['limit'] for i, b in enumerate(p)), max(checks[i][b]['time'] for i, b in enumerate(p))))
+        for i, b in enumerate(perm):
+            out[i]['boss'] = checks[i][b]
+        return dict(teams=out)
+
+    # ----- verified clears
+    def proven(self):
+        """Verified clears this roster can field, with what is missing compared to the video."""
+        out = {}
+        data = load_clears()
+        for boss, clears in data['bosses'].items():
+            rows = []
+            for c in clears:
+                if any(x['key'] not in self.r.chars or not GAME['chars'][x['key']]['sim'] for x in c['team']):
+                    continue
+                gaps, team = [], []
+                for x in c['team']:
+                    me = self.r.chars[x['key']]
+                    if me['cons'] < x['cons']:
+                        gaps.append(f"{GAME['chars'][x['key']]['name']} was C{x['cons']}, yours is C{me['cons']}")
+                    if me['level'] < 80:
+                        gaps.append(f"{GAME['chars'][x['key']]['name']} is level {me['level']}")
+                    team.append(dict(key=x['key'], name=GAME['chars'][x['key']]['name'], ele=GAME['chars'][x['key']]['ele'], weapon=x.get('weapon'), cons=x['cons'], refine=x.get('refine')))
+                rows.append(dict(team=team, tier=c['tier'], gaps=gaps, time=c.get('time'), carry=self.guess_carry([x['key'] for x in c['team']])))
+            out[boss] = sorted(rows, key=lambda r: (len(r['gaps']), r['tier'] != 'low'))
+        return dict(bosses=out, sources=data['sources'])
+
+    def guess_carry(self, keys):
+        return next((k for k in ('Anastasya', 'Sandrone', *keys) if k in keys and PROFILES[k]['carry']), keys[0])
+
+    async def proven_split(self, exclude=(), weapons=False):
+        """Three verified teams, one per boss, with nobody used twice. Prefers teams you match exactly, then the best simulated margin."""
+        rows, skip = self.proven()['bosses'], set(exclude)
+        data = load_bosses()
+        bosses = data['bosses']
+        for rs in rows.values():          # Sucrose is in many clears; let another Anemo support stand in for her
+            for r in list(rs):
+                for k in ('KaedeharaKazuha', 'Venti', 'Jean', 'YumemizukiMizuki', 'Jahoda', 'Prune'):
+                    names = {x['key'] for x in r['team']}
+                    if 'Sucrose' in names and k not in names and k in self.r.chars and self.r.chars[k]['level'] >= 80:
+                        sub = dict(key=k, name=GAME['chars'][k]['name'])
+                        rs.append(dict(r, team=[sub if x['key'] == 'Sucrose' else x for x in r['team']],
+                                       gaps=[f"{sub['name']} stands in for Sucrose, so this exact team is not a recorded clear", *r['gaps']]))
+        lists = []
+        for n, b in enumerate(bosses):
+            rs = [r for r in rows.get(b['name'], []) if not {x['key'] for x in r['team']} & skip]
+            st = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy)
+            cf = [config([self.quick_build(x['key'], x['key'] == r['carry']) for x in sorted(r['team'], key=lambda x: x['key'] == r['carry'])], st, 40) for r in rs]
+            sims = await self.sims(cf, 'Checking verified teams against ' + b['name'], .1 * n, .1 * n + .1)
+            lists.append([(min(1.4, data['time_limit'] / boss_time(b, s['dps'] * carry_factor(r['carry'], [x['key'] for x in r['team']]), strengths([x['key'] for x in r['team']]), data['play_factor'])[0]) - .06 * len(r['gaps']) - (0 if r['tier'] == 'low' else .05),
+                           r, {x['key'] for x in r['team']}) for r, s in zip(rs, sims) if not s.get('err')])
+        best = None
+        for a in lists[0]:
+            for b in lists[1]:
+                if a[2] & b[2] or trav(a[2], b[2]):
+                    continue
+                for c in lists[2]:
+                    ab = a[2] | b[2]
+                    if c[2] & ab or trav(c[2], ab):
+                        continue
+                    v = min(a[0], b[0], c[0]) * 2 + a[0] + b[0] + c[0]
+                    if best is None or v > best[0]:
+                        best = (v, (a[1], b[1], c[1]))
+        if not best:
+            raise UserError('No three verified teams fit your roster without sharing a character. Use the simulated split instead.')
+        used, usedw, out = set(), set(), []
+        for i, r in enumerate(best[1]):
+            spec = [dict(key=x['key'], carry=x['key'] == r['carry']) for x in sorted(r['team'], key=lambda x: x['key'] == r['carry'])]
+            t = await self.optimise(spec, used, usedw, weapons, .3 + .22 * i, .52 + .22 * i, f'Team {i + 1} of 3: ')
+            for ch in t['chars']:
+                used |= {a['id'] for a in ch['artifacts']}
+            usedw |= set(t['usedWeapons'])
+            t['boss'] = (await self.bosses(t['spec']))[i]
+            t['gaps'] = r['gaps']
+            out.append(t)
+        return dict(teams=out)
+
+    # ----- bosses
+    async def bosses(self, spec):
+        data = load_bosses()
+        ms = self.members(spec)
+        has = strengths([m.key for m in ms])
+        cfgs = []
+        for b in data['bosses']:
+            s = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy)
+            cfgs.append(config(ms, s, 100))
+        out = []
+        for b, r in zip(data['bosses'], await self.sims(cfgs)):
+            if r.get('err'):
+                raise UserError(clean(r['err']))
+            t, how, cycles, dps = boss_time(b, r['dps'] * carry_factor(next((m.key for m in ms if m.carry), ''), [m.key for m in ms]), has, data['play_factor'])
+            lim = data['time_limit']
+            seen = [c for c in load_clears()['bosses'].get(b['name'], []) if {x['key'] for x in c['team']} == {m.key for m in ms}]
+            out.append(dict(name=b['name'], proven=seen[0]['tier'] if seen else None, hp=b['hp'], dps=dps, time=t, limit=lim, cycles=cycles, breaker=how, tip=b['tip'],
+                            verdict='clears' if t < lim * .85 else 'close' if t < lim * 1.05 else 'too slow'))
+        return out
+
+
+def carry_factor(carry, keys):
+    return next((CARRY[f'{carry}+{k}'] for k in keys if f'{carry}+{k}' in CARRY), CARRY.get(carry, 1))
+
+
+def recorded(keys):
+    runs = sorted((b for b in BENCH['runs'] if set(b['team']) == set(keys)), key=lambda b: b['dps'])
+    return [dict(dps=b['dps'], cons=', '.join(f"{GAME['chars'][k]['name']} C{c}" for k, c in zip(b['team'], b['cons']))) for b in runs]
+
+
+def strengths(keys):
+    eles = {GAME['chars'][k]['ele'] for k in keys}
+    stellar = len(set(keys) & STELLAR) >= 2 and {'cryo', 'electro'} <= eles
+    return {'stellar': stellar, 'swirl': 'anemo' in eles and bool(eles & {'pyro', 'electro'}), 'any': True, **{e: True for e in eles}}
+
+
+def boss_time(b, dps, has, factor):
+    """Rough clear time: shield phases plus the time needed inside damage windows."""
+    how, brk = next((w, t) for w, t in b['break_seconds'] if has.get(w))
+    dps = max(1, dps * factor * b.get('burst_bonus', 1))
+    need = b['hp'] * (1 - b['free_damage']) / dps
+    cycles = max(1, math.ceil(need / b['window']))
+    return need + cycles * brk, how, cycles, dps
+
+
+def best_disjoint(lists, trio, goal, best):
+    f = (lambda a, b, c: min(a, b, c) * 10 + a + b + c) if goal == 'weakest' else (lambda a, b, c: a + b + c)
+    m1, m2 = lists[1][0][0], lists[2][0][0]
+    for a in lists[0]:
+        if best and f(a[0], m1, m2) <= best[0]:
+            break
+        for b in lists[1]:
+            if best and f(a[0], b[0], m2) <= best[0]:
+                break
+            if a[1] & b[1] or trav(a[1], b[1]):
+                continue
+            ab = a[1] | b[1]
+            for c in lists[2]:
+                v = f(a[0], b[0], c[0])
+                if best and v <= best[0]:
+                    break
+                if not (c[1] & ab or trav(c[1], ab)):
+                    best = (v, trio, (a, b, c))
+                    break
+    return best
+
+
+def trav(a, b):
+    return any(k.startswith('Traveler') for k in a) and any(k.startswith('Traveler') for k in b)
+
+
+def four(r, ids):
+    n = {}
+    for i in ids:
+        s = r.artifacts[i].set
+        n[s] = n.get(s, 0) + 1
+    return next((k for k, v in n.items() if v >= 4), None)
+
+
+def variants(rot):
+    parts = [p.strip() for p in split_parts(rot)]
+    out = []
+    e = [p for p in parts if p.startswith('E')]
+    q = [p for p in parts if p.startswith('Q')]
+    if e and q:
+        out += [' | '.join(e), ' | '.join(q + e)]
+    if e and 'N' not in e[0] and '`' not in e[0]:
+        out.append(' | '.join([e[0] + ' N1'] + e[1:] + q))
+    return out
+
+
+def clean(err):
+    return 'The simulator could not play this: ' + ' '.join(err.split())[:240]
+
+
+def load_clears():
+    return json.load(open(os.path.join(HERE, 'data', 'clears.json'), encoding='utf-8'))
+
+
+def load_bosses():
+    return json.load(open(os.path.join(HERE, 'data', 'bosses.json'), encoding='utf-8'))

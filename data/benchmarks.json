@@ -1,0 +1,446 @@
+{
+"source": "mhydps.cn DPS board, December 2026. Record runs by strong players: 120 seconds, level 110 target, 10% resistance, own artifacts.",
+"carry_factor": {
+"Sandrone": 1.25,
+"Flins": 1.1,
+"Arlecchino": 1.15,
+"Arlecchino+Citlali": 1.6
+},
+"runs": [
+{
+"team": [
+"Anastasya",
+"Odette",
+"Alyosha",
+"Diona"
+],
+"cons": [
+2,
+2,
+6,
+6
+],
+"dps": 546606
+},
+{
+"team": [
+"Anastasya",
+"Odette",
+"Alyosha",
+"Diona"
+],
+"cons": [
+2,
+0,
+6,
+6
+],
+"dps": 363207
+},
+{
+"team": [
+"Anastasya",
+"Odette",
+"Alyosha",
+"Sucrose"
+],
+"cons": [
+2,
+2,
+6,
+6
+],
+"dps": 517429
+},
+{
+"team": [
+"Anastasya",
+"Odette",
+"Alyosha",
+"Sucrose"
+],
+"cons": [
+2,
+0,
+6,
+6
+],
+"dps": 320274
+},
+{
+"team": [
+"Anastasya",
+"Odette",
+"Alyosha",
+"Sucrose"
+],
+"cons": [
+0,
+0,
+6,
+6
+],
+"dps": 302553
+},
+{
+"team": [
+"Anastasya",
+"Odette",
+"Danica",
+"Alyosha"
+],
+"cons": [
+2,
+0,
+0,
+6
+],
+"dps": 509913
+},
+{
+"team": [
+"Anastasya",
+"Odette",
+"Danica",
+"Alyosha"
+],
+"cons": [
+2,
+0,
+0,
+6
+],
+"dps": 377406
+},
+{
+"team": [
+"Anastasya",
+"Odette",
+"Danica",
+"Alyosha"
+],
+"cons": [
+0,
+0,
+0,
+6
+],
+"dps": 310726
+},
+{
+"team": [
+"Sandrone",
+"Odette",
+"Alyosha",
+"Sucrose"
+],
+"cons": [
+0,
+2,
+6,
+6
+],
+"dps": 393094
+},
+{
+"team": [
+"Sandrone",
+"Odette",
+"Alyosha",
+"Sucrose"
+],
+"cons": [
+0,
+2,
+6,
+6
+],
+"dps": 309985
+},
+{
+"team": [
+"Sandrone",
+"Odette",
+"Alyosha",
+"Sucrose"
+],
+"cons": [
+0,
+0,
+6,
+6
+],
+"dps": 291023
+},
+{
+"team": [
+"Sandrone",
+"Odette",
+"Alyosha",
+"Qiqi"
+],
+"cons": [
+0,
+2,
+6,
+0
+],
+"dps": 363941
+},
+{
+"team": [
+"Sandrone",
+"Odette",
+"Alyosha",
+"Qiqi"
+],
+"cons": [
+0,
+2,
+6,
+0
+],
+"dps": 315000
+},
+{
+"team": [
+"Sandrone",
+"Odette",
+"Anastasya",
+"Alyosha"
+],
+"cons": [
+0,
+2,
+0,
+6
+],
+"dps": 415030
+},
+{
+"team": [
+"Sandrone",
+"Odette",
+"Anastasya",
+"Alyosha"
+],
+"cons": [
+0,
+2,
+0,
+6
+],
+"dps": 361800
+},
+{
+"team": [
+"Sandrone",
+"Odette",
+"Anastasya",
+"Danica"
+],
+"cons": [
+0,
+0,
+0,
+0
+],
+"dps": 329658
+},
+{
+"team": [
+"Sandrone",
+"Odette",
+"Anastasya",
+"Danica"
+],
+"cons": [
+0,
+0,
+0,
+0
+],
+"dps": 300115
+},
+{
+"team": [
+"Sandrone",
+"Odette",
+"Alyosha",
+"Iansan"
+],
+"cons": [
+0,
+2,
+6,
+6
+],
+"dps": 323000
+},
+{
+"team": [
+"Flins",
+"Ineffa",
+"Columbina",
+"Sucrose"
+],
+"cons": [
+2,
+0,
+0,
+6
+],
+"dps": 247061
+},
+{
+"team": [
+"Flins",
+"Ineffa",
+"Columbina",
+"Sucrose"
+],
+"cons": [
+0,
+0,
+2,
+6
+],
+"dps": 233480
+},
+{
+"team": [
+"Flins",
+"Ineffa",
+"Columbina",
+"Sucrose"
+],
+"cons": [
+0,
+0,
+0,
+6
+],
+"dps": 205000
+},
+{
+"team": [
+"Flins",
+"Ineffa",
+"Columbina",
+"Sucrose"
+],
+"cons": [
+0,
+0,
+0,
+6
+],
+"dps": 182936
+},
+{
+"team": [
+"Flins",
+"Fischl",
+"Columbina",
+"Sucrose"
+],
+"cons": [
+0,
+6,
+2,
+6
+],
+"dps": 203988
+},
+{
+"team": [
+"Flins",
+"Aino",
+"Sucrose",
+"Alyosha"
+],
+"cons": [
+2,
+6,
+6,
+6
+],
+"dps": 201646
+},
+{
+"team": [
+"Arlecchino",
+"Citlali",
+"Sucrose",
+"Bennett"
+],
+"cons": [
+1,
+0,
+6,
+6
+],
+"dps": 232000
+},
+{
+"team": [
+"Arlecchino",
+"Citlali",
+"Sucrose",
+"Bennett"
+],
+"cons": [
+1,
+0,
+6,
+6
+],
+"dps": 201135
+},
+{
+"team": [
+"Arlecchino",
+"Iansan",
+"Chevreuse",
+"Bennett"
+],
+"cons": [
+1,
+6,
+6,
+6
+],
+"dps": 180806
+},
+{
+"team": [
+"Arlecchino",
+"Chevreuse",
+"Bennett",
+"Fischl"
+],
+"cons": [
+2,
+6,
+6,
+6
+],
+"dps": 170704
+},
+{
+"team": [
+"Arlecchino",
+"Chevreuse",
+"Bennett",
+"Fischl"
+],
+"cons": [
+0,
+6,
+6,
+6
+],
+"dps": 115053
+}
+]
+}

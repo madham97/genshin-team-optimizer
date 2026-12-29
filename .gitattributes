@@ -1,0 +1,7 @@
+* text=auto
+*.bat text eol=crlf
+*.exe binary
+*.gz binary
+*.wasm binary
+*.zip binary
+vendor/** linguist-vendored -text
