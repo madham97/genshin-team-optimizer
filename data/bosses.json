@@ -1,5 +1,5 @@
 {
- "note": "Stygian Onslaught 7.3, Dire. HP from the Stygian Onslaught Boss Matchups sheet. break_seconds, window and burst_bonus are estimates, tuned so that timed clears from mhydps.cn and stygian.moe mostly come out within about 20 seconds. Edit anything here; it is read again for every run.",
+ "note": "Stygian Onslaught 7.3, Dire. HP from the Stygian Onslaught Boss Matchups sheet. break_seconds, window and burst_bonus are estimates, tuned so that timed clears from mhydps.cn and stygian.moe mostly come out within about 20 seconds. Checked again from zero starting energy on 30 December 2026 against 197 Tsaritsa, Sandrone and Flins clears: no change needed. Edit anything here; it is read again for every run.",
  "time_limit": 120,
  "play_factor": 1.0,
  "bosses": [

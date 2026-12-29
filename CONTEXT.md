@@ -72,7 +72,13 @@ gcsim has no Tsaritsa (`anastasya`), Danica, Silverdawn, Torrents of Spring or E
 
 Check against record runs with equal strong gear (`tools/bench.py`): players reach about 1.2 to 1.5 times the simulated DPS for Tsaritsa and Flins, 1.6 to 1.8 times for Sandrone with Odette, and 2.3 times for Arlecchino with Citlali (badly undervalued, cause unknown). `carry_factor` in `benchmarks.json` corrects boss times, only for line-ups that were measured.
 
-Boss times are rough. When tuned, Tsaritsa and Sandrone teams came out within about 20 seconds of real timed clears. The corrections have changed since, so re-check them.
+Boss times are rough. On 30 December 2026 they were checked from zero starting energy against 197 timed Dire clears from stygian.moe (Tsaritsa, Sandrone and Flins, version 7.3), each simulated with the same strong artifacts because the site does not list artifacts.
+
+- **Only wins are posted**, so fitting all clears makes every weak team look about 20% stronger than it is. Judge the tuning on teams the simulator already gives time to spare.
+- On those teams the boss settings were right from zero energy (needed correction 1.00 to 1.03), so `bosses.json` did not change. A typical miss is about 10 seconds.
+- `Sandrone+Odette` went from 1.25 to 1.05. The boss clears support 0.96 to 1.08. The old value came from DPS records without a boss and made 45% of reliable clears more than 10 seconds too fast.
+- Flins has too few reliable clears to judge. Guardian Blade clears suggest he is undervalued there.
+- Mavuika, Mualani, Varka, Varesa and Mizuki come out 2 to 7 times too weak against real clears, so never trust their boss times.
 
 ## State
 
@@ -88,17 +94,17 @@ Estimated times from zero energy. The full search finds this plan by itself.
 
 | Boss | Team | Estimate | Recorded clear |
 |---|---|---|---|
-| Chimeric Shellspinner | Sandrone, Odette, Danica, Alyosha | 114s | yes, low investment |
-| Glacial Wolf | Flins, Ineffa, Columbina, Sucrose | 108s | yes, low investment |
-| Guardian Blade | Tsaritsa, Yae Miko, Diona, Xilonen | 99s | no |
+| Chimeric Shellspinner | Tsaritsa C2, Danica, Alyosha, Diona | 112s | yes, four at C2 (117 to 120s) |
+| Glacial Wolf | Flins, Ineffa, Columbina, Sucrose | 110s | yes, low investment |
+| Guardian Blade | Sandrone, Yae Miko, Odette, Xilonen | 108s | no (with Alyosha or Danica instead of Xilonen, yes) |
 
-Shellspinner is tight: 120s with the worst timing, about 134s with 10% less damage, and 146s without the 1.25 Sandrone correction.
+Shellspinner is tight: with 10% less damage it needs a fourth damage window and takes about 132s. The previous plan (Sandrone there, Tsaritsa on Guardian Blade) takes about 141s on Shellspinner with the corrected bonus.
 
 ## Next steps
 
-1. Check the boss time estimates again. `break_seconds`, `window`, `burst_bonus` and `carry_factor` were tuned with full starting energy, so times are probably a little too long now.
+1. `data/clears.json` misses many clears that stygian.moe has, including the Tsaritsa team above, so the page does not mark it as recorded.
 2. Shellspinner is still the tightest fight.
-3. Find out why Arlecchino with Citlali is so low.
+3. Find out why Arlecchino with Citlali is so low, and why Mavuika, Mualani, Varka, Varesa and Mizuki are.
 4. Optional: a "gear to swap" checklist showing which pieces to move from whom.
 
 ## Tools
