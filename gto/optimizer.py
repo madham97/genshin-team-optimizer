@@ -1,5 +1,6 @@
 """Team-level work: optimise a team, suggest teammates, split a roster into three teams, check bosses."""
-import itertools, json, math, os
+import itertools, json, math, os, re
+from .engine import average
 from .build import PROFILES, Member, Settings, Scorer, allowed_mains, candidates, config, describe, styles
 from .profiles import split_parts
 from .roster import GAME, HERE, SLOTS
@@ -9,6 +10,21 @@ STELLAR = {'Anastasya', 'Danica', 'Sandrone', 'Odette', 'YaeMiko', 'Alyosha', 'Q
 
 BENCH = json.load(open(os.path.join(HERE, 'data', 'benchmarks.json'), encoding='utf-8'))
 CARRY = BENCH['carry_factor']       # carries that real runs show the simulator undervalues
+
+
+# Nobody plays with perfect timing, so every result is the mean of three fights: on time, a little slow and slower,
+# each with a different length. A build that only works when every burst lines up exactly does not win.
+TIMINGS = ((0, 1.1), (5, 1.0), (11, 1.2))       # extra frames per swap, skill and burst; fight length
+
+
+def timings(cfg):
+    it = int(re.search(r'iteration=(\d+)', cfg).group(1))
+    out = []
+    for late, length in TIMINGS:
+        c = re.sub(r'iteration=\d+', f'iteration={math.ceil(it / 3)}', cfg, count=1)
+        c = re.sub(r'(swap|skill|burst)_delay=(\d+)', lambda m: f'{m[1]}_delay={int(m[2]) + late}', c, count=3)
+        out.append(re.sub(r'duration=(\d+)', lambda m: f'duration={round(int(m[1]) * length)}', c, count=1))
+    return out
 
 
 class Stopped(Exception):
@@ -27,12 +43,15 @@ class Optimizer:
 
     # ----- helpers
     async def sims(self, cfgs, text=None, lo=0, hi=1):
-        out = self.e.run(cfgs, (lambda d, n: self.say(text, lo + (hi - lo) * d / max(1, n))) if text else None, self.stop)
+        parts = [x for c in cfgs for x in timings(c)]
+        out = self.e.run(parts, (lambda d, n: self.say(text, lo + (hi - lo) * d / max(1, n))) if text else None, self.stop)
         if hasattr(out, '__await__'):       # the browser version runs simulations in web workers
             out = await out
         if self.stop():
             raise Stopped()
-        return out
+        n = len(TIMINGS)
+        groups = [out[i * n:i * n + n] for i in range(len(cfgs))]
+        return [next((r for r in g if r.get('err')), None) or dict(average(g), low=min(r['dps'] for r in g)) for g in groups]
 
     def members(self, spec):
         """spec: [{key, carry, weapon, artifacts, sets, rotation}]"""
@@ -46,6 +65,7 @@ class Optimizer:
             m = Member(self.r, k, s.get('weapon'), s.get('artifacts'), bool(s.get('carry')), s.get('sets'), s.get('rotation') or None)
             m.locked = bool(s.get('artifacts'))
             m.weapon_locked = s.get('weapon') is not None
+            m.rotation_locked = bool(s.get('rotation'))
             ms.append(m)
         if len({m.key for m in ms}) < len(ms) or sum(m.key.startswith('Traveler') for m in ms) > 1:
             raise UserError('The same character is in this team twice.')
@@ -64,6 +84,17 @@ class Optimizer:
             self.quick[key, carry] = m
         return self.quick[key, carry]
 
+    def first_builds(self, ms, used):
+        """Sensible starting artifacts without simulating. Adds what it takes to used."""
+        for m in sorted(ms, key=lambda m: (not m.carry, m.p['kind'] == '-')):
+            if m.locked:
+                continue
+            c = candidates(m, used, (10,))
+            want = m.sets or m.p['sets']
+            if c:
+                m.artifacts = max(c, key=lambda x: x[2] * (1.2 if four(self.r, x[1]) in want[:2] else 1.1 if four(self.r, x[1]) in want else 1))[1]
+                used |= set(m.artifacts)
+
     # ----- full optimisation of one team
     async def optimise(self, spec, used=(), used_weapons=(), weapons=False, lo=0.0, hi=1.0, label=''):
         ms = self.members(spec)
@@ -76,15 +107,7 @@ class Optimizer:
             if m.weapon:
                 used_weapons.add(m.weapon['id'])
         step = lambda f: lo + (hi - lo) * f
-        rank = {'el': 0, 'ph': 0, 'rx': 0, '-': 1}
-        for m in sorted(ms, key=lambda m: (not m.carry, rank[m.p['kind']])):
-            if m.locked:
-                continue
-            c = candidates(m, used, (10,))
-            want = m.sets or m.p['sets']
-            if c:
-                m.artifacts = max(c, key=lambda x: x[2] * (1.2 if four(self.r, x[1]) in want[:2] else 1.1 if four(self.r, x[1]) in want else 1))[1]
-                used |= set(m.artifacts)
+        self.first_builds(ms, used)
         self.say(label + 'Testing rotation order', step(.05))
         cur = await self.tune_rotation(ms)
         for rnd in range(2):
@@ -114,7 +137,7 @@ class Optimizer:
             raise UserError(clean(r['err']))
         return dict(dps=r['dps'], dmg={m.key: c['dps'] for m, c in zip(ms, r['chars'])})
 
-    async def pick(self, ms, options, it, apply, margin=.004, recheck=0):
+    async def pick(self, ms, options, it, apply, margin=.004, recheck=0, longer=3):
         """Simulate the options and apply the one with the highest team DPS. The first option is the current one and
         stays unless another clearly beats it. With recheck, the best few are simulated again for longer first."""
         async def test(opts, n):
@@ -127,7 +150,7 @@ class Optimizer:
         if recheck and len(options) > 2:
             top = sorted(range(1, len(rs)), key=lambda i: -rs[i]['dps'])[:recheck]
             options = [options[0]] + [options[i] for i in top]
-            rs, margin = await test(options, it * 3), .0015
+            rs, margin = await test(options, it * longer), .0015
         best = max(range(len(rs)), key=lambda i: rs[i]['dps'] * (1 + margin if i == 0 else 1))
         apply(options[best])
         if rs[best].get('err'):
@@ -183,21 +206,21 @@ class Optimizer:
         return cur
 
     async def tune_rotation(self, ms):
-        """Try support orders and small variants (no burst, one normal after the skill, burst first)."""
-        sup = [m for m in ms if not m.carry]
-        car = [m for m in ms if m.carry]
-        orders = [list(p) + car for p in itertools.permutations(sup)]
+        """Try every support order together with small variants (no burst, burst first, one normal after the skill)."""
+        sup, car = [m for m in ms if not m.carry], [m for m in ms if m.carry]
+        fixed = {m.key: m.rotation for m in sup if m.rotation and m.rotation_locked}
+        ways = [[fixed[m.key]] if m.key in fixed else list(dict.fromkeys([m.p['support'] or m.p['carry']] + variants(m.p['support'] or m.p['carry']))) for m in sup]
+        now = (list(ms), [m.rotation or m.script for m in sup])
 
-        def order(o):
-            ms[:] = o
-        r = await self.pick(ms, [list(ms)] + orders, 40, order)
+        def play(o):
+            ms[:] = o[0]
+            for m, rot in zip(sup, o[1]):
+                m.rotation = rot
+        opts = [(list(p) + car, list(w)) for w in itertools.product(*ways) for p in itertools.permutations(sup)]
+        r = await self.pick(ms, [now] + opts, 9, play, recheck=8, longer=12)
         for m in car:
-            if not m.rotation and m.p.get('alts'):
-                r = await self.pick(ms, [None] + m.p['alts'], 60, lambda v, m=m: setattr(m, 'rotation', v), .008)
-        for m in sup:
-            if m.rotation or not m.p['support']:
-                continue
-            r = await self.pick(ms, [None] + variants(m.p['support']), 50, lambda v, m=m: setattr(m, 'rotation', v), .008)
+            if not m.rotation_locked and m.p.get('alts'):
+                r = await self.pick(ms, [m.rotation] + [None] + m.p['alts'], 60, lambda v, m=m: setattr(m, 'rotation', v), .008)
         return r
 
     # ----- results for the page
@@ -222,14 +245,14 @@ class Optimizer:
         tags = []
         if any(x['estimate'] for x in out):
             tags.append('estimate')
-        return dict(dps=r['dps'], sd=r['sd'], chars=out, estimate=bool(tags), sustain=any(m.p['sustain'] for m in ms), recorded=recorded([m.key for m in ms]),
+        return dict(dps=r['dps'], low=r['low'], sd=r['sd'], chars=out, estimate=bool(tags), sustain=any(m.p['sustain'] for m in ms), recorded=recorded([m.key for m in ms]),
                     script=script, spec=[dict(key=m.key, carry=m.carry, weapon=m.weapon and m.weapon['id'], artifacts=m.artifacts, rotation=m.script) for m in ms])
 
     # ----- suggestions
     def pool(self, exclude=(), min_level=80):
         return [k for k, c in self.r.chars.items() if GAME['chars'][k]['sim'] and c['level'] >= min_level and k not in exclude and PROFILES[k]['support']]
 
-    async def rank(self, carry, must=(), exclude=(), min_level=80, sustain=True, lo=0.0, hi=1.0, keep=16, label=''):
+    async def rank(self, carry, must=(), exclude=(), min_level=80, sustain=True, lo=0.0, hi=1.0, keep=16, label='', extra=()):
         """Ranks teams for one carry with quick builds. Returns [(dps, [keys])]."""
         name = GAME['chars'][carry]['name']
         pool = [k for k in self.pool(set(exclude) | {carry} | set(must), min_level)]
@@ -262,6 +285,10 @@ class Optimizer:
             combos = [(*must, *c) for c in itertools.combinations(short, free) if ok(c)]
             if sustain:
                 combos = [c for c in combos if any(PROFILES[k]['sustain'] for k in (*c, carry))] or combos
+        for x in extra:
+            for k in x:
+                self.quick_build(k, False)
+        combos += [tuple(x) for x in extra if len(x) == 3 and not any(set(x) == set(c) for c in combos)]
         rs = await self.sims([config(team(c), self.st, 16) for c in combos], f'{label}{name}: comparing {len(combos)} full teams', lo + (hi - lo) * .45, hi)
         return sorted(((x['dps'], list(c)) for c, x in zip(combos, rs) if not x.get('err')), key=lambda x: -x[0])
 
@@ -276,46 +303,88 @@ class Optimizer:
         return dict(teams=sorted(out, key=lambda x: -x['dps']), compared=len(ranked))
 
     async def split(self, carries, exclude=(), min_level=80, sustain=True, goal='bosses', weapons=False):
+        """Three teams from the whole roster. Supports go wherever they make the hardest fight easier."""
         if len(carries) < 3:
             raise UserError('Pick at least three on-field characters.')
-        ranks = {}
+        ranks, n = {}, len(carries)
+        known = [r for rs in self.proven()['bosses'].values() for r in rs]
         for i, c in enumerate(carries):
-            ranks[c] = (await self.rank(c, (), set(exclude), min_level, sustain, .5 * i / len(carries), .5 * (i + 1) / len(carries), 20))[:900]
-        self.say('Finding three teams that do not share anyone', .5)
-        best = None
+            extra = [[x['key'] for x in r['team'] if x['key'] != c] for r in known if any(x['key'] == c for x in r['team'])]
+            extra = [k for k in extra if not set(k) & set(exclude)]
+            ranks[c] = (await self.rank(c, (), set(exclude), min_level, sustain, .4 * i / n, .4 * (i + 1) / n, 20, extra=extra))[:900]
+        self.say('Sharing supports between the three teams', .4)
+        done = self.known_teams()
+        data = load_bosses()
+        found = []
         for trio in itertools.combinations(carries, 3):
             lists = [[(d, frozenset(k), k) for d, k in ranks[c] if not set(k) & set(trio)] for c in trio]
-            if any(not x for x in lists):
-                continue
-            if goal != 'bosses':
-                best = best_disjoint(lists, trio, goal, best)
-                continue
-            data = load_bosses()
-            for bosses in itertools.permutations(data['bosses'], 3):
+            for bosses in itertools.permutations(range(3)):
                 scored = []
-                for c, b, rows in zip(trio, bosses, lists):
-                    res = b.get('res', {}).get(GAME['chars'][c]['ele'], 0) + b['resist']
-                    gain = (1 - res if res >= 0 else 1 - res / 2) / (1 - self.st.resist)
-                    scored.append(sorted(((min(1.5, data['time_limit'] / boss_time(b, d * gain * carry_factor(c, k), strengths([*k, c]), data['play_factor'])[0]), f, k) for d, f, k in rows), key=lambda x: -x[0]))
-                best = best_disjoint(scored, trio, 'weakest', best)
-        if not best:
+                for c, bi, rows in zip(trio, bosses, lists):
+                    b = data['bosses'][bi]
+                    res = b.get('res', {}).get(GAME['chars'][c]['ele'], b['resist'])
+                    gain = (1 - res if res >= 0 else 1 - res / 2) / .9
+                    if goal != 'bosses':
+                        scored.append([(d, f, k) for d, f, k in rows])
+                    else:
+                        scored.append(sorted(((boss_room(b, d * gain, [*k, c], c, data) + cleared(b['name'], [*k, c], done), f, k) for d, f, k in rows), key=lambda x: -x[0]))
+                found += [(v, [dict(boss=bi, carry=c, keys=x[2]) for c, bi, x in zip(trio, bosses, abc)]) for v, abc in disjoint(scored, goal)]
+                if goal != 'bosses':
+                    break
+        if not found:
             raise UserError('Could not make three teams without sharing characters. Add more on-field picks or lower the minimum level.')
-        _, trio, picks = best
-        order = sorted(range(3), key=lambda i: picks[i][0])
-        used, usedw, out = set(), set(), [None] * 3
-        for n, i in enumerate(order):
-            spec = [dict(key=k) for k in picks[i][2]] + [dict(key=trio[i], carry=True)]
-            t = await self.optimise(spec, used, usedw, weapons, .52 + .14 * n, .52 + .14 * (n + 1), f'Team {n + 1} of 3: ')
-            for ch in t['chars']:
-                used |= {a['id'] for a in ch['artifacts']}
-            usedw |= set(t['usedWeapons'])
-            out[i] = t
-        self.say('Matching teams to bosses', .95)
-        checks = [await self.bosses(t['spec']) for t in out]
-        perm = min(itertools.permutations(range(3)), key=lambda p: (sum(checks[i][b]['time'] > checks[i][b]['limit'] for i, b in enumerate(p)), max(checks[i][b]['time'] for i, b in enumerate(p))))
-        for i, b in enumerate(perm):
-            out[i]['boss'] = checks[i][b]
-        return dict(teams=out)
+        found.sort(key=lambda x: -x[0])
+        return await self.finish([p for _, p in varied(found, 30)], goal, weapons)
+
+    async def finish(self, plans, goal, weapons):
+        """Compare whole plans, with every artifact used once, then fully optimise the best few."""
+        data = load_bosses()
+        its, done = goal, self.known_teams()
+        trial = []
+        for i, plan in enumerate(plans):
+            self.say(f'Sharing out artifacts, plan {i + 1} of {len(plans)}', .4 + .15 * i / len(plans))
+            if self.stop():
+                raise Stopped()
+            used = set()
+            teams = [self.members([dict(key=k) for k in p['keys']] + [dict(key=p['carry'], carry=True)]) for p in plan]
+            for ms in reversed(teams) if i % 2 else teams:
+                self.first_builds(ms, used)
+            trial.append(teams)
+        cfgs, where = [], []
+        for i, (plan, teams) in enumerate(zip(plans, trial)):
+            for j, (p, ms) in enumerate(zip(plan, teams)):
+                b = data['bosses'][p['boss']]
+                s = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy)
+                for perm in itertools.permutations(ms[:-1]):
+                    cfgs.append(config([*perm, ms[-1]], s, 15))
+                    where.append((i, j))
+        top = {}
+        for w, r in zip(where, await self.sims(cfgs, 'Comparing whole plans', .55, .62)):
+            if not r.get('err'):
+                top[w] = max(top.get(w, 0), r['dps'])
+
+        def room(i):
+            return [boss_room(data['bosses'][p['boss']], top.get((i, j), 1), [*p['keys'], p['carry']], p['carry'], data) + cleared(data['bosses'][p['boss']]['name'], [*p['keys'], p['carry']], done) if goal == 'bosses' else top.get((i, j), 1) / 1e5 for j, p in enumerate(plans[i])]
+        rooms = {i: room(i) for i in range(len(plans))}
+        best = None
+        chosen = sorted(rooms, key=lambda i: -comfort(rooms[i], its))[:2]
+        for n, i in enumerate(chosen):
+            used, usedw, out = set(), set(), [None] * 3
+            lo, step = .62 + .19 * n, .19 / 3
+            for m, j in enumerate(sorted(range(3), key=lambda j: rooms[i][j])):       # the tightest fight picks first
+                p = plans[i][j]
+                spec = [dict(key=k) for k in p['keys']] + [dict(key=p['carry'], carry=True)]
+                t = await self.optimise(spec, used, usedw, weapons, lo + step * m, lo + step * (m + 1), f'Plan {n + 1} of {len(chosen)}, team {m + 1} of 3: ')
+                for ch in t['chars']:
+                    used |= {a['id'] for a in ch['artifacts']}
+                usedw |= set(t['usedWeapons'])
+                t['boss'] = (await self.bosses(t['spec']))[p['boss']]
+                t['gaps'] = p.get('gaps', [])
+                out[j] = t
+            score = comfort([min(CAP, t['boss']['limit'] / t['boss']['time']) + cleared(t['boss']['name'], [c['key'] for c in t['chars']], done) if goal == 'bosses' else t['dps'] / 1e5 for t in out], its)
+            if best is None or score > best[0]:
+                best = (score, out)
+        return dict(teams=best[1], plans=len(plans))
 
     # ----- verified clears
     def proven(self):
@@ -338,6 +407,10 @@ class Optimizer:
                 rows.append(dict(team=team, tier=c['tier'], gaps=gaps, time=c.get('time'), carry=self.guess_carry([x['key'] for x in c['team']])))
             out[boss] = sorted(rows, key=lambda r: (len(r['gaps']), r['tier'] != 'low'))
         return dict(bosses=out, sources=data['sources'])
+
+    @staticmethod
+    def known_teams():
+        return {b: {frozenset(x['key'] for x in c['team']) for c in cs} for b, cs in load_clears()['bosses'].items()}
 
     def guess_carry(self, keys):
         return next((k for k in ('Anastasya', 'Sandrone', *keys) if k in keys and PROFILES[k]['carry']), keys[0])
@@ -367,35 +440,15 @@ class Optimizer:
                     continue
                 keys = [x['key'] for x in r['team']]
                 room = data['time_limit'] / boss_time(b, s['dps'] * carry_factor(r['carry'], keys), strengths(keys), data['play_factor'])[0]
-                found.append((min(1.4, room) - .06 * len(r['gaps']) - (0 if r['tier'] == 'low' else .05), r, set(keys), room))
+                found.append((min(CAP, room) - .06 * len(r['gaps']) - (0 if r['tier'] == 'low' else .05), r, set(keys), room))
             lists.append(found)
-        best = None
-        for a in lists[0]:
-            for b in lists[1]:
-                if a[2] & b[2] or trav(a[2], b[2]):
-                    continue
-                for c in lists[2]:
-                    ab = a[2] | b[2]
-                    if c[2] & ab or trav(c[2], ab):
-                        continue
-                    v = min(a[0], b[0], c[0]) * 2 + a[0] + b[0] + c[0]
-                    if best is None or v > best[0]:
-                        best = (v, (a[1], b[1], c[1]), (a[3], b[3], c[3]))
-        if not best:
-            raise UserError('No three verified teams fit your roster without sharing a character. Use the simulated split instead.')
-        used, usedw, out = set(), set(), [None] * 3
-        # the tightest fight gets first pick of artifacts and weapons
-        for n, i in enumerate(sorted(range(3), key=lambda i: best[2][i])):
-            r = best[1][i]
-            spec = [dict(key=x['key'], carry=x['key'] == r['carry']) for x in sorted(r['team'], key=lambda x: x['key'] == r['carry'])]
-            t = await self.optimise(spec, used, usedw, weapons, .3 + .22 * n, .52 + .22 * n, f'Team {n + 1} of 3: ')
-            for ch in t['chars']:
-                used |= {a['id'] for a in ch['artifacts']}
-            usedw |= set(t['usedWeapons'])
-            t['boss'] = (await self.bosses(t['spec']))[i]
-            t['gaps'] = r['gaps']
-            out[i] = t
-        return dict(teams=out)
+        rows3 = [sorted(((v, k, r) for v, r, k, _ in rows), key=lambda x: -x[0]) for rows in lists]
+        found = [(v, [dict(boss=i, carry=x[2]['carry'], keys=[y['key'] for y in x[2]['team'] if y['key'] != x[2]['carry']], gaps=x[2]['gaps']) for i, x in enumerate(abc)])
+                 for v, abc in disjoint(rows3, 'bosses')]
+        if not found:
+            raise UserError('No three verified teams fit your roster without sharing a character. Use the whole-roster search instead.')
+        found.sort(key=lambda x: -x[0])
+        return await self.finish([p for _, p in varied(found, 16)], 'bosses', weapons)
 
     # ----- bosses
     async def bosses(self, spec):
@@ -442,26 +495,58 @@ def boss_time(b, dps, has, factor):
     return need + cycles * brk, how, cycles, dps
 
 
-def best_disjoint(lists, trio, goal, best):
-    f = (lambda a, b, c: min(a, b, c) * 10 + a + b + c) if goal == 'weakest' else (lambda a, b, c: a + b + c)
-    m1, m2 = lists[1][0][0], lists[2][0][0]
-    for a in lists[0]:
-        if best and f(a[0], m1, m2) <= best[0]:
-            break
-        for b in lists[1]:
-            if best and f(a[0], b[0], m2) <= best[0]:
-                break
+CAP = 1.5       # beyond 80 of 120 seconds, extra speed no longer makes a fight more comfortable
+
+
+def boss_room(b, dps, keys, carry, data):
+    """How much time is left over: 1.0 is exactly on the limit, 1.2 is comfortable."""
+    return min(CAP, data['time_limit'] / boss_time(b, dps * carry_factor(carry, keys), strengths(keys), data['play_factor'])[0])
+
+
+def cleared(boss, keys, known):
+    """A small preference for line-ups people have already cleared this boss with."""
+    return .03 if frozenset(keys) in known.get(boss, ()) else 0
+
+
+def comfort(rooms, goal='bosses'):
+    """The tightest fight counts most, then the second tightest."""
+    if goal == 'total':
+        return sum(rooms)
+    a, b, c = sorted(rooms)
+    return a * 10 + b * 2 + c * .5
+
+
+def disjoint(lists, goal, wide=70):
+    """Combinations of one team per list that share nobody, with their score."""
+    out = []
+    a_, b_, c_ = (x[:wide] for x in lists)
+    for a in a_:
+        for b in b_:
             if a[1] & b[1] or trav(a[1], b[1]):
                 continue
-            ab = a[1] | b[1]
-            for c in lists[2]:
-                v = f(a[0], b[0], c[0])
-                if best and v <= best[0]:
-                    break
+            ab, hits = a[1] | b[1], 0
+            for c in c_:
                 if not (c[1] & ab or trav(c[1], ab)):
-                    best = (v, trio, (a, b, c))
-                    break
-    return best
+                    out.append((comfort([a[0], b[0], c[0]], goal), (a, b, c)))
+                    hits += 1
+                    if hits == 3:
+                        break
+    return sorted(out, key=lambda x: -x[0])[:400]
+
+
+def varied(found, n):
+    """The best plans, without letting one team fill the whole list."""
+    seen, out = {}, []
+    for v, plan in found:
+        keys = [(p['boss'], p['carry'], frozenset(p['keys'])) for p in plan]
+        if any(seen.get(k, 0) >= max(4, n // 4) for k in keys):
+            continue
+        for k in keys:
+            seen[k] = seen.get(k, 0) + 1
+        out.append((v, plan))
+        if len(out) == n:
+            break
+    return out
 
 
 def trav(a, b):
