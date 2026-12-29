@@ -4,7 +4,7 @@ Simulates teams from your own roster and artifacts, and tells you which team wit
 
 ## Use it in the browser
 
-Open the GitHub page of this repository. Nothing to install. Your roster stays in your browser and is never uploaded. The first visit downloads about 21 MB, and simulations are about 7 times slower than on Windows, so a full three-team plan takes a few minutes on a fast PC.
+Open **https://madham97.github.io/genshin-team-optimizer/**. Nothing to install. Your roster stays in your browser and is never uploaded. The first visit downloads about 21 MB, and simulations are about 7 times slower than on Windows, so a full three-team plan takes a few minutes on a fast PC.
 
 ## Or run it on Windows (faster)
 
