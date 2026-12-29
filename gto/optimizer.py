@@ -89,7 +89,7 @@ class Optimizer:
         for m in sorted(ms, key=lambda m: (not m.carry, m.p['kind'] == '-')):
             if m.locked:
                 continue
-            c = candidates(m, used, (10,))
+            c = candidates(m, used, (10,), worn=self.worn(ms, m))
             want = m.sets or m.p['sets']
             if c:
                 m.artifacts = max(c, key=lambda x: x[2] * (1.2 if four(self.r, x[1]) in want[:2] else 1.1 if four(self.r, x[1]) in want else 1))[1]
@@ -161,6 +161,9 @@ class Optimizer:
             raise UserError(clean(rs[best]['err']))
         return dict(dps=rs[best]['dps'], dmg={m.key: c['dps'] for m, c in zip(ms, rs[best]['chars'])})
 
+    def worn(self, ms, me):
+        return {four(self.r, m.artifacts) for m in ms if m is not me and m.artifacts}
+
     def usual(self, m):
         """How much a near-tie leans towards a character's normal set."""
         want = m.p['sets']
@@ -172,7 +175,7 @@ class Optimizer:
 
     async def try_builds(self, ms, m, used, cur):
         others = used - set(m.artifacts)
-        opts = [m.artifacts] + [c[1] for c in candidates(m, others, (0, 20, 45), styles(m))]
+        opts = [m.artifacts] + [c[1] for c in candidates(m, others, (0, 20, 45), styles(m), self.worn(ms, m))]
         r = await self.pick(ms, opts, 60, lambda o: setattr(m, 'artifacts', list(o)), recheck=3, liking=self.usual(m))
         used.clear()
         used.update(others, m.artifacts)
@@ -303,8 +306,32 @@ class Optimizer:
             for k in x:
                 self.quick_build(k, False)
         combos += [tuple(x) for x in extra if len(x) == 3 and not any(set(x) == set(c) for c in combos)]
-        rs = await self.sims([config(team(c), self.st, 16) for c in combos], f'{label}{name}: comparing {len(combos)} full teams', lo + (hi - lo) * .45, hi)
-        return sorted(((x['dps'], list(c)) for c, x in zip(combos, rs) if not x.get('err')), key=lambda x: -x[0])
+        rs = await self.sims([config(team(c), self.st, 16) for c in combos], f'{label}{name}: comparing {len(combos)} full teams', lo + (hi - lo) * .45, hi - (hi - lo) * .2)
+        first = sorted(((x['dps'], tuple(c)) for c, x in zip(combos, rs) if not x.get('err')), key=lambda x: -x[0])
+        # The order of the supports and whether they burst can change a team by 20%, so the best ones get a second look.
+        again = [c for _, c in first[:220]] + [tuple(x) for x in extra if len(x) == 3]
+        again = list(dict.fromkeys(again))
+        cfgs, where = [], []
+        for c in again:
+            for perm in itertools.permutations(c):
+                for burst in (True, False):
+                    ms = team(perm)
+                    keep = [m.rotation for m in ms]
+                    if not burst:
+                        for m in ms[:-1]:
+                            parts = [p for p in split_parts(m.p['support']) if p.strip().startswith('E')]
+                            m.rotation = '|'.join(parts).strip() or None
+                    cfgs.append(config(ms, self.st, 9))
+                    where.append(c)
+                    for m, x in zip(ms, keep):
+                        m.rotation = x
+        top = {}
+        for c, x in zip(where, await self.sims(cfgs, f'{label}{name}: second look at the best {len(again)} teams', hi - (hi - lo) * .2, hi)):
+            if not x.get('err'):
+                top[c] = max(top.get(c, 0), x['dps'])
+        # the rest keep their rank below, scaled to match
+        scale = max((top[c] / d for d, c in first[:220] if c in top), default=1) * .85
+        return sorted([(d, list(c)) for c, d in top.items()] + [(d * scale, list(c)) for d, c in first if c not in top], key=lambda x: -x[0])
 
     async def suggest(self, carry, must=(), exclude=(), min_level=80, sustain=True, top=5, weapons=False):
         ranked = await self.rank(carry, must, exclude, min_level, sustain, 0, .5)
@@ -348,11 +375,13 @@ class Optimizer:
         if not found:
             raise UserError('Could not make three teams without sharing characters. Add more on-field picks or lower the minimum level.')
         found.sort(key=lambda x: -x[0])
-        return await self.finish([p for _, p in varied(found, 30)], goal, weapons)
+        return await self.finish([p for _, p in varied(found, 36)], goal, weapons, exclude, min_level)
 
-    async def finish(self, plans, goal, weapons):
+    async def finish(self, plans, goal, weapons, exclude=(), min_level=80):
         """Compare whole plans, with every artifact used once, then fully optimise the best few."""
         data = load_bosses()
+        bench = goal == 'bosses'
+        goal = 'bosses' if goal == 'recorded' else goal
         its, done = goal, self.known_teams()
         trial = []
         for i, plan in enumerate(plans):
@@ -398,7 +427,52 @@ class Optimizer:
             score = comfort([min(CAP, t['boss']['limit'] / t['boss']['time']) + cleared(t['boss']['name'], [c['key'] for c in t['chars']], done) if goal == 'bosses' else t['dps'] / 1e5 for t in out], its)
             if best is None or score > best[0]:
                 best = (score, out)
+        if bench:
+            best = await self.bench(best, weapons, done, exclude, min_level)
         return dict(teams=best[1], plans=len(plans))
+
+    async def bench(self, best, weapons, done, exclude, min_level):
+        """Take the tightest team and try everyone who is not playing yet in each support slot."""
+        data = load_bosses()
+        for rnd in range(2):
+            score, out = best
+            j = max(range(3), key=lambda i: out[i]['boss']['time'])
+            t = out[j]
+            boss = next(b for b in data['bosses'] if b['name'] == t['boss']['name'])
+            playing = {c['key'] for x in out for c in x['chars']}
+            used = {a['id'] for i, x in enumerate(out) if i != j for c in x['chars'] for a in c['artifacts']}
+            usedw = {w for i, x in enumerate(out) if i != j for w in x['usedWeapons']}
+            carry = next(c['key'] for c in t['chars'] if c['carry'])
+            sup = [c['key'] for c in t['chars'] if not c['carry']]
+            free = [k for k in self.pool(playing | set(exclude), min_level) if not trav({k}, playing)]
+            s = Settings(self.st.ping, boss['level'], boss['resist'], boss.get('res'), 100, 1, self.st.energy)
+            cfgs, where = [], []
+            for out_k in sup:
+                for new in free:
+                    ks = [k for k in sup if k != out_k] + [new]
+                    ms = self.members([dict(key=k) for k in ks] + [dict(key=carry, carry=True)])
+                    self.first_builds(ms, set(used))
+                    for perm in itertools.permutations(ms[:-1]):
+                        cfgs.append(config([*perm, ms[-1]], s, 9))
+                        where.append(tuple(ks))
+            top = {}
+            name = GAME['chars'][carry]['name']
+            for ks, r in zip(where, await self.sims(cfgs, f'Trying the bench in {name}\'s team', .93 + .03 * rnd, .94 + .03 * rnd)):
+                if not r.get('err'):
+                    top[ks] = max(top.get(ks, 0), r['dps'])
+            better = None
+            for ks in sorted(top, key=lambda k: -boss_room(boss, top[k], [*k, carry], carry, data) - cleared(boss['name'], [*k, carry], done))[:4]:
+                x = await self.optimise([dict(key=k) for k in ks] + [dict(key=carry, carry=True)], used, usedw, weapons, .94 + .03 * rnd, .96 + .03 * rnd, f'Trying the bench in {name}\'s team: ')
+                x['boss'] = next(b for b in await self.bosses(x['spec']) if b['name'] == boss['name'])
+                x['gaps'] = []
+                new = [x if i == j else o for i, o in enumerate(out)]
+                sc = comfort([min(CAP, o['boss']['limit'] / o['boss']['time']) + cleared(o['boss']['name'], [c['key'] for c in o['chars']], done) for o in new])
+                if sc > (better or best)[0] + .02:
+                    better = (sc, new)
+            if not better:
+                break
+            best = better
+        return best
 
     # ----- verified clears
     def proven(self):
@@ -462,7 +536,7 @@ class Optimizer:
         if not found:
             raise UserError('No three verified teams fit your roster without sharing a character. Use the whole-roster search instead.')
         found.sort(key=lambda x: -x[0])
-        return await self.finish([p for _, p in varied(found, 16)], 'bosses', weapons)
+        return await self.finish([p for _, p in varied(found, 16)], 'recorded', weapons)
 
     # ----- bosses
     async def bosses(self, spec):

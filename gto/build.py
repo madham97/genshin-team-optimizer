@@ -26,6 +26,9 @@ TWO_PC = {  # 2-piece bonuses that the quick score understands
 }
 FOUR_CR = {'MarechausseeHunter': .3, 'BlizzardStrayer': .3, 'ObsidianCodex': .4, 'EpochalAdvent': .3, 'NightOfTheSkysUnveiling': .2,
            'EmblemOfSeveredFate': 0}
+# four-piece effects that reach the whole team and do not stack when two characters wear the same set
+TEAM_SETS = {'NoblesseOblige', 'TenacityOfTheMillelith', 'Instructor', 'ScrollOfTheHeroOfCinderCity', 'HeartOfTheFurnace', 'ViridescentVenerer',
+             'DeepwoodMemories', 'SilkenMoonsSerenade', 'AubadeOfMorningstarAndMoon', 'ArchaicPetra', 'SongOfDaysPast'}
 BASE_KEY = {'atk': 'atk_', 'hp': 'hp_', 'def': 'def_'}
 
 
@@ -186,13 +189,15 @@ def styles(m):
     return [k] if m.carry or k == '-' else [k, '-']
 
 
-def candidates(m, used=(), er_steps=(0, 20), kinds=None):
+def candidates(m, used=(), er_steps=(0, 20), kinds=None, worn=()):
     """Good builds for one character: one per set, energy target and style. Returns [(label, [artifact ids], score)].
     Which of them is best for the team is decided by the simulator, not here."""
     r, used = m.roster, set(used)
     want = list(m.sets or m.p['sets'])
     if not m.carry and not m.sets:       # any off-field character may be better off with a team set
         want += [s for s in ('NoblesseOblige', 'TenacityOfTheMillelith') if s not in want]
+    if not m.sets:                       # a team set only counts once
+        want = [s for s in want if not (s in TEAM_SETS and s in worn)]
     out, seen = [], set()
     for kind in kinds or [m.p['kind']]:
         mains = allowed_mains(m, kind)
@@ -281,4 +286,4 @@ def describe(r, ids):
     big = [(n, k) for k, n in cnt.items() if n >= 2]
     if not big:
         return 'No set bonus'
-    return ' + '.join(f"{min(4, n) if n >= 4 else 2} {GAME['sets'][k]['name']}" for n, k in sorted(big, reverse=True))
+    return ' + '.join(f"{'4-piece' if n >= 4 else '2-piece'} {GAME['sets'][k]['name']}" for n, k in sorted(big, reverse=True))
