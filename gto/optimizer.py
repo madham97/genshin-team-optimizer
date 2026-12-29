@@ -1,7 +1,7 @@
 """Team-level work: optimise a team, suggest teammates, split a roster into three teams, check bosses."""
 import itertools, json, math, os, re
 from .average import average
-from .build import PROFILES, Member, Settings, Scorer, allowed_mains, candidates, config, describe, styles
+from .build import PROFILES, TEAM_SETS, Member, Settings, Scorer, allowed_mains, candidates, config, describe, styles
 from .profiles import split_parts
 from .roster import GAME, HERE, SLOTS
 
@@ -90,6 +90,7 @@ class Optimizer:
             if m.locked:
                 continue
             c = candidates(m, used, (10,), worn=self.worn(ms, m))
+            c = [x for x in c if not self.clash(ms, m, x[1])] or c
             want = m.sets or m.p['sets']
             if c:
                 m.artifacts = max(c, key=lambda x: x[2] * (1.2 if four(self.r, x[1]) in want[:2] else 1.1 if four(self.r, x[1]) in want else 1))[1]
@@ -164,6 +165,11 @@ class Optimizer:
     def worn(self, ms, me):
         return {four(self.r, m.artifacts) for m in ms if m is not me and m.artifacts}
 
+    def clash(self, ms, me, ids):
+        """Would these pieces repeat a team set a teammate already wears? Sets chosen by hand are left alone."""
+        s = four(self.r, ids)
+        return not me.sets and s in TEAM_SETS and s in self.worn(ms, me)
+
     def usual(self, m):
         """How much a near-tie leans towards a character's normal set."""
         want = m.p['sets']
@@ -175,7 +181,7 @@ class Optimizer:
 
     async def try_builds(self, ms, m, used, cur):
         others = used - set(m.artifacts)
-        opts = [m.artifacts] + [c[1] for c in candidates(m, others, (0, 20, 45), styles(m), self.worn(ms, m))]
+        opts = [m.artifacts] + [c[1] for c in candidates(m, others, (0, 20, 45), styles(m), self.worn(ms, m)) if not self.clash(ms, m, c[1])]
         r = await self.pick(ms, opts, 60, lambda o: setattr(m, 'artifacts', list(o)), recheck=3, liking=self.usual(m))
         used.clear()
         used.update(others, m.artifacts)
@@ -211,7 +217,7 @@ class Optimizer:
                             for k, v in self.r.artifacts[i].stats.items():
                                 t[k] = t.get(k, 0) + v
                         same = four(self.r, new) == four(self.r, now)
-                        if same or not m.sets:
+                        if same or not (m.sets or self.clash(ms, m, new)):
                             pool.append((sc(t) * (1 if same else .8), new))
                     opts += [n for _, n in sorted(pool, key=lambda x: -x[0])[:6 if len(judges) == 1 else 4] if n not in opts]
             cur = await self.pick(ms, opts, 80, lambda o: setattr(m, 'artifacts', list(o)), recheck=3, liking=self.usual(m))
@@ -311,7 +317,7 @@ class Optimizer:
         # The order of the supports and whether they burst can change a team by 20%, so the best ones get a second look.
         again = [c for _, c in first[:220]] + [tuple(x) for x in extra if len(x) == 3]
         again = list(dict.fromkeys(again))
-        cfgs, where = [], []
+        tries = {}       # without repeats: some supports have no burst to leave out
         for c in again:
             for perm in itertools.permutations(c):
                 for burst in (True, False):
@@ -321,16 +327,16 @@ class Optimizer:
                         for m in ms[:-1]:
                             parts = [p for p in split_parts(m.p['support']) if p.strip().startswith('E')]
                             m.rotation = '|'.join(parts).strip() or None
-                    cfgs.append(config(ms, self.st, 9))
-                    where.append(c)
+                    tries[config(ms, self.st, 9)] = c
                     for m, x in zip(ms, keep):
                         m.rotation = x
         top = {}
-        for c, x in zip(where, await self.sims(cfgs, f'{label}{name}: second look at the best {len(again)} teams', hi - (hi - lo) * .2, hi)):
+        for c, x in zip(tries.values(), await self.sims(list(tries), f'{label}{name}: second look at the best {len(again)} teams', hi - (hi - lo) * .2, hi)):
             if not x.get('err'):
                 top[c] = max(top.get(c, 0), x['dps'])
-        # the rest keep their rank below, scaled to match
-        scale = max((top[c] / d for d, c in first[:220] if c in top), default=1) * .85
+        # The rest get the typical gain, not the largest one, or teams nobody looked at twice would pass teams that were checked.
+        gains = sorted(top[c] / d for d, c in first[:220] if c in top and d > 0)
+        scale = gains[len(gains) // 2] * .95 if gains else 1
         return sorted([(d, list(c)) for c, d in top.items()] + [(d * scale, list(c)) for d, c in first if c not in top], key=lambda x: -x[0])
 
     async def suggest(self, carry, must=(), exclude=(), min_level=80, sustain=True, top=5, weapons=False):
@@ -375,9 +381,9 @@ class Optimizer:
         if not found:
             raise UserError('Could not make three teams without sharing characters. Add more on-field picks or lower the minimum level.')
         found.sort(key=lambda x: -x[0])
-        return await self.finish([p for _, p in varied(found, 36)], goal, weapons, exclude, min_level)
+        return await self.finish([p for _, p in varied(found, 36)], goal, weapons, exclude, min_level, sustain)
 
-    async def finish(self, plans, goal, weapons, exclude=(), min_level=80):
+    async def finish(self, plans, goal, weapons, exclude=(), min_level=80, sustain=True):
         """Compare whole plans, with every artifact used once, then fully optimise the best few."""
         data = load_bosses()
         bench = goal == 'bosses'
@@ -428,10 +434,10 @@ class Optimizer:
             if best is None or score > best[0]:
                 best = (score, out)
         if bench:
-            best = await self.bench(best, weapons, done, exclude, min_level)
+            best = await self.bench(best, weapons, done, exclude, min_level, sustain)
         return dict(teams=best[1], plans=len(plans))
 
-    async def bench(self, best, weapons, done, exclude, min_level):
+    async def bench(self, best, weapons, done, exclude, min_level, sustain=True):
         """Take the tightest team and try everyone who is not playing yet in each support slot."""
         data = load_bosses()
         for rnd in range(2):
@@ -450,6 +456,8 @@ class Optimizer:
             for out_k in sup:
                 for new in free:
                     ks = [k for k in sup if k != out_k] + [new]
+                    if sustain and t['sustain'] and not any(PROFILES[k]['sustain'] for k in (*ks, carry)):
+                        continue         # do not swap out the only healer or shielder
                     ms = self.members([dict(key=k) for k in ks] + [dict(key=carry, carry=True)])
                     self.first_builds(ms, set(used))
                     for perm in itertools.permutations(ms[:-1]):
