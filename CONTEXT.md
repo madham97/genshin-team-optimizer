@@ -80,29 +80,26 @@ Planner rework finished 29 December 2026. The Windows program and the web page (
 
 Why the planner used to pick Furina for Tsaritsa: the quick score gave Tsaritsa Marechaussee Hunter in every team, because it counts the set's CRIT Rate as always active. It only works when HP keeps changing, which Furina does, so teams without her were undervalued. The simulator now chooses the carry's set per team (`fit_carries`). `try_pairs()` changes the sets of two characters at once, because one-at-a-time changes cannot swap sets between them.
 
-| | Old `main` | Now |
-|---|---|---|
-| Full plan in Chrome (24 threads) | 299 s | 229 s |
-| Full plan on Windows | 71 s | 84 s |
-| Tightest fight | 111 s | 102 s |
+**Energy:** Stygian Onslaught starts every fight with no energy. gcsim starts with full energy unless told otherwise, and the planner used that until 29 December 2026. `Settings.start` now sets it to 0 for everything (None means full). It matters a lot: a Tsaritsa team on Shellspinner that took 102s from full energy took 216s from zero, because she had 106% ER.
 
 ### Best plan known so far
 
-Estimated times. The earlier plan was optimised again with the same code.
+Estimated times from zero energy. The full search finds this plan by itself.
 
-| Boss | Team | Estimate | Earlier plan |
+| Boss | Team | Estimate | Recorded clear |
 |---|---|---|---|
-| Chimeric Shellspinner | Tsaritsa, Danica, Alyosha, Diona | 102s | 107s (Sandrone, Odette, Danica, Alyosha) |
-| Guardian Blade | Sandrone, Odette, Yae Miko, Xilonen | 88s | 89s (Tsaritsa, Yae Miko, Diona, Xilonen) |
-| Glacial Wolf | Flins, Ineffa, Columbina, Kazuha | 85s | 104s (with Sucrose) |
+| Chimeric Shellspinner | Sandrone, Odette, Danica, Alyosha | 114s | yes, low investment |
+| Glacial Wolf | Flins, Ineffa, Columbina, Sucrose | 108s | yes, low investment |
+| Guardian Blade | Tsaritsa, Yae Miko, Diona, Xilonen | 99s | no |
 
-None of the new line-ups has a recorded clear. Without the 1.25 Sandrone correction, Guardian Blade is 104s and the earlier Shellspinner team is 136s. Glacial Wolf is just inside two damage windows: with 10% less damage it takes about 108s. With this plan's leftover gear, Sucrose instead of Kazuha is 86s.
+Shellspinner is tight: 120s with the worst timing, about 134s with 10% less damage, and 146s without the 1.25 Sandrone correction.
 
 ## Next steps
 
-1. Shellspinner is still the tightest fight.
-2. Find out why Arlecchino with Citlali is so low.
-3. Optional: a "gear to swap" checklist showing which pieces to move from whom.
+1. Check the boss time estimates again. `break_seconds`, `window`, `burst_bonus` and `carry_factor` were tuned with full starting energy, so times are probably a little too long now.
+2. Shellspinner is still the tightest fight.
+3. Find out why Arlecchino with Citlali is so low.
+4. Optional: a "gear to swap" checklist showing which pieces to move from whom.
 
 ## Tools
 
