@@ -19,9 +19,9 @@ function drop(){const q=queue;queue=[];q.forEach(j=>j.done('{"err":"stopped","dp
 
 const ready=(async()=>{
   say('Loading the simulator');
-  const wasm=(async()=>{const r=await fetch(root+'engine/web/sim.wasm.gz');if(!r.ok)throw Error('The simulator could not be downloaded.');
+  const wasm=(async()=>{const r=await fetch(root+'engine/web/sim.wasm.gz',{cache:'no-cache'});if(!r.ok)throw Error('The simulator could not be downloaded.');
     module=await WebAssembly.compile(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())})();
-  const files=Promise.all(SRC.map(async f=>{const r=await fetch(root+f);if(!r.ok)throw Error(f+' could not be downloaded.');return[f,await r.text()]}));
+  const files=Promise.all(SRC.map(async f=>{const r=await fetch(root+f,{cache:'no-cache'});if(!r.ok)throw Error(f+' could not be downloaded.');return[f,await r.text()]}));
   py=await loadPyodide({indexURL:root+'vendor/pyodide/'});
   py.FS.mkdirTree('/app/gto');py.FS.mkdirTree('/app/data');
   for(const[f,t]of await files)py.FS.writeFile('/app/'+f,t);
