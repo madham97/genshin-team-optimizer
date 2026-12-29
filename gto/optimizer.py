@@ -215,7 +215,7 @@ class Optimizer:
     async def try_builds(self, ms, m, used, cur):
         others = used - set(m.artifacts)
         opts = [m.artifacts] + [c[1] for c in candidates(m, others, (0, 20, 45), styles(m), self.worn(ms, m)) if not self.clash(ms, m, c[1])]
-        r = await self.pick(ms, opts, 60, lambda o: setattr(m, 'artifacts', list(o)), recheck=3, liking=self.usual(m))
+        r = await self.pick(ms, opts, 24, lambda o: setattr(m, 'artifacts', list(o)), recheck=5, longer=6, liking=self.usual(m))
         used.clear()
         used.update(others, m.artifacts)
         return r
@@ -279,7 +279,7 @@ class Optimizer:
                         if same or not (m.sets or self.clash(ms, m, new)):
                             pool.append((sc(t) * (1 if same else .8), new))
                     opts += [n for _, n in sorted(pool, key=lambda x: -x[0])[:6 if len(judges) == 1 else 4] if n not in opts]
-            cur = await self.pick(ms, opts, 80, lambda o: setattr(m, 'artifacts', list(o)), recheck=3, liking=self.usual(m))
+            cur = await self.pick(ms, opts, 24, lambda o: setattr(m, 'artifacts', list(o)), recheck=5, longer=8, liking=self.usual(m))
             used.clear()
             used.update(others, m.artifacts)
             if m.artifacts == now:
@@ -526,8 +526,10 @@ class Optimizer:
             name = GAME['chars'][carry]['name']
             cfgs, where, line_ups = [], [], []
             for out_k in sup:
-                for new in free:
+                for new in [out_k] + free:       # the team as it is goes through the same quick test
                     ks = [k for k in sup if k != out_k] + [new]
+                    if new == out_k and out_k != sup[0]:
+                        continue
                     if sustain and t['sustain'] and not any(PROFILES[k]['sustain'] for k in (*ks, carry)):
                         continue         # do not swap out the only healer or shielder
                     ms = self.members([dict(key=k) for k in ks] + [dict(key=carry, carry=True)])
@@ -544,7 +546,9 @@ class Optimizer:
                 if not r.get('err'):
                     top[ks] = max(top.get(ks, 0), r['dps'])
             better = None
-            for ks in sorted(top, key=lambda k: -boss_room(boss, top[k], [*k, carry], carry, data) - cleared(boss['name'], [*k, carry], done))[:4]:
+            quick = {k: boss_room(boss, d, [*k, carry], carry, data) + cleared(boss['name'], [*k, carry], done) for k, d in top.items()}
+            bar = next((v for k, v in quick.items() if set(k) == set(sup)), 0) * .94       # clearly worse ones are not worth the time
+            for ks in sorted((k for k, v in quick.items() if set(k) != set(sup) and v >= bar), key=lambda k: -quick[k])[:4]:
                 x = await self.optimise([dict(key=k) for k in ks] + [dict(key=carry, carry=True)], used, usedw, weapons, .94 + .03 * rnd, .96 + .03 * rnd, f'Trying the bench in {name}\'s team: ')
                 x['boss'] = next(b for b in await self.bosses(x['spec']) if b['name'] == boss['name'])
                 x['gaps'] = []
