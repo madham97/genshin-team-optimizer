@@ -63,7 +63,7 @@ Live page: https://madham97.github.io/genshin-team-optimizer/ (GitHub Pages, bra
 1. `candidates()` shortlists builds per set, ER target and style (own damage, or support stat) with a quick formula.
 2. The simulator (gcsim) decides by team DPS. Every result is the mean of three fights with quicker and slower timing (`TIMINGS`). `low` is the worst of the three.
 3. Near-ties lean to the character's usual set (2%) and to rotations with fewer bursts (0.4% each).
-4. The planner (`split`) ranks teams per carry with quick builds, combines teams that share nobody, compares about 30 whole plans with each artifact used once, then fully optimises the best two. The tightest boss picks artifacts first.
+4. The planner (`split`) ranks teams per carry (`rank`: quick builds, then the carry's sets, then support order and bursts), combines teams that share nobody, compares about 36 whole plans with each artifact used once, then fully optimises the best two. The tightest boss picks artifacts first. `bench()` then tries unused characters in the tightest team.
 5. `comfort()` scores a plan: the tightest fight counts most.
 
 ## Simulator additions (unofficial)
@@ -76,50 +76,33 @@ Boss times are rough. When tuned, Tsaritsa and Sandrone teams came out within ab
 
 ## State
 
-**`main` (live):** everything above works in the browser version. The Windows program has never been run on Windows by the developer, only the Linux build and the web page were tested.
+Planner rework finished 29 December 2026. The Windows program and the web page (Chrome) both ran full plans on a real roster. No character, weapon, artifact or team set was used twice.
 
-**Branch `wip/planner` (untested, compiles only):**
+Why the planner used to pick Furina for Tsaritsa: the quick score gave Tsaritsa Marechaussee Hunter in every team, because it counts the set's CRIT Rate as always active. It only works when HP keeps changing, which Furina does, so teams without her were undervalued. The simulator now chooses the carry's set per team (`fit_carries`). `try_pairs()` changes the sets of two characters at once, because one-at-a-time changes cannot swap sets between them.
 
-- `rank()`: second look at the best 220 teams with every support order, with and without bursts
-- `bench()`: after optimising a plan, try every unused character in each support slot of the tightest team
-- `TEAM_SETS` and `worn`: the same team set is not given to two teammates
-- set names shown as "4-piece" and "2-piece"
-
-## Known problem being fixed
-
-On `main` the planner picked **Furina** in Tsaritsa's Guardian Blade team. That was wrong. The first ranking tries one support order with unoptimised rotations, and support order alone can change a team by 20%, so better teams were dropped early.
-
-Tsaritsa + Yae Miko + two others, optimised with the artifacts left over by the other two teams:
-
-| Other two | Team DPS | Lowest timing | Guardian Blade |
-|---|---|---|---|
-| Xilonen, Diona | 266k | 257k | 91s |
-| Qiqi, Diona | 251k | 248k | 95s |
-| Qiqi, Xilonen | 250k | 249k | 95s |
-| Fischl, Diona | 227k | 222k | 103s |
-| Citlali, Diona | 223k | 218k | 104s |
-| Kazuha, Diona | 219k | 213k | 105s |
-| **Furina, Diona (what it picked)** | 219k | 218k | 105s |
-
-Why Furina looked good: her skill hits constantly, which keeps Tenacity's ATK buff up, and her HP drain feeds Marechaussee Hunter on Tsaritsa. Her burst adds nothing in the simulation. Diona was wearing two leftover Tenacity pieces, which only give HP. The simulator itself does not stack the four-piece effect.
+| | Old `main` | Now |
+|---|---|---|
+| Full plan in Chrome (24 threads) | 299 s | 229 s |
+| Full plan on Windows | 71 s | 84 s |
+| Tightest fight | 111 s | 102 s |
 
 ### Best plan known so far
 
-| Boss | Team | Estimate | Recorded clear |
-|---|---|---|---|
-| Guardian Blade | Tsaritsa, Yae Miko, Diona, Xilonen | 91s | no |
-| Chimeric Shellspinner | Sandrone, Odette, Danica, Alyosha | 107s | yes, low investment |
-| Glacial Wolf | Flins, Ineffa, Columbina, Sucrose | 104s | yes, low investment |
+Estimated times. The earlier plan was optimised again with the same code.
 
-Sandrone's time depends on the 1.25 correction. Without it she would be over 120 seconds.
+| Boss | Team | Estimate | Earlier plan |
+|---|---|---|---|
+| Chimeric Shellspinner | Tsaritsa, Danica, Alyosha, Diona | 102s | 107s (Sandrone, Odette, Danica, Alyosha) |
+| Guardian Blade | Sandrone, Odette, Yae Miko, Xilonen | 88s | 89s (Tsaritsa, Yae Miko, Diona, Xilonen) |
+| Glacial Wolf | Flins, Ineffa, Columbina, Kazuha | 85s | 104s (with Sucrose) |
+
+None of the new line-ups has a recorded clear. Without the 1.25 Sandrone correction, Guardian Blade is 104s and the earlier Shellspinner team is 136s. Glacial Wolf is just inside two damage windows: with 10% less damage it takes about 108s. With this plan's leftover gear, Sucrose instead of Kazuha is 86s.
 
 ## Next steps
 
-1. Finish `wip/planner`: check that the ranking now finds Xilonen/Diona and Qiqi/Diona above Furina, run a full plan, measure the run time (`main` takes about 5 minutes in the browser), then merge.
-2. Shellspinner is now the tightest fight. See whether another split helps it.
-3. Find out why Arlecchino with Citlali is so low.
-4. Optional: a "gear to swap" checklist showing which pieces to move from whom.
-5. Run the Windows version on Windows once.
+1. Shellspinner is still the tightest fight.
+2. Find out why Arlecchino with Citlali is so low.
+3. Optional: a "gear to swap" checklist showing which pieces to move from whom.
 
 ## Tools
 
