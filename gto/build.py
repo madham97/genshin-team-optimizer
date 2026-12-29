@@ -116,8 +116,8 @@ def team_script(members):
 
 # ---------- artifact picking ----------
 
-def allowed_mains(m):
-    p, ele = m.p, m.g['ele']
+def allowed_mains(m, kind=None):
+    p, ele = dict(m.p, kind=kind or m.p['kind']), m.g['ele']
     sc = [x for x in p['scale']]
     base = [BASE_KEY[x] for x in sc if x in BASE_KEY] + (['eleMas'] if 'em' in sc else [])
     if p['kind'] == '-':
@@ -130,7 +130,7 @@ def allowed_mains(m):
 class Scorer:
     """Fast estimate of how good a set of stats is for one character. The simulator has the final word."""
 
-    def __init__(self, m, er, crit_bias=0.0):
+    def __init__(self, m, er, kind=None):
         g, w = m.g, m.weapon
         lv = '90' if m.c['level'] > 80 else '80' if m.c['level'] > 70 else '70'
         self.m, self.er, p = m, er / 100, m.p
@@ -140,11 +140,10 @@ class Scorer:
         self.fixed = {'critRate_': .05, 'critDMG_': .5, 'enerRech_': 1.0}
         for k, v in list(g['asc'].items()) + ([tuple(gw['sub'])] if gw['sub'] else []):
             self.fixed[k] = self.fixed.get(k, 0) + v
-        self.kind = p['kind']
+        self.kind = kind or p['kind']
         self.scale = p['scale']
         self.dmg = {'el': g['ele'] + '_dmg_', 'ph': 'physical_dmg_'}.get(self.kind)
         self.extra_cr = 0
-        self.bias = crit_bias
 
         self.weights = {}
         for i, x in enumerate(self.scale):
@@ -181,57 +180,58 @@ class Scorer:
         return v
 
 
-def candidates(m, used=(), er_steps=(0, 20), limit=None, sets=None):
-    """Good builds for one character, one per set and energy target. Returns [(label, [artifact ids])]."""
+def styles(m):
+    """How a character's pieces may be judged: by own damage, and for anyone off-field also by the stat their support scales with."""
+    k = m.p['kind']
+    return [k] if m.carry or k == '-' else [k, '-']
+
+
+def candidates(m, used=(), er_steps=(0, 20), kinds=None):
+    """Good builds for one character: one per set, energy target and style. Returns [(label, [artifact ids], score)].
+    Which of them is best for the team is decided by the simulator, not here."""
     r, used = m.roster, set(used)
-    mains = allowed_mains(m)
-    pool = {s: [] for s in SLOTS}
-    for a in r.artifacts.values():
-        if a.id in used:
-            continue
-        if a.slot in mains and a.main not in mains[a.slot]:
-            continue
-        pool[a.slot].append(a)
-    if any(not v for v in pool.values()):
-        for a in r.artifacts.values():
-            if a.id not in used and not pool[a.slot]:
-                pool[a.slot] = [x for x in r.artifacts.values() if x.slot == a.slot and x.id not in used]
-    want = sets or m.sets or m.p['sets']
+    want = list(m.sets or m.p['sets'])
+    if not m.carry and not m.sets:       # any off-field character may be better off with a team set
+        want += [s for s in ('NoblesseOblige', 'TenacityOfTheMillelith') if s not in want]
     out, seen = [], set()
-    for step in er_steps:
-        sc = Scorer(m, m.p['er'] + step)
-        ref = {}
-        for k in ('atk_', 'enerRech_'):
-            ref[k] = .25
-        ref.update({'critRate_': .35, 'critDMG_': .7})
+    for kind in kinds or [m.p['kind']]:
+        mains = allowed_mains(m, kind)
+        pool = {s: [a for a in r.artifacts.values() if a.slot == s and a.id not in used and (s not in mains or a.main in mains[s])] for s in SLOTS}
+        for s in SLOTS:
+            if not pool[s]:
+                pool[s] = [a for a in r.artifacts.values() if a.slot == s and a.id not in used]
+        ref = {'atk_': .25, 'enerRech_': .25, 'critRate_': .35, 'critDMG_': .7}
         for x in m.p['scale']:
             ref[BASE_KEY.get(x, 'eleMas')] = .4 if x != 'em' else 200
+        for step in er_steps:
+            sc = Scorer(m, m.p['er'] + step, kind)
 
-        def solo(a, sc=sc):
-            t = dict(ref)
-            for k, v in a.stats.items():
-                t[k] = t.get(k, 0) + v
-            return sc(t)
-        ranked = {s: sorted(((solo(a), a) for a in v), key=lambda x: -x[0]) for s, v in pool.items()}
-        for sk in list(want) + [None]:
-            sc.extra_cr = FOUR_CR.get(sk, 0)
-            best = None
-            if sk:
-                on = {s: [a for _, a in v if a.set == sk][:5] for s, v in ranked.items()}
-                off = {s: [a for _, a in v if a.set != sk][:5] for s, v in ranked.items()}
-                for o in SLOTS:
-                    if any(not on[s] for s in SLOTS if s != o):
-                        continue
-                    best = search([on[s] if s != o else off[s] + on[s][:2] for s in SLOTS], sc, best)
-            else:
-                best = search([[a for _, a in ranked[s][:6]] for s in SLOTS], sc, best)
-            if best:
-                ids = [a.id for a in best[1]]
-                if tuple(ids) not in seen:
-                    seen.add(tuple(ids))
-                    out.append((describe(r, ids), ids, best[0]))
-    if limit:
-        out = sorted(out, key=lambda x: want.index(r_set(r, x[1])) if r_set(r, x[1]) in want else 99)[:limit]
+            def solo(a):
+                t = dict(ref)
+                for k, v in a.stats.items():
+                    t[k] = t.get(k, 0) + v
+                return sc(t)
+            ranked = {s: [a for _, a in sorted(((solo(a), a) for a in v), key=lambda x: -x[0])] for s, v in pool.items()}
+            found = False
+            for sk in want + [None]:
+                if sk is None and m.sets and found:
+                    continue             # a set chosen by hand is kept whenever you own enough pieces
+                sc.extra_cr = FOUR_CR.get(sk, 0)
+                best = None
+                if sk:
+                    on = {s: [a for a in v if a.set == sk][:5] for s, v in ranked.items()}
+                    off = {s: [a for a in v if a.set != sk][:5] for s, v in ranked.items()}
+                    for o in SLOTS:
+                        if all(on[s] for s in SLOTS if s != o):
+                            best = search([on[s] if s != o else off[s] + on[s][:2] for s in SLOTS], sc, best)
+                else:
+                    best = search([ranked[s][:6] for s in SLOTS], sc, best)
+                if best:
+                    found = True
+                    ids = [a.id for a in best[1]]
+                    if tuple(ids) not in seen:
+                        seen.add(tuple(ids))
+                        out.append((describe(r, ids), ids, best[0]))
     return out
 
 

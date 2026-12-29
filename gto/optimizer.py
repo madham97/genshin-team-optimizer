@@ -1,6 +1,6 @@
 """Team-level work: optimise a team, suggest teammates, split a roster into three teams, check bosses."""
 import itertools, json, math, os
-from .build import PROFILES, Member, Settings, Scorer, allowed_mains, candidates, config, describe
+from .build import PROFILES, Member, Settings, Scorer, allowed_mains, candidates, config, describe, styles
 from .profiles import split_parts
 from .roster import GAME, HERE, SLOTS
 
@@ -98,10 +98,10 @@ class Optimizer:
                     continue
                 self.say(f"{label}Testing artifact sets on {m.g['name']}", step(f))
                 cur = await self.try_builds(ms, m, used, cur)
-        for m in sorted(ms, key=lambda m: -cur['dmg'].get(m.key, 0))[:2]:
+        for n, m in enumerate(sorted(ms, key=lambda m: -cur['dmg'].get(m.key, 0))):
             if not m.locked:
-                self.say(f"{label}Fine-tuning pieces on {m.g['name']}", step(.8))
-                cur = await self.swap_pieces(ms, m, used, cur)
+                self.say(f"{label}Fine-tuning pieces on {m.g['name']}", step(.76 + .04 * n))
+                cur = await self.swap_pieces(ms, m, used, cur, 2 if n < 2 else 1)
         self.say(label + 'Final rotation check', step(.92))
         await self.tune_rotation(ms)
         res = await self.report(ms, 400)
@@ -114,13 +114,20 @@ class Optimizer:
             raise UserError(clean(r['err']))
         return dict(dps=r['dps'], dmg={m.key: c['dps'] for m, c in zip(ms, r['chars'])})
 
-    async def pick(self, ms, options, it, apply, margin=.004):
-        """Simulate options (callables' args); apply the best if it clearly beats the first one."""
-        cfgs = []
-        for o in options:
-            apply(o)
-            cfgs.append(config(ms, self.st, it))
-        rs = await self.sims(cfgs)
+    async def pick(self, ms, options, it, apply, margin=.004, recheck=0):
+        """Simulate the options and apply the one with the highest team DPS. The first option is the current one and
+        stays unless another clearly beats it. With recheck, the best few are simulated again for longer first."""
+        async def test(opts, n):
+            cfgs = []
+            for o in opts:
+                apply(o)
+                cfgs.append(config(ms, self.st, n))
+            return await self.sims(cfgs)
+        rs = await test(options, it)
+        if recheck and len(options) > 2:
+            top = sorted(range(1, len(rs)), key=lambda i: -rs[i]['dps'])[:recheck]
+            options = [options[0]] + [options[i] for i in top]
+            rs, margin = await test(options, it * 3), .0015
         best = max(range(len(rs)), key=lambda i: rs[i]['dps'] * (1 + margin if i == 0 else 1))
         apply(options[best])
         if rs[best].get('err'):
@@ -129,8 +136,8 @@ class Optimizer:
 
     async def try_builds(self, ms, m, used, cur):
         others = used - set(m.artifacts)
-        opts = [m.artifacts] + [c[1] for c in candidates(m, others, (0, 20, 45))]
-        r = await self.pick(ms, opts, 60, lambda o: setattr(m, 'artifacts', list(o)))
+        opts = [m.artifacts] + [c[1] for c in candidates(m, others, (0, 20, 45), styles(m))]
+        r = await self.pick(ms, opts, 60, lambda o: setattr(m, 'artifacts', list(o)), recheck=3)
         used.clear()
         used.update(others, m.artifacts)
         return r
@@ -145,27 +152,30 @@ class Optimizer:
             used_w.add(m.weapon['id'])
         return r
 
-    async def swap_pieces(self, ms, m, used, cur):
-        mains, sc = allowed_mains(m), Scorer(m, m.p['er'])
-        for _ in range(2):
+    async def swap_pieces(self, ms, m, used, cur, rounds=2):
+        """Try single-piece swaps, judged by the whole team's DPS."""
+        judges = [(allowed_mains(m, k), Scorer(m, m.p['er'], k)) for k in styles(m)]
+        for _ in range(rounds):
             now = list(m.artifacts)
             others = used - set(now)
             by_slot = {self.r.artifacts[i].slot: i for i in now}
             opts = [now]
             for s in SLOTS:
-                pool = []
-                for a in self.r.artifacts.values():
-                    if a.slot != s or a.id in used or (s in mains and a.main not in mains[s]):
-                        continue
-                    new = [i for i in now if i != by_slot.get(s)] + [a.id]
-                    t = {}
-                    for i in new:
-                        for k, v in self.r.artifacts[i].stats.items():
-                            t[k] = t.get(k, 0) + v
-                    keep = four(self.r, new) == four(self.r, now)
-                    pool.append((sc(t) * (1 if keep else .8), new))
-                opts += [n for _, n in sorted(pool, key=lambda x: -x[0])[:6]]
-            cur = await self.pick(ms, opts, 100, lambda o: setattr(m, 'artifacts', list(o)), .006)
+                for mains, sc in judges:
+                    pool = []
+                    for a in self.r.artifacts.values():
+                        if a.slot != s or a.id in used or (s in mains and a.main not in mains[s]):
+                            continue
+                        new = [i for i in now if i != by_slot.get(s)] + [a.id]
+                        t = {}
+                        for i in new:
+                            for k, v in self.r.artifacts[i].stats.items():
+                                t[k] = t.get(k, 0) + v
+                        same = four(self.r, new) == four(self.r, now)
+                        if same or not m.sets:
+                            pool.append((sc(t) * (1 if same else .8), new))
+                    opts += [n for _, n in sorted(pool, key=lambda x: -x[0])[:6 if len(judges) == 1 else 4] if n not in opts]
+            cur = await self.pick(ms, opts, 80, lambda o: setattr(m, 'artifacts', list(o)), recheck=3)
             used.clear()
             used.update(others, m.artifacts)
             if m.artifacts == now:

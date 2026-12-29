@@ -25,7 +25,7 @@ In Genshin Optimizer go to Settings, then Database, then Download. Drop that fil
 | Proven clears | Recorded 7.3 Dire clears you own the characters for |
 | Settings | Ping, enemy level, resistance and number of enemies |
 
-Artifacts at level 16 and higher are used. Flower to circlet, main stats and substats all count.
+Artifacts at level 16 and higher are used. Flower to circlet, main stats and substats all count. Off-field characters are tried with damage builds and support builds, and the highest simulated team DPS decides.
 
 ## How far to trust it
 

@@ -669,7 +669,7 @@ index 0000000..5920959
 +)
 diff --git a/internal/characters/danica/danica.go b/internal/characters/danica/danica.go
 new file mode 100644
-index 0000000..588cdc2
+index 0000000..4e7ea8e
 --- /dev/null
 +++ b/internal/characters/danica/danica.go
 @@ -0,0 +1,279 @@
@@ -790,8 +790,8 @@ index 0000000..588cdc2
 +					return nil
 +				}
 +				l := c.TalentLvlBurst()
-+				st := c.Stat(attributes.ATKP)
-+				v := min(burstAtk[l]*c.Stat(attributes.BaseATK)*(1+st), burstAtkMax[l])
++				own := c.SelectStat(true, attributes.BaseATK, attributes.ATKP, attributes.ATK) // without ATK shared by others
++				v := min(burstAtk[l]*own.TotalATK(), burstAtkMax[l])
 +				if c.Base.Cons >= 1 {
 +					v *= 2
 +				}
