@@ -7,6 +7,7 @@ const num=n=>Math.round(n).toLocaleString('en-US'), pct=n=>(n*100).toFixed(1)+'%
 const ST={hp:'HP',atk:'ATK',def:'DEF',hp_:'HP%',atk_:'ATK%',def_:'DEF%',eleMas:'EM',enerRech_:'ER',critRate_:'CRIT Rate',critDMG_:'CRIT DMG',heal_:'Healing',physical_dmg_:'Physical DMG'};
 const stat=k=>ST[k]||k.replace('_dmg_','').replace(/^./,c=>c.toUpperCase())+' DMG';
 const SLOT={flower:'Flower',plume:'Plume',sands:'Sands',goblet:'Goblet',circlet:'Circlet'};
+const ORDER=Object.keys(SLOT);
 let teams=load('teams',null), opts=Object.assign({ping:80,level:100,resist:10,targets:1,duration:100,shatter:false,weapons:false,minLevel:80,sustain:true},load('opts',{}));
 let sug=load('sug',{carry:null,must:[],exclude:[]}), three=Object.assign({mode:'sim',carries:[],exclude:[],goal:'bosses'},load('three',{})), results=load('results',{compare:null,suggest:null,three:null}), proven=null;
 const saveAll=()=>{keep('teams',teams);keep('opts',opts);keep('sug',sug);keep('three',three)};
@@ -135,7 +136,7 @@ function card(t,k){const rk=[...t.chars].sort((a,b)=>b.dps-a.dps);return el('sec
      el('p',{class:'small'},c.sets),el('p',{class:'dim small'},c.weapon?`${c.weapon.name} R${c.weapon.refine}`:'No weapon'),
      el('p',{class:'small'},`CRIT ${pct(c.stats.critRate_)} / ${pct(c.stats.critDMG_)}, ER ${pct(c.stats.enerRech_)}`+(c.stats.eleMas>40?`, EM ${num(c.stats.eleMas)}`:'')),
      el('p',{class:'small'},el('span',{class:'dim'},c.carry?'On field ':'Rotation '),el('code',{},c.rotation.includes('`')?'Custom script':c.rotation)),
-     el('details',{},el('summary',{},'Artifacts and damage'),el('ul',{},c.artifacts.map(a=>el('li',{},el('strong',{},`${SLOT[a.slot]}: ${stat(a.main)}`),el('br'),a.setName,el('br'),el('span',{class:'dim'},a.subs.map(([k,v])=>`${stat(k)} ${v}`).join(', ')),a.location&&a.location!==c.key?el('span',{class:'dim'},el('br'),'Now on '+(C(a.location)?.name||a.location)):null)),
+     el('details',{},el('summary',{},'Artifacts and damage'),el('ul',{},[...c.artifacts].sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot)).map(a=>el('li',{},el('strong',{},`${SLOT[a.slot]}: ${stat(a.main)}`),el('br'),a.setName,el('br'),el('span',{class:'dim'},a.subs.map(([k,v])=>`${stat(k)} ${v}`).join(', ')),a.location&&a.location!==c.key?el('span',{class:'dim'},el('br'),'Now on '+(C(a.location)?.name||a.location)):null)),
        c.abils.map(([n,d])=>el('li',{class:'row between'},el('span',{},n),el('span',{class:'num'},num(d))))))))),
    t.bossCheck?el('div',{class:'bosses'},t.bossCheck.map(b=>el('div',{class:'boss small'},el('span',{class:'tag '+({clears:'good',close:'mid'}[b.verdict]||'bad')},{clears:'Should clear',close:'Close','too slow':'Too slow'}[b.verdict]),el('strong',{},b.name),el('span',{},b.time>600?'over 10 minutes':`about ${Math.round(b.time)}s of ${b.limit}s`),b.proven?el('span',{class:'tag good'},'Proven line-up'):null,el('span',{class:'dim'},b.tip)))):null)}
 const fail=m=>{const k=tab;results[k]={fail:m};show(k)};
