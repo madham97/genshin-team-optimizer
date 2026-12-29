@@ -1,5 +1,5 @@
 """Team-level work: optimise a team, suggest teammates, split a roster into three teams, check bosses."""
-import itertools, json, math, os, re
+import copy, itertools, json, math, os, re
 from .average import average
 from .build import PROFILES, TEAM_SETS, Member, Settings, Scorer, allowed_mains, candidates, config, describe, styles
 from .profiles import split_parts
@@ -96,6 +96,37 @@ class Optimizer:
                 m.artifacts = max(c, key=lambda x: x[2] * (1.2 if four(self.r, x[1]) in want[:2] else 1.1 if four(self.r, x[1]) in want else 1))[1]
                 used |= set(m.artifacts)
 
+    def set_builds(self, m, used=()):
+        """The best build per set, for the simulator to choose from."""
+        out = {}
+        for _, ids, _ in sorted(candidates(m, used, (10,)), key=lambda x: -x[2]):
+            out.setdefault(four(self.r, ids), ids)
+        return list(out.values())
+
+    def carry_sets(self, m, used=()):
+        """Builds to try on an on-field character. The quick score cannot tell which sets work in which team:
+        Marechaussee Hunter, for example, does nothing unless HP keeps changing."""
+        return self.set_builds(m, set(used) - set(m.artifacts))
+
+    async def fit_carries(self, teams, text, lo, hi):
+        """teams: [(members, builds for the on-field character, settings)]. Gives each its best build; returns the DPS."""
+        cfgs, where = [], []
+        for n, (ms, builds, st) in enumerate(teams):
+            car = next(m for m in ms if m.carry)
+            now = car.artifacts
+            for ids in [now] + [b for b in builds if b != now]:
+                car.artifacts = ids
+                cfgs.append(config(ms, st, 9))
+                where.append((n, ids))
+            car.artifacts = now
+        best = {}
+        for (n, ids), x in zip(where, await self.sims(cfgs, text, lo, hi)):
+            if not x.get('err') and x['dps'] > best.get(n, (0,))[0]:
+                best[n] = (x['dps'], ids)
+        for n, (_, ids) in best.items():
+            next(m for m in teams[n][0] if m.carry).artifacts = list(ids)
+        return [best.get(n, (0,))[0] for n in range(len(teams))]
+
     # ----- full optimisation of one team
     async def optimise(self, spec, used=(), used_weapons=(), weapons=False, lo=0.0, hi=1.0, label=''):
         ms = self.members(spec)
@@ -122,6 +153,8 @@ class Optimizer:
                     continue
                 self.say(f"{label}Testing artifact sets on {m.g['name']}", step(f))
                 cur = await self.try_builds(ms, m, used, cur)
+        self.say(label + 'Testing sets on two characters together', step(.74))
+        cur = await self.try_pairs(ms, used, cur)
         for n, m in enumerate(sorted(ms, key=lambda m: -cur['dmg'].get(m.key, 0))):
             if not m.locked:
                 self.say(f"{label}Fine-tuning pieces on {m.g['name']}", step(.76 + .04 * n))
@@ -186,6 +219,32 @@ class Optimizer:
         used.clear()
         used.update(others, m.artifacts)
         return r
+
+    async def try_pairs(self, ms, used, cur):
+        """Change the sets of two characters at once. One at a time cannot swap a set from one to the other."""
+        free = sorted((m for m in ms if not m.locked), key=lambda m: -cur['dmg'].get(m.key, 0))
+        if len(free) < 2:
+            return cur
+        now = {m.key: m.artifacts for m in free}
+        opts = [now]
+        for a, b in itertools.combinations(free, 2):
+            others = used - set(a.artifacts) - set(b.artifacts)
+            for one in self.set_builds(a, others):
+                a.artifacts = one
+                if not self.clash([m for m in ms if m is not b], a, one):
+                    opts += [{**now, a.key: one, b.key: two} for two in self.set_builds(b, others | set(one)) if not self.clash(ms, b, two)]
+            a.artifacts = now[a.key]
+
+        def wear(o):
+            for m in free:
+                m.artifacts = list(o[m.key])
+        likes = [(m.key, self.usual(m)) for m in free]
+        cur = await self.pick(ms, opts, 15, wear, recheck=8, longer=12, liking=lambda o: math.prod(f(o[k]) for k, f in likes))
+        for ids in now.values():
+            used.difference_update(ids)
+        for m in free:
+            used.update(m.artifacts)
+        return cur
 
     async def try_weapons(self, ms, m, used_w, cur):
         mine = m.weapon
@@ -293,7 +352,7 @@ class Optimizer:
         else:
             if free >= 2 and len(pool) > keep:
                 pairs = [p for p in itertools.combinations(pool, 2) if ok(p)]
-                rs = await self.sims([config(team((*must, *p)), self.st, 6) for p in pairs], f'{label}{name}: trying {len(pairs)} support pairs', lo, lo + (hi - lo) * .45)
+                rs = await self.sims([config(team((*must, *p)), self.st, 6) for p in pairs], f'{label}{name}: trying {len(pairs)} support pairs', lo, lo + (hi - lo) * .4)
                 val = {k: [] for k in pool}
                 for p, x in zip(pairs, rs):
                     for k in p:
@@ -312,32 +371,40 @@ class Optimizer:
             for k in x:
                 self.quick_build(k, False)
         combos += [tuple(x) for x in extra if len(x) == 3 and not any(set(x) == set(c) for c in combos)]
-        rs = await self.sims([config(team(c), self.st, 16) for c in combos], f'{label}{name}: comparing {len(combos)} full teams', lo + (hi - lo) * .45, hi - (hi - lo) * .2)
+        at = lambda f: lo + (hi - lo) * f
+        rs = await self.sims([config(team(c), self.st, 9) for c in combos], f'{label}{name}: comparing {len(combos)} full teams', at(.4), at(.65))
         first = sorted(((x['dps'], tuple(c)) for c, x in zip(combos, rs) if not x.get('err')), key=lambda x: -x[0])
-        # The order of the supports and whether they burst can change a team by 20%, so the best ones get a second look.
-        again = [c for _, c in first[:220]] + [tuple(x) for x in extra if len(x) == 3]
-        again = list(dict.fromkeys(again))
+        extra = [tuple(x) for x in extra if len(x) == 3]
+        # Second look: which set the on-field character should wear depends on the team.
+        again = list(dict.fromkeys([c for _, c in first[:300]] + extra))
+        builds = self.carry_sets(cm)
+        teams = {c: [self.quick[k, False] for k in c] + [copy.copy(cm)] for c in again}
+        fit = dict(zip(again, await self.fit_carries([(teams[c], builds, self.st) for c in again], f'{label}{name}: testing sets in the best {len(again)} teams', at(.65), at(.8))))
+        # Third look: the order of the supports and whether they burst can change a team by 20%.
+        last = list(dict.fromkeys(sorted(again, key=lambda c: -fit[c])[:140] + extra))
         tries = {}       # without repeats: some supports have no burst to leave out
-        for c in again:
-            for perm in itertools.permutations(c):
+        for c in last:
+            car = teams[c][-1]
+            for perm in itertools.permutations(teams[c][:-1]):
+                ms = [*perm, car]
+                keep = [m.rotation for m in ms]
                 for burst in (True, False):
-                    ms = team(perm)
-                    keep = [m.rotation for m in ms]
                     if not burst:
                         for m in ms[:-1]:
                             parts = [p for p in split_parts(m.p['support']) if p.strip().startswith('E')]
                             m.rotation = '|'.join(parts).strip() or None
                     tries[config(ms, self.st, 9)] = c
-                    for m, x in zip(ms, keep):
-                        m.rotation = x
+                for m, x in zip(ms, keep):
+                    m.rotation = x
         top = {}
-        for c, x in zip(tries.values(), await self.sims(list(tries), f'{label}{name}: second look at the best {len(again)} teams', hi - (hi - lo) * .2, hi)):
+        for c, x in zip(tries.values(), await self.sims(list(tries), f'{label}{name}: testing support order in the best {len(last)} teams', at(.8), hi)):
             if not x.get('err'):
                 top[c] = max(top.get(c, 0), x['dps'])
         # The rest get the typical gain, not the largest one, or teams nobody looked at twice would pass teams that were checked.
-        gains = sorted(top[c] / d for d, c in first[:220] if c in top and d > 0)
-        scale = gains[len(gains) // 2] * .95 if gains else 1
-        return sorted([(d, list(c)) for c, d in top.items()] + [(d * scale, list(c)) for d, c in first if c not in top], key=lambda x: -x[0])
+        by_order = typical(top[c] / fit[c] for c in top if fit[c])
+        by_set = typical(fit[c] / d for d, c in first[:300] if fit.get(c) and d > 0)
+        rest = [(fit[c] * by_order * .95 if fit.get(c) else d * by_set * by_order * .95, list(c)) for d, c in first if c not in top]
+        return sorted([(d, list(c)) for c, d in top.items()] + rest, key=lambda x: -x[0])
 
     async def suggest(self, carry, must=(), exclude=(), min_level=80, sustain=True, top=5, weapons=False):
         ranked = await self.rank(carry, must, exclude, min_level, sustain, 0, .5)
@@ -399,16 +466,20 @@ class Optimizer:
             for ms in reversed(teams) if i % 2 else teams:
                 self.first_builds(ms, used)
             trial.append(teams)
+        fit = []
+        for plan, teams in zip(plans, trial):
+            used = {a for ms in teams for m in ms for a in m.artifacts}
+            fit += [(ms, self.carry_sets(ms[-1], used), self.against(data['bosses'][p['boss']])) for p, ms in zip(plan, teams)]
+        await self.fit_carries(fit, 'Testing sets in whole plans', .55, .58)
         cfgs, where = [], []
         for i, (plan, teams) in enumerate(zip(plans, trial)):
             for j, (p, ms) in enumerate(zip(plan, teams)):
-                b = data['bosses'][p['boss']]
-                s = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy)
+                s = self.against(data['bosses'][p['boss']])
                 for perm in itertools.permutations(ms[:-1]):
                     cfgs.append(config([*perm, ms[-1]], s, 15))
                     where.append((i, j))
         top = {}
-        for w, r in zip(where, await self.sims(cfgs, 'Comparing whole plans', .55, .62)):
+        for w, r in zip(where, await self.sims(cfgs, 'Comparing whole plans', .58, .62)):
             if not r.get('err'):
                 top[w] = max(top.get(w, 0), r['dps'])
 
@@ -451,20 +522,24 @@ class Optimizer:
             carry = next(c['key'] for c in t['chars'] if c['carry'])
             sup = [c['key'] for c in t['chars'] if not c['carry']]
             free = [k for k in self.pool(playing | set(exclude), min_level) if not trav({k}, playing)]
-            s = Settings(self.st.ping, boss['level'], boss['resist'], boss.get('res'), 100, 1, self.st.energy)
-            cfgs, where = [], []
+            s = self.against(boss)
+            name = GAME['chars'][carry]['name']
+            cfgs, where, line_ups = [], [], []
             for out_k in sup:
                 for new in free:
                     ks = [k for k in sup if k != out_k] + [new]
                     if sustain and t['sustain'] and not any(PROFILES[k]['sustain'] for k in (*ks, carry)):
                         continue         # do not swap out the only healer or shielder
                     ms = self.members([dict(key=k) for k in ks] + [dict(key=carry, carry=True)])
-                    self.first_builds(ms, set(used))
-                    for perm in itertools.permutations(ms[:-1]):
-                        cfgs.append(config([*perm, ms[-1]], s, 9))
-                        where.append(tuple(ks))
+                    mine = set(used)
+                    self.first_builds(ms, mine)
+                    line_ups.append((ms, self.carry_sets(ms[-1], mine), s))
+            await self.fit_carries(line_ups, f'Trying the bench in {name}\'s team', .92 + .03 * rnd, .93 + .03 * rnd)
+            for ms, _, _ in line_ups:
+                for perm in itertools.permutations(ms[:-1]):
+                    cfgs.append(config([*perm, ms[-1]], s, 9))
+                    where.append(tuple(m.key for m in ms[:-1]))
             top = {}
-            name = GAME['chars'][carry]['name']
             for ks, r in zip(where, await self.sims(cfgs, f'Trying the bench in {name}\'s team', .93 + .03 * rnd, .94 + .03 * rnd)):
                 if not r.get('err'):
                     top[ks] = max(top.get(ks, 0), r['dps'])
@@ -547,6 +622,9 @@ class Optimizer:
         return await self.finish([p for _, p in varied(found, 16)], 'recorded', weapons)
 
     # ----- bosses
+    def against(self, b):
+        return Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy)
+
     async def bosses(self, spec):
         data = load_bosses()
         ms = self.members(spec)
@@ -612,7 +690,12 @@ def comfort(rooms, goal='bosses'):
     return a * 10 + b * 2 + c * .5
 
 
-def disjoint(lists, goal, wide=70):
+def typical(xs):
+    xs = sorted(xs)
+    return xs[len(xs) // 2] if xs else 1
+
+
+def disjoint(lists, goal, wide=140):
     """Combinations of one team per list that share nobody, with their score."""
     out = []
     a_, b_, c_ = (x[:wide] for x in lists)
