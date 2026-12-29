@@ -1,6 +1,6 @@
 """The browser version. Python runs in a web worker through Pyodide, simulations run in more workers."""
 import asyncio, json, math, re
-from .engine import average
+from .average import average
 from .optimizer import UserError
 from .roster import Roster
 from .service import Service

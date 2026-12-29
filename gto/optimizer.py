@@ -1,6 +1,6 @@
 """Team-level work: optimise a team, suggest teammates, split a roster into three teams, check bosses."""
 import itertools, json, math, os, re
-from .engine import average
+from .average import average
 from .build import PROFILES, Member, Settings, Scorer, allowed_mains, candidates, config, describe, styles
 from .profiles import split_parts
 from .roster import GAME, HERE, SLOTS

@@ -1,7 +1,7 @@
 // Runs the optimizer (the same Python as the local app) and hands simulations to a pool of workers.
 import {loadPyodide} from '../vendor/pyodide/pyodide.mjs';
 const root=new URL('../',import.meta.url).href;
-const SRC=['__init__','roster','profiles','build','optimizer','service','browser'].map(f=>'gto/'+f+'.py').concat(['game','bosses','clears','benchmarks'].map(f=>'data/'+f+'.json'));
+const SRC=['__init__','average','roster','profiles','build','optimizer','service','browser'].map(f=>'gto/'+f+'.py').concat(['game','bosses','clears','benchmarks'].map(f=>'data/'+f+'.json'));
 const LIMIT=120000, size=Math.min(22,Math.max(1,(navigator.hardwareConcurrency||4)-2));
 let module,py,web,queue=[],pool=[];
 const say=t=>postMessage({loading:t});
