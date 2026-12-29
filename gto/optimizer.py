@@ -361,8 +361,14 @@ class Optimizer:
             st = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy)
             cf = [config([self.quick_build(x['key'], x['key'] == r['carry']) for x in sorted(r['team'], key=lambda x: x['key'] == r['carry'])], st, 40) for r in rs]
             sims = await self.sims(cf, 'Checking verified teams against ' + b['name'], .1 * n, .1 * n + .1)
-            lists.append([(min(1.4, data['time_limit'] / boss_time(b, s['dps'] * carry_factor(r['carry'], [x['key'] for x in r['team']]), strengths([x['key'] for x in r['team']]), data['play_factor'])[0]) - .06 * len(r['gaps']) - (0 if r['tier'] == 'low' else .05),
-                           r, {x['key'] for x in r['team']}) for r, s in zip(rs, sims) if not s.get('err')])
+            found = []
+            for r, s in zip(rs, sims):
+                if s.get('err'):
+                    continue
+                keys = [x['key'] for x in r['team']]
+                room = data['time_limit'] / boss_time(b, s['dps'] * carry_factor(r['carry'], keys), strengths(keys), data['play_factor'])[0]
+                found.append((min(1.4, room) - .06 * len(r['gaps']) - (0 if r['tier'] == 'low' else .05), r, set(keys), room))
+            lists.append(found)
         best = None
         for a in lists[0]:
             for b in lists[1]:
@@ -374,19 +380,21 @@ class Optimizer:
                         continue
                     v = min(a[0], b[0], c[0]) * 2 + a[0] + b[0] + c[0]
                     if best is None or v > best[0]:
-                        best = (v, (a[1], b[1], c[1]))
+                        best = (v, (a[1], b[1], c[1]), (a[3], b[3], c[3]))
         if not best:
             raise UserError('No three verified teams fit your roster without sharing a character. Use the simulated split instead.')
-        used, usedw, out = set(), set(), []
-        for i, r in enumerate(best[1]):
+        used, usedw, out = set(), set(), [None] * 3
+        # the tightest fight gets first pick of artifacts and weapons
+        for n, i in enumerate(sorted(range(3), key=lambda i: best[2][i])):
+            r = best[1][i]
             spec = [dict(key=x['key'], carry=x['key'] == r['carry']) for x in sorted(r['team'], key=lambda x: x['key'] == r['carry'])]
-            t = await self.optimise(spec, used, usedw, weapons, .3 + .22 * i, .52 + .22 * i, f'Team {i + 1} of 3: ')
+            t = await self.optimise(spec, used, usedw, weapons, .3 + .22 * n, .52 + .22 * n, f'Team {n + 1} of 3: ')
             for ch in t['chars']:
                 used |= {a['id'] for a in ch['artifacts']}
             usedw |= set(t['usedWeapons'])
             t['boss'] = (await self.bosses(t['spec']))[i]
             t['gaps'] = r['gaps']
-            out.append(t)
+            out[i] = t
         return dict(teams=out)
 
     # ----- bosses
