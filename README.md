@@ -34,7 +34,7 @@ Artifacts at level 16 and higher are used, or lower ones too if your account has
 - Against record runs on mhydps.cn with equal gear, strong players reach about 1.3 to 1.5 times the simulated DPS. `data/benchmarks.json` holds those runs and the small per-carry corrections used for boss times.
 - Boss times are rough. For Tsaritsa and Sandrone teams they come out within about 20 seconds of real timed clears. Every on-field character is labelled on the page: Checked, Rough, Undervalued or Not checked. Do not use boss times for the undervalued ones.
 - Kachina, Lohen, Mitya, Nefer, Somnia, Valeriy and Vesna have no simulator model, so they cannot be used.
-- Mavuika uses simple normal attacks only, not her charged attack spin combos.
+- Mavuika uses normal attacks and sprints during her burst. You can choose a held charged attack under Build limits, but the tool never picks it by itself.
 
 ## Build limits
 

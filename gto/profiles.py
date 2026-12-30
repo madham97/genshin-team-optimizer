@@ -92,7 +92,7 @@ Linnea|def|rx|130|aub silk husk gt|E | Q|
 Lisa|atk em|el|180|no tf|E | Q|
 Lynette|atk|-|180|vv no|E | Q|
 Lyney|atk|el|110|mh||! A A | E | Q
-Mavuika|atk em|el|100|oc scroll|E|E | Q | ! N5 N5
+Mavuika|atk em|el|100|oc scroll|E|E >> Q `while .{k}.status.mavuika-burst { {k} attack:5; if .{k}.status.mavuika-burst { {k} dash; } }`
 Mika|hp|-|180|no totm|E | Q|
 Mona|atk em|-|180|no eosf|E | Q|
 Mualani|hp|el|100|oc||E N1 N1 N1 W40 N1 | Q
@@ -157,7 +157,13 @@ SUSTAIN = set('Alyosha Baizhu Barbara Bennett Charlotte Chevreuse Citlali Dahlia
 # Names for playstyles that are scripts rather than shorthand
 STYLE_NAMES = {
     'Anastasya': ['10 normals whenever the burst is not ready', '20 normals whenever the burst is not ready', 'Up to 20 normals while waiting for the burst', 'Up to 10 normals while waiting for the burst'],
+    'Mavuika': ['Skill, supports, burst, then 5 normals and a sprint until it ends'],
     'Sandrone': ['Skill, beam, skill, burst, beam, skill', 'Beam, skill, burst, beam, skill, beam, skill', 'Skill, beam, skill, burst, beam, skill, beam, skill'],
+}
+
+# Harder ways to play that the tool offers but never chooses by itself
+OPTIONAL = {
+    'Mavuika': [('Skill, supports, burst, then hold the charged attack until it ends (harder)', 'E >> Q `while .{k}.status.mavuika-burst { {k} charge; }`')],
 }
 
 
@@ -165,7 +171,7 @@ def playstyles(key, p):
     """Built-in ways to play a character: {'field': [(name, rotation)], 'off': [...]}"""
     names = STYLE_NAMES.get(key, [])
     field = [(names[i] if i < len(names) else r.replace('!', '').replace('>>', 'then supports, then').strip() if '`' not in r else f'Built-in {i + 1}', r)
-             for i, r in enumerate([p['carry'], *p['alts']] if p['carry'] else [])]
+             for i, r in enumerate([p['carry'], *p['alts']] if p['carry'] else [])] + OPTIONAL.get(key, [])
     off = [('Always skill and burst' if 'Q' in p['support'] else 'The usual way', p['support'])] if p['support'] else []
     parts = split_parts(p['support'])
     skill = [x.strip() for x in parts if x.strip().startswith('E')]

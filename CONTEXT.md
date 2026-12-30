@@ -125,7 +125,14 @@ Shellspinner is tight: with 10% less damage it needs a fourth damage window and 
 - gcsim plays out most conditions itself, so only what it assumes has a switch: Shattering Ice, quest upgrades, enemy energy, starting energy (boss checks always start at zero) and 4-piece effects (`Settings.off`).
 - Setups keep weapons by name and artifacts by stats, because their numbers change with every export. `cleanSetup` in `web/app.js` checks everything that comes from a link or file; add new fields there and in `forOthers`, or they are lost.
 
-Planned next: better carry rotations starting with Mavuika (stage 3), a season update routine and automatic tests (stage 4).
+### Mavuika (stage 3, 30 December 2026)
+
+- New rotation: skill, supports, burst, then five normals and a sprint until the burst ends. Against the old one, team DPS rose 41 to 47% in two full tests with made-up gear.
+- `OPTIONAL` in `profiles.py` holds playstyles that are offered but never tried automatically (her held charged attack, 8 to 9% more in one test).
+- She is still 2 to 3 times slower than three timed clears, with strong gear and any rotation tried. No game buff was found (wiki change history). Untested idea: players save her burst for the moments a boss is vulnerable, which the boss model does not count.
+- gcsim fixed talent levels after our commit `f9fe5f2` (pull request 3322): Mavuika's bike normals must use the skill level, not the normal attack level. Update the fork to get it.
+
+Planned next: update the gcsim fork, better rotations for Mualani, Varka and Mizuki (stage 3), a season update routine and automatic tests (stage 4).
 
 ## Next steps
 
