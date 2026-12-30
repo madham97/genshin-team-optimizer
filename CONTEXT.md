@@ -128,9 +128,15 @@ Shellspinner is tight: with 10% less damage it needs a fourth damage window and 
 ### Mavuika (stage 3, 30 December 2026)
 
 - New rotation: skill, supports, burst, then five normals and a sprint until the burst ends. Against the old one, team DPS rose 41 to 47% in two full tests with made-up gear.
-- `OPTIONAL` in `profiles.py` holds playstyles that are offered but never tried automatically (her held charged attack, 8 to 9% more in one test).
+- `OPTIONAL` in `profiles.py` holds playstyles that are offered but never tried automatically: her held charged attack, and KQM's two charged hits and a dash (5 to 12% above the held one on three real teams). Dash cancels do not explain the gap to real clears.
 - She is still 2 to 3 times slower than three timed clears, with strong gear and any rotation tried. No game buff was found (wiki change history). Untested idea: players save her burst for the moments a boss is vulnerable, which the boss model does not count.
 - The gcsim fork was updated from `f9fe5f2` to `f5fcd806` the same day. Mavuika's bike normals now use the skill level (pull request 3322): +7.7% for a Mavuika with normal attack 6 and skill 10. Seven teams without her moved by about 0.5% or less.
+
+### Tsaritsa's seal (30 December 2026)
+
+- The talent text says normal attacks shorten the Seal of the Blessing of Honor, which unlocks Doom. The model used to wait a fixed 14 seconds. It now uses one player's measurements (gcsim issue 3310): about one five-hit string breaks it. The shared Accolades (CRIT DMG) then end 8 seconds later. Stellar hits shorten the Blessing of Love seal the same way. Doom's Cryo hits now count as Elemental Skill damage.
+- Against 83 timed clears her DPS changed by about +3% (median, range about -7% to +24%). The boss tuning still fits, so `bosses.json` and `carry_factor` did not change.
+- N3 dash or full N5 strings: too close to call. N5 is about 4% ahead with the estimated spear timings, and N3 dash wins if hits 4 and 5 are about 25% slower than estimated. The tool tries both. Real frame counts would settle it.
 
 Planned next: better rotations for Mualani, Varka and Mizuki (stage 3), a season update routine and automatic tests (stage 4).
 

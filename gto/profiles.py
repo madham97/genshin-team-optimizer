@@ -30,7 +30,7 @@ Alhaitham|em atk|el|125|gd dm ur||E | Q | ! N3 C N3 C
 Aloy|atk|el|120|bs no|E | Q|E | Q | ! N4 N4
 Alyosha|atk|el|170|no furn dis eosf totm|E | Q|
 Amber|atk|el|200|no eosf|Q|
-Anastasya|atk|rx|120|epo dis bs furn mh|E | Q|`if .{k}.skill.ready { {k} skill[hold=1]; } if .{k}.burst.ready { {k} burst; {k} attack:22; {k} skill; } else { {k} attack:10; }` ~ `if .{k}.skill.ready { {k} skill[hold=1]; } if .{k}.burst.ready { {k} burst; {k} attack:22; {k} skill; } else { {k} attack:20; }` ~ `if .{k}.skill.ready { {k} skill[hold=1]; } for let i=0; i<20; i=i+1 { if .{k}.burst.ready { i = 99; } else { {k} attack; } } if .{k}.burst.ready { {k} burst; {k} attack:22; {k} skill; } else { {k} attack:5; }` ~ `if .{k}.skill.ready { {k} skill[hold=1]; } for let i=0; i<10; i=i+1 { if .{k}.burst.ready { i = 99; } else { {k} attack; } } if .{k}.burst.ready { {k} burst; {k} attack:22; {k} skill; } else { {k} attack:1; }`
+Anastasya|atk|rx|120|epo dis bs furn mh|E | Q|`if .{k}.skill.ready { {k} skill[hold=1]; } if .{k}.burst.ready { {k} burst; while .{k}.status.anastasya-evernight { {k} attack; } if .{k}.status.anastasya-unseal { {k} skill; } {k} attack:15; } else { {k} attack:10; }` ~ `if .{k}.skill.ready { {k} skill[hold=1]; } if .{k}.burst.ready { {k} burst; while .{k}.status.anastasya-evernight { {k} attack; } if .{k}.status.anastasya-unseal { {k} skill; } {k} attack:20; } else { {k} attack:10; }` ~ `if .{k}.skill.ready { {k} skill[hold=1]; } if .{k}.burst.ready { {k} burst; while .{k}.status.anastasya-evernight { {k} attack:3; {k} dash; } if .{k}.status.anastasya-unseal { {k} skill; } {k} attack:3; {k} dash; {k} attack:3; {k} dash; {k} attack:3; {k} dash; {k} attack:3; {k} dash; {k} attack:3; {k} dash; } else { {k} attack:3; {k} dash; {k} attack:3; {k} dash; {k} attack:3; {k} dash; }` ~ `if .{k}.skill.ready { {k} skill[hold=1]; } for let i=0; i<10; i=i+1 { if .{k}.burst.ready { i = 99; } else { {k} attack; } } if .{k}.burst.ready { {k} burst; while .{k}.status.anastasya-evernight { {k} attack; } if .{k}.status.anastasya-unseal { {k} skill; } {k} attack:15; } else { {k} attack:1; }` ~ `if .{k}.skill.ready { {k} skill[hold=1]; } for let i=0; i<20; i=i+1 { if .{k}.burst.ready { i = 99; } else { {k} attack; } } if .{k}.burst.ready { {k} burst; while .{k}.status.anastasya-evernight { {k} attack; } if .{k}.status.anastasya-unseal { {k} skill; } {k} attack:15; } else { {k} attack:1; }`
 Aino|em|-|180|silk scroll inst eosf|E | Q|
 AratakiItto|def|el|120|husk|E|E | Q | ! N4 N4 N4 C C C C
 Arlecchino|atk|el|100|fohw glad ur||E >> ! N1 C N4 N4 N4 N4 ~ E >> ! D C N3 D N3 D N3 D N3 D N3 D N3 D N3 D ~ E >> ! C N6 N6 N6 ~ E >> ! N1 C N3 N3 N3 N3 N3 N3
@@ -156,14 +156,15 @@ SUSTAIN = set('Alyosha Baizhu Barbara Bennett Charlotte Chevreuse Citlali Dahlia
 
 # Names for playstyles that are scripts rather than shorthand
 STYLE_NAMES = {
-    'Anastasya': ['10 normals whenever the burst is not ready', '20 normals whenever the burst is not ready', 'Up to 20 normals while waiting for the burst', 'Up to 10 normals while waiting for the burst'],
+    'Anastasya': ['Normals until the seal breaks, Doom, 15 normals', 'Normals until the seal breaks, Doom, 20 normals', '3 normals and a dash until the seal breaks, Doom, then 5 more times', 'Up to 10 normals while waiting for the burst, break the seal, Doom, 15 normals', 'Up to 20 normals while waiting for the burst, break the seal, Doom, 15 normals'],
     'Mavuika': ['Skill, supports, burst, then 5 normals and a sprint until it ends'],
     'Sandrone': ['Skill, beam, skill, burst, beam, skill', 'Beam, skill, burst, beam, skill, beam, skill', 'Skill, beam, skill, burst, beam, skill, beam, skill'],
 }
 
 # Harder ways to play that the tool offers but never chooses by itself
 OPTIONAL = {
-    'Mavuika': [('Skill, supports, burst, then hold the charged attack until it ends (harder)', 'E >> Q `while .{k}.status.mavuika-burst { {k} charge; }`')],
+    'Mavuika': [('Skill, supports, burst, then hold the charged attack until it ends (harder)', 'E >> Q `while .{k}.status.mavuika-burst { {k} charge; }`'),
+                ('Skill, supports, burst, then 2 charged hits and a dash, 4 times (hardest)', 'E >> Q `' + '{k} charge; {k} charge; {k} dash[charge_cancel=1,travel=12]; ' * 4 + '{k} charge;`')],
 }
 
 

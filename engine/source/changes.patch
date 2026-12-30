@@ -173,10 +173,10 @@ index 00000000..0d33509a
 +}
 diff --git a/internal/characters/anastasya/anastasya.go b/internal/characters/anastasya/anastasya.go
 new file mode 100644
-index 00000000..3eca9c94
+index 00000000..125175f2
 --- /dev/null
 +++ b/internal/characters/anastasya/anastasya.go
-@@ -0,0 +1,429 @@
+@@ -0,0 +1,542 @@
 +// Package anastasya is an UNOFFICIAL model. Multipliers and effects come from game data; animation
 +// timings and particle counts are estimates.
 +package anastasya
@@ -219,6 +219,12 @@ index 00000000..3eca9c94
 +	honorLeft int
 +	doomReady bool
 +	triReady  bool
++	sealStart int // frame the current Seal began, 0 when nobody is Sealed
++	sealExtra float64
++	sealSrc   int
++	sealHonor bool
++	honorRest int
++	loveSeal  bool // she is Sealed when she next leaves the field
 +}
 +
 +func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
@@ -230,6 +236,86 @@ index 00000000..3eca9c94
 +	c.SkillCon = 5
 +	w.Character = &c
 +	return nil
++}
++
++// How Seals end. The talent text says Normal Attacks shorten the Seal on teammates (Honor) and Stellar
++// damage shortens the Seal on Anastasya (Love). The numbers are one player's measurements:
++// https://github.com/genshinsim/gcsim/issues/3310
++const (
++	honorSealCount = 1422 // grows by 1 every frame
++	honorSealLimit = 834  // the Seal and the window for Doom end here at the latest
++	loveSealCount  = 1186
++	loveSealLimit  = 1242
++	n5SealDelay    = 39
++)
++
++var honorSealAdd = []float64{120, 243, 233, 354, 317}
++
++func (c *char) startSeal(honor bool) {
++	c.sealStart, c.sealExtra, c.sealHonor = c.Core.F, 0, honor
++	c.scheduleShatter()
++}
++
++func (c *char) scheduleShatter() {
++	c.sealSrc++
++	src := c.sealSrc
++	count, limit := loveSealCount, loveSealLimit
++	if c.sealHonor {
++		count, limit = honorSealCount, honorSealLimit
++	}
++	gone := c.Core.F - c.sealStart
++	left := max(0, count-int(c.sealExtra)-gone)
++	shatters := gone+left <= limit
++	if !shatters {
++		left = max(0, limit-gone)
++	}
++	c.Core.Tasks.Add(func() {
++		if src == c.sealSrc && c.sealStart > 0 {
++			c.endSeal(shatters)
++		}
++	}, left)
++}
++
++func (c *char) addSeal(honor bool, v float64) {
++	if c.sealStart == 0 || c.sealHonor != honor {
++		return
++	}
++	c.sealExtra += v
++	c.scheduleShatter()
++}
++
++func (c *char) endSeal(shattered bool) {
++	gone := c.Core.F - c.sealStart
++	c.sealStart = 0
++	c.AddStatus(sealKey, 8*60, false) // shared Accolades last 8s longer
++	if !c.sealHonor {
++		if shattered {
++			c.triReady = true
++			c.AddStatus(unsealKey, 8*60, false)
++		}
++		return
++	}
++	c.DeleteStatus(evernight)
++	if !shattered {
++		c.resumeHonor()
++		return
++	}
++	c.doomReady = true
++	c.AddStatus(unsealKey, max(1, honorSealLimit-gone), false)
++	c.Core.Tasks.Add(func() {
++		if c.doomReady {
++			c.doomReady = false
++			c.resumeHonor()
++		}
++	}, max(1, honorSealLimit-gone))
++}
++
++// The Blessing of Honor is paused from the Burst until the last hit of Doom.
++func (c *char) resumeHonor() {
++	if c.honorRest > 0 {
++		c.AddStatus(honorKey, c.honorRest, true)
++		c.honorRest = 0
++	}
 +}
 +
 +// spear timings (estimates, about 2.9s for a full string)
@@ -260,6 +346,7 @@ index 00000000..3eca9c94
 +
 +func (c *char) Init() error {
 +	c.stellarInit()
++	c.sealInit()
 +	c.accoladeInit()
 +	c.c2Init()
 +	return nil
@@ -348,6 +435,11 @@ index 00000000..3eca9c94
 +	}
 +	lvl := c.TalentLvlSkill()
 +	hits := spearHits[n]
++	if n == 4 {
++		c.QueueCharTask(func() { c.addSeal(true, honorSealAdd[n]) }, n5SealDelay)
++	} else {
++		c.addSeal(true, honorSealAdd[n])
++	}
 +	for i, h := range hits {
 +		last := i == len(hits)-1
 +		c.QueueCharTask(func() {
@@ -413,6 +505,7 @@ index 00000000..3eca9c94
 +	lvl := c.TalentLvlSkill()
 +	c.Core.QueueAttack(c.cryo("Palestar Crown", attacks.AttackTagElementalArt, attacks.ICDTagElementalArt, crown[lvl]), c.area(), 0, 0, c.particleCB)
 +	if ai, ok := c.stellar("Palestar Crown", attacks.AttackTagElementalArt, crownSC[lvl], crownSS[lvl], false); ok {
++		c.addSeal(false, 21.5)
 +		c.Core.QueueAttack(ai, c.area(), 12, 12)
 +	} else {
 +		c.Core.QueueAttack(c.cryo("Palestar Crown", attacks.AttackTagElementalArt, attacks.ICDTagElementalArt, crown[lvl]), c.area(), 12, 12)
@@ -421,6 +514,7 @@ index 00000000..3eca9c94
 +		b := c.TalentLvlBurst()
 +		if ai, ok := c.stellar("Palestar Crown (New World)", attacks.AttackTagElementalBurst, crownAddSC[b], crownAddSS[b], true); ok {
 +			c.Core.QueueAttack(ai, c.area(), 20, 20)
++			c.addSeal(false, 21.5)
 +		}
 +	}
 +	c.Core.Tasks.Add(func() { c.crownTick(src) }, 120)
@@ -429,25 +523,23 @@ index 00000000..3eca9c94
 +func (c *char) Burst(p map[string]int) (action.Info, error) {
 +	lvl := c.TalentLvlBurst()
 +	if c.StatusIsActive(honorKey) {
-+		// Blessing timer is paused for the 14s the others are Sealed
-+		c.ExtendStatus(honorKey, 14*60)
-+		c.AddStatus(evernight, 14*60, true)
-+		c.AddStatus(sealKey, (14+8)*60, true)
++		// the Blessing's timer is paused until Doom is finished
++		c.honorRest = c.StatusDuration(honorKey)
++		c.AddStatus(honorKey, 30*60, false)
++		c.AddStatus(evernight, 30*60, false)
++		c.AddStatus(sealKey, 30*60, false)
 +		c.QueueCharTask(func() {
 +			if ai, ok := c.stellar("The Evernight Yields to Dawn", attacks.AttackTagElementalBurst, evernightSC[lvl], evernightSS[lvl], true); ok {
 +				ai.Mult *= c.honorMult()
 +				c.Core.QueueAttack(ai, c.area(), 0, 0)
 +			}
++			c.startSeal(true)
 +		}, 70)
-+		c.QueueCharTask(func() { c.doomReady = true; c.AddStatus(unsealKey, 8*60, true) }, 14*60)
 +	} else {
 +		c.Core.QueueAttack(c.cryo("To the New World", attacks.AttackTagElementalBurst, attacks.ICDTagElementalBurst, newWorld[lvl]), c.area(), 70, 70)
 +		c.AddStatus(newWorldKey, 20*60, false)
 +		c.ExtendStatus(loveKey, 20*60)
-+		c.QueueCharTask(func() { c.triReady = true; c.AddStatus(unsealKey, 8*60, false) }, 20*60)
-+		if c.Base.Ascension >= 1 {
-+			c.AddStatus(sealKey, 28*60, false)
-+		}
++		c.triReady, c.loveSeal = false, true
 +		buff := newWorldBuff[lvl]
 +		for _, ch := range c.Core.Player.Chars() {
 +			ch.AddReactBonusMod(character.ReactBonusMod{
@@ -473,13 +565,16 @@ index 00000000..3eca9c94
 +	c.doomReady = false
 +	lvl := c.TalentLvlBurst()
 +	for i := range 5 {
-+		c.Core.QueueAttack(c.cryo("Palestar Edict: Doom", attacks.AttackTagElementalBurst, attacks.ICDTagElementalBurst, doom[lvl]*c.honorMult()), c.area(), 12+6*i, 12+6*i)
++		c.Core.QueueAttack(c.cryo("Palestar Edict: Doom", attacks.AttackTagElementalArt, attacks.ICDTagElementalArt, doom[lvl]*c.honorMult()), c.area(), 12+6*i, 12+6*i)
 +	}
 +	for i := range 3 {
 +		c.QueueCharTask(func() {
 +			if ai, ok := c.stellar(fmt.Sprintf("Palestar Edict: Doom %v", i+1), attacks.AttackTagElementalBurst, doomSC[i][lvl], doomSS[i][lvl], true); ok {
 +				ai.Mult *= c.honorMult()
 +				c.Core.QueueAttack(ai, c.area(), 0, 0)
++			}
++			if i == 2 {
++				c.resumeHonor()
 +			}
 +		}, 30+22*i)
 +	}
@@ -501,6 +596,24 @@ index 00000000..3eca9c94
 +		Frames: frames.NewAbilFunc(skillFrames), AnimationLength: skillFrames[action.InvalidAction],
 +		CanQueueAfter: skillFrames[action.ActionSwap], State: action.SkillState,
 +	}, nil
++}
++
++func (c *char) sealInit() {
++	c.Core.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
++		if c.loveSeal && args[0].(int) == c.Index() {
++			c.loveSeal = false
++			c.AddStatus(sealKey, 30*60, false)
++			c.startSeal(false)
++		}
++	}, "anastasya-love-seal")
++	c.Core.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
++		ae := args[1].(*info.AttackEvent)
++		// teammates' direct Stellar hits count once the first cracks show
++		if c.sealStart > 0 && !c.sealHonor && ae.Info.ActorIndex != c.Index() && ae.Info.AttackTag.IsStellarDirect() &&
++			float64(c.Core.F-c.sealStart)+c.sealExtra >= loveSealCount/4 {
++			c.addSeal(false, 25)
++		}
++	}, "anastasya-love-seal-team")
 +}
 +
 +func (c *char) stellarInit() {
