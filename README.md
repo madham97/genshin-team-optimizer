@@ -58,6 +58,10 @@ Under Saved setups you can keep teams, limits and settings, save them as a file,
 
 `python app.py --workers 8` limits how many CPU threads it uses. By default it uses all but two.
 
+## Testing changes
+
+`python tests/run.py` checks everything in about a minute with made-up accounts. It needs Git, and Chrome or Edge. If you changed the plans on purpose, add `--only plans --accept` once to save them as the new expected ones.
+
 ## Building the simulator
 
 `engine/source/changes.patch` holds every change to [gcsim](https://github.com/genshinsim/gcsim) commit f5fcd806 (30 December 2026). Apply it to a checkout with `git apply`, then:

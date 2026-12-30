@@ -1,0 +1,43 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Test</title><link rel="icon" href="data:,"><iframe id="f" width="1300" height="950"></iframe>
+<script>
+// Drives the real page like a player would. tests/browser.py opens this and prints what it posts.
+const post=x=>fetch('/log',{method:'POST',body:JSON.stringify(x)}),ok=t=>post({ok:t}),bad=t=>post({bad:t});
+const nap=n=>new Promise(r=>setTimeout(r,n)),W=()=>f.contentWindow,D=()=>f.contentDocument,q=s=>D().querySelector(s),qa=s=>[...D().querySelectorAll(s)];
+const until=async(what,test,ms=60000)=>{const end=Date.now()+ms;while(Date.now()<end){const v=test();if(v)return v;await nap(100)}throw Error('waited too long for '+what)};
+const btn=t=>qa('button').find(b=>b.textContent.trim()===t),raw=()=>/undefined|\bNaN\b|\[object |\{k\}/.exec(D().body.innerText);
+const open=async(hash='')=>{await new Promise(r=>{f.onload=r;f.src='../web/index.html?'+Math.random()+hash});
+  W().addEventListener('error',e=>bad('error on the page: '+e.message));W().addEventListener('unhandledrejection',e=>bad('error on the page: '+(e.reason?.message||e.reason)))};
+const load=async roster=>{await until('the import box',()=>{if(btn('Three teams')&&!q('input[type=file]'))q('#rosterBtn').click();return q('input[type=file]')});const w=W(),t=new w.DataTransfer();t.items.add(new w.File([JSON.stringify(roster)],'export.json'));const i=q('input[type=file]');i.files=t.files;i.dispatchEvent(new w.Event('change',{bubbles:true}));await until('the roster',()=>btn('Build three teams'))};
+const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
+(async()=>{try{
+  localStorage.clear();const roster=await(await fetch('accounts/newer.json')).json();
+  await open();await load(roster);await ok('the page starts and loads a roster');
+
+  const tabs=qa('#tabs button').map(b=>b.textContent.trim());
+  for(const t of tabs){btn(t).click();await nap(150);if(!q('#main').textContent.trim())await bad('the tab '+t+' is empty');if(raw())await bad(`the tab ${t} shows "${raw()[0]}"`)}
+  q('#rosterBtn').click();await nap(150);await ok('all '+tabs.length+' tabs open');
+
+  localStorage.teams=JSON.stringify([{name:'Test',gear:'equipped',members:TEAM.map(key=>({key,carry:key==='Mavuika'}))}]);
+  await open();await until('the start page',()=>btn('Compare teams'));btn('Compare teams').click();await nap(150);btn('Compare').click();await nap(400);
+  await until('a result',()=>q('#job').hidden&&(q('#out .mem')||q('#out .error')),110000);
+  if(q('#out .error'))throw Error('comparing failed: '+q('#out .error').textContent);
+  if(raw())await bad(`the result shows "${raw()[0]}"`);
+  const text=q('#out').textContent,m=/([\d,]+)\s*team DPS/.exec(text);if(!m)throw Error('the result has no team DPS');
+  await post({dps:+m[1].replaceAll(',','')});await ok('comparing a team works');
+  if(/while \.|if \./.test(text))await bad('the result shows raw simulator code');
+
+  await open();await load(await(await fetch('accounts/small.json')).json());btn('Three teams').click();await nap(200);btn('Build three teams').click();await nap(500);
+  await until('three teams',()=>q('#job').hidden&&(q('#out .mem')||q('#out .error')),170000);
+  if(q('#out .error'))throw Error('building three teams failed: '+q('#out .error').textContent);
+  if(raw())await bad(`the plan shows "${raw()[0]}"`);
+  await(qa('#out .boss').length>=3?ok:bad)('building three teams gives '+qa('#out .boss').length+' boss predictions');
+
+  // Setups from strangers: harmful parts must go, good parts must stay
+  const w=W(),x=w.cleanSetup({v:1,name:'<img src=x onerror=alert(1)>',teams:[{name:'A',members:[{key:'Mavuika',carry:true,rotation:'`mavuika attack;`'},{key:'../x'},{key:'Bennett',rotation:'E | Q'}]}],lim:{chars:{Mavuika:{er:99999,play:{field:'#1'}}}},opts:{ping:1e9}}),j=JSON.stringify(x);
+  const right=!j.includes('`')&&x.dropped===1&&x.teams[0].members.length===2&&x.teams[0].members[1].rotation==='E | Q'&&x.lim.chars.Mavuika.er===400&&x.lim.chars.Mavuika.play.field==='#1'&&x.opts.ping===500;
+  await(right?ok:bad)('shared setups are '+(right?'':'NOT ')+'cleaned');
+  const link=w.eval('linkFor')(x),hash=link.slice(link.indexOf('#'));await open(hash);
+  await until('the shared setup',()=>D().body.innerText.includes('Shared setup:'),30000);
+  if(q('#main img'))await bad('a shared name ran as HTML');await ok('a share link opens');
+}catch(e){await bad(e.message)}await post({end:1})})();
+</script>

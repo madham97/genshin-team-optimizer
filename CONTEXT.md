@@ -155,7 +155,17 @@ The rotations come from the simulator's own example configs, adapted so they run
 - Arlecchino's rotation did not change: the example one (charged attack, then three normals and a dash) was 7% worse on 17 clears. Her gap stays 2.4.
 - With identical gear, our loops still give less than hand-written ones for one team: about 0.7 of the DPS for Mualani, 0.8 for Varka and Varesa, 0.9 for Zibai, 0.55 for Mavuika. Hand-written ones time supports for that exact team. Making every support wait for its cooldown did not help in general.
 
-Planned next: a season update routine and automatic tests (stage 4).
+### Automatic tests (stage 4, 30 December 2026)
+
+Run `python tests/run.py` before every merge. It needs Git, and Chrome or Edge, and takes about 70 seconds. It works on a copy with only the files Git would publish, and never uses `data/roster.json` or `data/my_profiles.json`.
+
+- `files.py`: files the page needs (`SRC` in `web/pyworker.js`), files never added to Git, data that does not fit together, and private data.
+- `plans.py`: plans for the made-up accounts in `tests/accounts`, with a pretend simulator that always answers the same. Any difference comes from code or data. `tests/expected.json` holds the plans; after an intended change run `python tests/run.py --only plans --accept`. It also checks the rules: nothing used twice, limits kept, no repeated team set. A plan that breaks a rule is never saved.
+- `sims.py`: every built-in rotation in the real simulator (Windows).
+- `browser.py`: loads a roster in the real page, opens every tab, compares a team, builds three teams, checks shared setups, and compares the web simulator with the Windows one.
+- They do not judge whether numbers are realistic, and do not cover phones or other browsers. Thirteen deliberate faults were tried; all are caught.
+
+Planned next: faster plans and a season update routine (stage 4).
 
 ## Next steps
 
