@@ -118,7 +118,14 @@ Shellspinner is tight: with 10% less damage it needs a fourth damage window and 
 - The Energy Recharge in `profiles.py` is only a starting hint. Flins's 112 often ends at 100% in the finished build; set a limit of 110 to make it firm.
 - `tools/limits.py` compares the limit logic with brute force on small random accounts.
 
-Planned next: what-if talents, playstyles and saved setups (stage 2b), better carry rotations starting with Mavuika (stage 3), a season update routine and automatic tests (stage 4).
+### What if, playstyles, saved setups (stage 2b, 30 December 2026)
+
+- `asif` (level, cons, auto, skill, burst) changes a character for one team (Compare teams) or everywhere (Build limits). `Optimizer` works on a changed copy of the roster, never the roster itself.
+- `play` holds a playstyle per role. `#1` is the second built-in one from `profiles.playstyles`; anything else is shorthand. A chosen playstyle is never tuned away.
+- gcsim plays out most conditions itself, so only what it assumes has a switch: Shattering Ice, quest upgrades, enemy energy, starting energy (boss checks always start at zero) and 4-piece effects (`Settings.off`).
+- Setups keep weapons by name and artifacts by stats, because their numbers change with every export. `cleanSetup` in `web/app.js` checks everything that comes from a link or file; add new fields there and in `forOthers`, or they are lost.
+
+Planned next: better carry rotations starting with Mavuika (stage 3), a season update routine and automatic tests (stage 4).
 
 ## Next steps
 

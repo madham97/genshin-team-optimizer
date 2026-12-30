@@ -43,6 +43,7 @@ class Member:
         self.artifacts = list(artifacts or [])
         self.sets = sets or []
         self.rotation = rotation
+        self.asif = {}           # what-if level, constellation and talents
         self.limit, self.avoid = {}, set()       # the player's own rules for this character, and pieces it may not take
 
     @property
@@ -60,7 +61,7 @@ class Member:
         a, b = (self.p['carry'], self.p['support']) if self.carry else (self.p['support'], self.p['carry'])
         return a or b
 
-    def lines(self):
+    def lines(self, off=()):
         s, c, w = self.g['sim'], self.c, self.weapon
         cap = 90 if c['cap'] <= 90 else c['cap']
         t = c['talent']
@@ -80,16 +81,41 @@ class Member:
                 tot[k] = tot.get(k, 0) + v
         for k, n in count.items():
             if n >= 2 and GAME['sets'][k]['sim']:
+                n = 2 if k in off else n
                 out.append(f"{s} add set=\"{GAME['sets'][k]['sim']}\" count={n};")
         if tot:
             out.append(f'{s} add stats ' + ' '.join(f'{SIM[k]}={v:.4f}' for k, v in tot.items() if k in SIM) + ';')
         return out
 
 
+CAPS = (20, 40, 50, 60, 70, 80, 90, 100)
+
+
+def as_if(c, x):
+    """A character with other levels than they have now. x: level, cons, auto, skill, burst."""
+    c = dict(c, talent=dict(c['talent']))
+    if x.get('level') is not None:
+        c['level'] = x['level']
+        c['cap'] = c['cap'] if x['level'] <= c['cap'] <= 90 else next(v for v in CAPS if v >= x['level'])
+    if x.get('cons') is not None:
+        c['cons'] = x['cons']
+    c['talent'].update({k: x[k] for k in ('auto', 'skill', 'burst') if x.get(k) is not None})
+    return c
+
+
+def changes(old, new):
+    """The differences between two versions of a character, in words."""
+    out = [f"level {old['level']} to {new['level']}"] if old['level'] != new['level'] else []
+    out += [f"C{old['cons']} to C{new['cons']}"] if old['cons'] != new['cons'] else []
+    return ', '.join(out + [f"{n} {old['talent'].get(k, 1)} to {new['talent'].get(k, 1)}" for k, n in (('auto', 'normal attack'), ('skill', 'skill'), ('burst', 'burst'))
+                            if old['talent'].get(k, 1) != new['talent'].get(k, 1)])
+
+
 class Settings:
-    def __init__(self, ping=80, level=100, resist=.1, res=None, duration=100, targets=1, energy=True, start=0, quests=True):
+    def __init__(self, ping=80, level=100, resist=.1, res=None, duration=100, targets=1, energy=True, start=0, quests=True, off=()):
         self.ping, self.level, self.resist, self.res = ping, level, resist, res or {}
         self.duration, self.targets, self.energy = duration, targets, energy
+        self.off = set(off)      # sets whose 4-piece effect should not count
         self.quests = quests     # upgrades from character quests, for example Yae Miko's and Qiqi's
         self.start = start        # energy everyone begins with: Stygian Onslaught starts at zero, the simulator's own default is full
 
@@ -106,7 +132,7 @@ def config(members, st, it=60, script=None):
         o.append('energy every interval=480,720 amount=1;')
     extra = ([] if st.start is None else [f'start_energy={st.start}']) + ([] if st.quests else ['revelation=0'])
     for m in members:
-        first, *rest = m.lines()
+        first, *rest = m.lines(st.off)
         o += [first.replace(';', f" +params=[{','.join(extra)}];") if extra else first, *rest]
     order = [m for m in members if not m.carry] + [m for m in members if m.carry]
     o.append(f"active {(order[-1] if '>>' in order[-1].script else order[0]).g['sim']};")

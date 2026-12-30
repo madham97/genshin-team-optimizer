@@ -1,7 +1,7 @@
 """Team-level work: optimise a team, suggest teammates, split a roster into three teams, check bosses."""
 import copy, itertools, json, math, os, re
 from .average import average
-from .build import PROFILES, TEAM_SETS, Member, Settings, Scorer, allowed_mains, candidates, config, describe, meets, sheet, styles, why_not
+from .build import PROFILES, TEAM_SETS, Member, Settings, Scorer, allowed_mains, as_if, candidates, changes, config, describe, meets, sheet, styles, why_not
 from .profiles import split_parts
 from .roster import GAME, HERE, SLOTS
 
@@ -42,6 +42,11 @@ class Limit(UserError):
 
 class Optimizer:
     def __init__(self, roster, engine, settings=None, say=None, stop=None, limits=None, never=()):
+        self.real = roster.chars
+        what_if = {k: as_if(roster.chars[k], x['asif']) for k, x in (limits or {}).items() if x.get('asif') and k in roster.chars}
+        if what_if:
+            roster = copy.copy(roster)
+            roster.chars = {**roster.chars, **what_if}
         self.r, self.e, self.st = roster, engine, settings or Settings()
         self.say, self.stop = say or (lambda *a: None), stop or (lambda: False)
         self.quick = {}
@@ -61,7 +66,7 @@ class Optimizer:
         groups = [out[i * n:i * n + n] for i in range(len(cfgs))]
         return [next((r for r in g if r.get('err')), None) or dict(average(g), low=min(r['dps'] for r in g)) for g in groups]
 
-    def make(self, k, weapon=None, artifacts=None, carry=False, sets=None, rotation=None):
+    def make(self, k, weapon=None, artifacts=None, carry=False, sets=None, rotation=None, asif=None):
         x = self.limits.get(k, {})
         locked = weapon is not None or x.get('weapon') is not None
         if weapon is None:
@@ -69,8 +74,10 @@ class Optimizer:
         if weapon is None and self.weapon_owner:         # somebody else may have this character's weapon locked
             mine = [self.r.chars[k]['weapon']] + [w['id'] for w in self.r.usable_weapons(k, 1)]
             weapon = next((w for w in mine if w is not None and w not in self.weapon_owner), None)
-        m = Member(self.r, k, weapon, artifacts, carry, sets or x.get('sets'), rotation)
-        m.weapon_locked = locked
+        m = Member(self.r, k, weapon, artifacts, carry, sets or x.get('sets'), rotation or x.get('play', {}).get('field' if carry else 'off'))
+        m.weapon_locked, m.rotation_locked = locked, bool(m.rotation)
+        if asif:
+            m.asif, m.c = asif, as_if(m.c, asif)
         m.limit = {a: b for a, b in x.items() if a in ('er', 'cr', 'mains', 'locks') and b}
         if m.sets:
             m.limit['sets'] = m.sets
@@ -92,14 +99,17 @@ class Optimizer:
                 raise UserError(f"{GAME['chars'].get(k, {}).get('name', k)} is not in your roster.")
             if not GAME['chars'][k]['sim']:
                 raise UserError(f"{GAME['chars'][k]['name']} has no simulator model yet, so no DPS can be calculated.")
-            m = self.make(k, s.get('weapon'), s.get('artifacts'), bool(s.get('carry')), s.get('sets'), s.get('rotation') or None)
+            m = self.make(k, s.get('weapon'), s.get('artifacts'), bool(s.get('carry')), s.get('sets'), s.get('rotation') or None, s.get('asif'))
             m.locked = bool(s.get('artifacts'))
-            m.rotation_locked = bool(s.get('rotation'))
             ms.append(m)
         if len({m.key for m in ms}) < len(ms) or sum(m.key.startswith('Traveler') for m in ms) > 1:
             raise UserError('The same character is in this team twice.')
         if ms and not any(m.carry for m in ms):
-            next((m for m in ms if m.p['carry']), ms[-1]).carry = True
+            m = next((m for m in ms if m.p['carry']), ms[-1])
+            m.carry = True
+            if not next(s for s in spec if s['key'] == m.key).get('rotation'):
+                m.rotation = self.limits.get(m.key, {}).get('play', {}).get('field')
+                m.rotation_locked = bool(m.rotation)
         return ms
 
     def quick_build(self, key, carry):
@@ -379,7 +389,7 @@ class Optimizer:
             stats = sheet(m, m.artifacts)
             gw = m.weapon and GAME['weapons'][m.weapon['key']]
             est = m.g['unofficial'] or bool(gw and (gw['unofficial'] or not gw['sim'])) or any(self.r.artifacts[i].set == 'EpochalAdvent' for i in m.artifacts)
-            out.append(dict(key=m.key, name=m.g['name'], ele=m.g['ele'], carry=m.carry, dps=c['dps'], cons=m.c['cons'], level=m.c['level'],
+            out.append(dict(key=m.key, name=m.g['name'], ele=m.g['ele'], carry=m.carry, dps=c['dps'], cons=m.c['cons'], level=m.c['level'], whatIf=changes(self.real[m.key], m.c),
                             abils=sorted(c['abils'].items(), key=lambda x: -x[1])[:6], sets=describe(self.r, m.artifacts), estimate=est,
                             weapon=m.weapon and dict(id=m.weapon['id'], name=gw['name'], refine=m.weapon.get('refinement', 1), sim=bool(gw['sim'])),
                             artifacts=[self.r.artifacts[i].show() for i in m.artifacts], stats=stats, rotation=m.script, sustain=m.p['sustain'],
@@ -388,7 +398,7 @@ class Optimizer:
         if any(x['estimate'] for x in out):
             tags.append('estimate')
         return dict(dps=r['dps'], low=r['low'], sd=r['sd'], chars=out, estimate=bool(tags), sustain=any(m.p['sustain'] for m in ms), recorded=recorded([m.key for m in ms]),
-                    script=script, spec=[dict(key=m.key, carry=m.carry, weapon=m.weapon and m.weapon['id'], artifacts=m.artifacts, rotation=m.script) for m in ms])
+                    script=script, spec=[dict(key=m.key, carry=m.carry, weapon=m.weapon and m.weapon['id'], artifacts=m.artifacts, rotation=m.script, asif=m.asif) for m in ms])
 
     # ----- suggestions
     def pool(self, exclude=(), min_level=80):
@@ -451,6 +461,8 @@ class Optimizer:
                 for burst in (True, False):
                     if not burst:
                         for m in ms[:-1]:
+                            if m.rotation_locked:
+                                continue
                             parts = [p for p in split_parts(m.p['support']) if p.strip().startswith('E')]
                             m.rotation = '|'.join(parts).strip() or None
                     tries[config(ms, self.st, 9)] = c
@@ -712,7 +724,7 @@ class Optimizer:
         lists = []
         for n, b in enumerate(bosses):
             rs = [r for r in rows.get(b['name'], []) if not {x['key'] for x in r['team']} & skip]
-            st = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy, quests=self.st.quests)
+            st = self.against(b)
             cf = [config([self.quick_build(x['key'], x['key'] == r['carry']) for x in sorted(r['team'], key=lambda x: x['key'] == r['carry'])], st, 40) for r in rs]
             sims = await self.sims(cf, 'Checking verified teams against ' + b['name'], .1 * n, .1 * n + .1)
             found = []
@@ -733,7 +745,7 @@ class Optimizer:
 
     # ----- bosses
     def against(self, b):
-        return Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy, quests=self.st.quests)
+        return Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy, quests=self.st.quests, off=self.st.off)
 
     async def bosses(self, spec):
         data = load_bosses()
@@ -741,7 +753,7 @@ class Optimizer:
         has = strengths([m.key for m in ms])
         cfgs = []
         for b in data['bosses']:
-            s = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy, quests=self.st.quests)
+            s = self.against(b)
             cfgs.append(config(ms, s, 100))
         out = []
         for b, r in zip(data['bosses'], await self.sims(cfgs)):

@@ -1,6 +1,6 @@
 """What both versions of the app share: roster state and the three kinds of job."""
 import json, os, time, traceback, uuid
-from . import build
+from . import build, profiles
 from .optimizer import TRUST, Optimizer, Stopped, UserError, load_bosses, load_clears
 from .roster import GAME, HERE, Roster
 
@@ -25,7 +25,8 @@ class Service:
             chars.append(dict(key=k, name=g['name'], ele=g['ele'], type=g['weapon'], rarity=g['rarity'], level=c['level'], cons=c['cons'], sim=bool(g['sim']),
                               estimate=g['unofficial'], carry=bool(p and p['carry']), support=bool(p and p['support']), sustain=bool(p and p['sustain']),
                               trust=TRUST.get(k, ['unchecked', ''])[0], trustNote=TRUST.get(k, ['', ''])[1],
-                              rotCarry=p and p['carry'], rotSupport=p and p['support'], sets=p['sets'] if p else [], weapon=c['weapon'], equipped=len(r.equipped(k)),
+                              rotCarry=p and p['carry'], rotSupport=p and p['support'], talent={t: c['talent'].get(t, 1) for t in ('auto', 'skill', 'burst')},
+                              styles={w: [n for n, _ in v] for w, v in profiles.playstyles(k, p).items()} if p else dict(field=[], off=[]), sets=p['sets'] if p else [], weapon=c['weapon'], equipped=len(r.equipped(k)),
                               weapons=[dict(id=w['id'], label=f"{GAME['weapons'][w['key']]['name']} R{w.get('refinement', 1)}, level {w.get('level', 1)}") for w in r.usable_weapons(k, 1)]))
         return dict(base, roster=dict(chars=sorted(chars, key=lambda c: (-c['level'], -c['rarity'], c['name'])), artifacts=len(r.artifacts), total=r.total_artifacts, weapons=len(r.weapons), unknown=r.unknown, pieces=[a.show() for a in r.artifacts.values()], artifactLevel=r.artifact_level, **self.suggestions()))
 
@@ -85,7 +86,8 @@ class Service:
         try:
             s = p.get('settings', {})
             st = build.Settings(ping=clamp(s.get('ping', 80), 0, 500), level=int(clamp(s.get('level', 100), 1, 120)), resist=clamp(s.get('resist', .1), -1, 3),
-                                duration=clamp(s.get('duration', 100), 20, 300), targets=int(clamp(s.get('targets', 1), 1, 5)), quests=bool(s.get('quests', True)))
+                                duration=clamp(s.get('duration', 100), 20, 300), targets=int(clamp(s.get('targets', 1), 1, 5)), quests=bool(s.get('quests', True)),
+                                energy=bool(s.get('particles', True)), start=None if s.get('fullEnergy') else 0, off=[k for k in s.get('noSets') or [] if k in GAME['sets']])
             def say(text, f):
                 job['text'], job['progress'] = text, max(job['progress'], round(f, 3))
             eng = self.engine(bool(s.get('shatter')))
@@ -101,6 +103,28 @@ class Service:
             traceback.print_exc()
             job['error'] = 'Something went wrong. If it keeps happening, reload the page.'
         job['done'] = True
+
+    @staticmethod
+    def what_if(x):
+        top = dict(level=(1, 100), cons=(0, 6), auto=(1, 10), skill=(1, 10), burst=(1, 10))
+        return {k: int(clamp(v, *top[k])) for k, v in (x or {}).items() if k in top and v is not None}
+
+    @staticmethod
+    def rotation(key, where, r):
+        """'#1' is the second built-in playstyle; anything else is shorthand typed by the player."""
+        name = GAME['chars'][key]['name']
+        if r.startswith('#'):
+            ways = profiles.playstyles(key, build.PROFILES[key])[where] if key in build.PROFILES else []
+            if not r[1:].isdigit() or int(r[1:]) >= len(ways):
+                raise UserError(f'The playstyle chosen for {name} does not exist any more. Choose another under Build limits.')
+            return ways[int(r[1:])][1]
+        try:
+            if not profiles.to_gcsl('x', r.split('>>', 1)[-1]).strip():
+                raise ValueError('It has no steps.')
+            profiles.to_gcsl('x', r.split('>>', 1)[0])
+        except ValueError as e:
+            raise UserError(f'The rotation for {name} cannot be read: {e}')
+        return r
 
     def limits(self, x):
         """Checks the player's build limits. Returns ({character: limit}, [artifacts nobody may use])."""
@@ -130,6 +154,8 @@ class Service:
                     raise UserError(f"The same weapon is locked to {armed[v['weapon']]} and {name}. Remove one of the locks under Build limits.")
                 armed[v['weapon']] = name
                 y['weapon'] = v['weapon']
+            y['asif'] = self.what_if(v.get('asif'))
+            y['play'] = {w: self.rotation(k, w, r) for w, r in (v.get('play') or {}).items() if w in ('field', 'off') and r}
             y = {a: b for a, b in y.items() if b or b == 0}
             if y:
                 out[k] = y
@@ -140,7 +166,7 @@ class Service:
         for i, t in enumerate(p['teams']):
             spec = []
             for m in t['members']:
-                m = dict(m)
+                m = dict(m, asif=self.what_if(m.get('asif')))
                 if t.get('gear') == 'equipped':
                     m['artifacts'] = self.roster.equipped(m['key'])
                 spec.append(m)

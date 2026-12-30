@@ -154,6 +154,26 @@ Zibai|def|rx|120|night husk silk aub||E | Q | ! N4 N4 N4
 SUSTAIN = set('Alyosha Baizhu Barbara Bennett Charlotte Chevreuse Citlali Dahlia Danica Diona Dori Escoffier Ineffa Jahoda Jean Kirara KukiShinobu LanYan Layla Linnea Mika Noelle Qiqi SangonomiyaKokomi Sayu Sigewinne Thoma TravelerHydro Vodyanitsa Xianyun Xilonen Yaoyao Zhongli'.split())
 
 
+# Names for playstyles that are scripts rather than shorthand
+STYLE_NAMES = {
+    'Anastasya': ['10 normals whenever the burst is not ready', '20 normals whenever the burst is not ready', 'Up to 20 normals while waiting for the burst', 'Up to 10 normals while waiting for the burst'],
+    'Sandrone': ['Skill, beam, skill, burst, beam, skill', 'Beam, skill, burst, beam, skill, beam, skill', 'Skill, beam, skill, burst, beam, skill, beam, skill'],
+}
+
+
+def playstyles(key, p):
+    """Built-in ways to play a character: {'field': [(name, rotation)], 'off': [...]}"""
+    names = STYLE_NAMES.get(key, [])
+    field = [(names[i] if i < len(names) else r.replace('!', '').replace('>>', 'then supports, then').strip() if '`' not in r else f'Built-in {i + 1}', r)
+             for i, r in enumerate([p['carry'], *p['alts']] if p['carry'] else [])]
+    off = [('Always skill and burst' if 'Q' in p['support'] else 'The usual way', p['support'])] if p['support'] else []
+    parts = split_parts(p['support'])
+    skill = [x.strip() for x in parts if x.strip().startswith('E')]
+    if skill and any(x.strip().startswith('Q') for x in parts):
+        off.append(('Skill only, never burst', ' | '.join(skill)))
+    return dict(field=field, off=off)
+
+
 def load():
     out = {}
     for line in R.strip().splitlines():

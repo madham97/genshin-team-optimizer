@@ -8,20 +8,21 @@ const ST={hp:'HP',atk:'ATK',def:'DEF',hp_:'HP%',atk_:'ATK%',def_:'DEF%',eleMas:'
 const stat=k=>ST[k]||k.replace('_dmg_','').replace(/^./,c=>c.toUpperCase())+' DMG';
 const SLOT={flower:'Flower',plume:'Plume',sands:'Sands',goblet:'Goblet',circlet:'Circlet'};
 const ORDER=Object.keys(SLOT);
-let teams=load('teams',null), opts=Object.assign({ping:80,level:100,resist:10,targets:1,duration:100,shatter:true,quests:true,weapons:false,minLevel:80,sustain:true},load('opts',{}));
+let teams=load('teams',null), opts=Object.assign({ping:80,level:100,resist:10,targets:1,duration:100,shatter:true,quests:true,particles:true,fullEnergy:false,noSets:[],weapons:false,minLevel:80,sustain:true},load('opts',{}));
 let sug=load('sug',{carry:null,must:[],exclude:[]}), three=Object.assign({mode:'sim',carries:[],exclude:[],goal:'bosses'},load('three',{})), results=load('results',{compare:null,suggest:null,three:null}), proven=null;
 let lim=Object.assign({chars:{},never:[]},load('lim',{}));      // build limits: {character: {er, cr, sets, mains, weapon, locks}} and pieces nobody may use
 const saveAll=()=>{keep('lim',lim);keep('teams',teams);keep('opts',opts);keep('sug',sug);keep('three',three)};
 const C=k=>S.roster.chars.find(c=>c.key===k);
 async function api(p,b){if(window.browserApi)return window.browserApi(p,b);const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw Error(j.error||'Something went wrong');return j}
 
-const TABS=[['three','Three teams'],['compare','Compare teams'],['suggest','Find teammates'],['limits','Build limits'],['proven','Proven clears'],['settings','Settings']];
+const TABS=[['three','Three teams'],['compare','Compare teams'],['suggest','Find teammates'],['limits','Build limits'],['proven','Proven clears'],['setups','Saved setups'],['settings','Settings']];
+let setups=load('setups',[]),incoming=null;
 function draw(){
   $('#tabs').replaceChildren(...(S.roster?TABS.map(([k,n])=>el('button',{role:'tab','aria-selected':String(tab===k),onclick:()=>{tab=k;draw()}},n)):[]));
   $('#rosterBtn').textContent=S.roster?`${S.roster.chars.length} characters, ${S.roster.artifacts} usable artifacts`:'';
   $('#rosterBtn').onclick=()=>{tab='roster';draw()};
-  main.replaceChildren();
-  ({three:vThree,compare:vCompare,suggest:vSuggest,limits:vLimits,proven:vProven,settings:vSettings,roster:vRoster})[S.roster?tab:'roster']();
+  main.replaceChildren(...(incoming?[offer()]:[]));
+  ({three:vThree,compare:vCompare,suggest:vSuggest,limits:vLimits,setups:vSetups,proven:vProven,settings:vSettings,roster:vRoster})[S.roster?tab:'roster']();
   saveAll();
 }
 const head=(t,p)=>main.append(el('h2',{},t),el('p',{class:'lead'},p));
@@ -33,7 +34,7 @@ function vRoster(){
   head('Your roster',window.browserApi?'Everything is read from a Genshin Optimizer export. It stays in this browser and is never uploaded.':'Everything is read from a Genshin Optimizer export and stays on this computer.');
   const f=el('input',{type:'file',accept:'.json,application/json',hidden:true,onchange:e=>e.target.files[0]&&take(e.target.files[0])});
   const msg=el('p',{class:'dim',role:'status'});
-  const take=async file=>{msg.textContent='Reading '+file.name;try{const before=S.roster?.chars.map(c=>c.key);S=await api('/api/import',JSON.parse(await file.text()));proven=null;fitRoster(before);tab='three';draw()}catch(e){msg.textContent=e instanceof SyntaxError?'That file is not a JSON export. Pick the file that Genshin Optimizer downloaded.':e.message}};
+  const take=async file=>{msg.textContent='Reading '+file.name;try{const good=JSON.parse(await file.text()),before=S.roster?.chars.map(c=>c.key),old=S.roster&&teams?packTeams(teams):null;S=await api('/api/import',good);if(old)teams=unpackTeams(old);proven=null;fitRoster(before);tab='three';draw()}catch(e){msg.textContent=e instanceof SyntaxError?'That file is not a JSON export. Pick the file that Genshin Optimizer downloaded.':e.message}};
   main.append(el('div',{class:'card drop',ondragover:e=>{e.preventDefault();e.currentTarget.classList.add('over')},ondragleave:e=>e.currentTarget.classList.remove('over'),ondrop:e=>{e.preventDefault();e.currentTarget.classList.remove('over');e.dataTransfer.files[0]&&take(e.dataTransfer.files[0])}},
     el('h3',{},'Drop your Genshin Optimizer export here'),el('p',{class:'dim',style:'margin:6px 0 14px'},'or'),el('button',{class:'main',onclick:()=>f.click()},S.roster?'Choose a newer export':'Choose the file'),f,msg),
    el('div',{class:'card'},el('h3',{},'How to get the file'),el('ol',{},el('li',{},'Open Genshin Optimizer in the browser that has your data.'),el('li',{},'Go to Settings.'),el('li',{},'Under Database, press Download on your active database.')),el('p',{class:'dim'},'Export again whenever your gear changes.'+(window.browserApi?'':' Your previous roster is kept as data/roster.previous.json.'))));
@@ -64,10 +65,10 @@ function slot(t,i){const m=t.members[i];
   const rot=m.carry?(c.rotCarry||c.rotSupport):(c.rotSupport||c.rotCarry);
   return el('div',{class:'slot'},el('div',{class:'row between',style:'flex-wrap:nowrap'},el('div',{class:'name'},dot(c.ele),el('span',{title:c.name},c.name)),el('button',{class:'quiet small',style:'padding:2px 6px','aria-label':'Remove '+c.name,onclick:()=>{t.members.splice(i,1);draw()}},'Remove')),
     el('label',{class:'check small'},el('input',{type:'radio',name:'f'+teams.indexOf(t),checked:m.carry,onchange:()=>{t.members.forEach(x=>{x.carry=x===m;delete x.rotation});draw()}}),'Main on-field'),
-    el('details',{open:!!(m.sets||m.weapon!=null||m.rotation)},el('summary',{},'Weapon, set and rotation'),el('div',{style:'display:grid;gap:8px'},
+    el('details',{open:!!(m.sets||m.weapon!=null||m.rotation||m.asif)},el('summary',{},'Weapon, set, rotation, what if'),el('div',{style:'display:grid;gap:8px'},
       field('Weapon',el('select',{onchange:e=>{e.target.value===''?delete m.weapon:m.weapon=+e.target.value;saveAll()}},el('option',{value:''},'Equipped one'),c.weapons.map(w=>el('option',{value:w.id,selected:m.weapon===w.id},w.label)))),
       field('Artifact set',el('select',{onchange:e=>{e.target.value?m.sets=[e.target.value]:delete m.sets;saveAll()}},el('option',{value:''},'Best usual set'),Object.entries(S.sets).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>el('option',{value:k,selected:m.sets?.[0]===k},n)))),
-      field('Rotation',el('input',{type:'text',value:m.rotation||'',placeholder:rot||'E | Q',onchange:e=>{const v=e.target.value.trim();v?m.rotation=v:delete m.rotation;saveAll()}})))))}
+      field('Rotation',el('input',{type:'text',value:m.rotation||'',placeholder:rot||'E | Q',onchange:e=>{const v=e.target.value.trim();v?m.rotation=v:delete m.rotation;saveAll()}})),whatIf(m,c))))}
 function vCompare(){
   head('Compare teams','Build any teams you like. All buffs, reactions and energy are simulated. Each team can use your best gear, so a piece may appear in two teams unless you say otherwise.');
   teams.forEach((t,n)=>main.append(el('section',{class:'card'},el('div',{class:'row between'},el('input',{type:'search',value:t.name,'aria-label':'Team name',style:'font-weight:600',onchange:e=>{t.name=e.target.value||'Team';saveAll()}}),
@@ -91,6 +92,18 @@ function vSuggest(){
     el('div',{},el('button',{class:'main',disabled:!!jobId||!c,onclick:()=>sug.must.length>3?fail('Pick at most three characters to include.'):run('suggest',{...sug,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons})},'Find teams'))),el('div',{id:'out'}));
   show('suggest')}
 
+// ---- what if, playstyle
+const WHAT=[['level','Level',100],['cons','Constellation',6],['auto','Normal attack',10],['skill','Skill',10],['burst','Burst',10]];
+function whatIf(o,c){return el('div',{class:'small'},el('div',{class:'dim'},'What if they had'),el('div',{class:'row',style:'gap:8px;align-items:end'},WHAT.map(([k,n,max])=>{const now=k==='level'||k==='cons'?c[k]:c.talent[k],min=k==='cons'?0:1;
+  return field(n,el('input',{type:'number',min,max,placeholder:now,value:o.asif?.[k]??'','aria-label':`${c.name}: what if ${n}`,style:'width:64px',onchange:e=>{const a={...o.asif};if(e.target.value===''||+e.target.value===now)delete a[k];else a[k]=Math.round(Math.min(max,Math.max(min,+e.target.value||0)));e.target.value=a[k]??'';Object.keys(a).length?o.asif=a:delete o.asif;saveAll()}}))})))}
+const whatText=(o,c)=>WHAT.filter(([k])=>o?.asif?.[k]!=null).map(([k,n])=>`${n.toLowerCase()} ${o.asif[k]}`).join(', ');
+const styleName=(c,w,r)=>r?.startsWith('#')?c.styles[w][+r.slice(1)]||'unknown':r;
+function playstyle(x,c,w,title){const ways=c.styles[w],now=x.play?.[w],own=now!=null&&!now.startsWith('#');
+  const set=v=>{x.play={...x.play};v==null?delete x.play[w]:x.play[w]=v;if(!Object.keys(x.play).length)delete x.play;draw()};
+  return el('div',{class:'row'},el('strong',{},title),el('select',{'aria-label':`${c.name}: ${title}`,style:'max-width:100%',onchange:e=>set(e.target.value===''?null:e.target.value==='own'?c[w==='field'?'rotCarry':'rotSupport']?.replace(/`[^`]*`/g,'').trim()||'E | Q':e.target.value)},
+      el('option',{value:''},'Automatic'),ways.map((n,i)=>el('option',{value:'#'+i,selected:now==='#'+i},n)),el('option',{value:'own',selected:own},'My own rotation')),
+    own?el('input',{type:'text',value:now,'aria-label':`${c.name}: own rotation ${title}`,onchange:e=>set(e.target.value.trim()||null)}):null)}
+
 // ---- build limits
 const MAINS={sands:['atk_','hp_','def_','enerRech_','eleMas'],goblet:['atk_','hp_','def_','eleMas','pyro_dmg_','hydro_dmg_','cryo_dmg_','electro_dmg_','anemo_dmg_','geo_dmg_','dendro_dmg_','physical_dmg_'],circlet:['critRate_','critDMG_','atk_','hp_','def_','eleMas','heal_']};
 // Locked pieces are remembered by what they look like, because their numbers change with every export. A piece that was levelled since is still found.
@@ -106,14 +119,14 @@ const lockedTo=a=>Object.keys(lim.chars).find(k=>(lim.chars[k].locks||[]).some(x
 const isNever=a=>lim.never.some(x=>same(x,a));
 function unlock(a){for(const v of Object.values(lim.chars))if(v.locks)v.locks=v.locks.filter(x=>!same(x,a))}
 function lock(k,a){unlock(a);lim.never=lim.never.filter(x=>!same(x,a));const l=L(k);l.locks=[...(l.locks||[]).filter(x=>x.slot!==a.slot),snap(a)]}
-function limitText(k){const x=lim.chars[k];if(!x)return'';return[x.er?`ER at least ${x.er}%`:'',x.cr?`CRIT Rate at least ${x.cr}%`:'',x.sets?.length?x.sets.map(s=>S.sets[s]||s).join(' or '):'',...Object.entries(x.mains||{}).filter(([,m])=>m.length).map(([s,m])=>`${SLOT[s]}: ${m.map(stat).join(' or ')}`),x.weapon?'weapon locked':'',x.locks?.length?`${x.locks.length} artifact${x.locks.length>1?'s':''} locked`:''].filter(Boolean).join('; ')}
+function limitText(k){const x=lim.chars[k];if(!x)return'';return[x.er?`ER at least ${x.er}%`:'',x.cr?`CRIT Rate at least ${x.cr}%`:'',x.sets?.length?x.sets.map(s=>S.sets[s]||s).join(' or '):'',...Object.entries(x.mains||{}).filter(([,m])=>m.length).map(([s,m])=>`${SLOT[s]}: ${m.map(stat).join(' or ')}`),x.weapon?'weapon locked':'',C(k)?.sim&&x.play?.field?`on field: ${styleName(C(k),'field',x.play.field)}`:'',C(k)?.sim&&x.play?.off?`off field: ${styleName(C(k),'off',x.play.off)}`:'',x.asif?`what if: ${whatText(x)}`:'',x.locks?.length?`${x.locks.length} artifact${x.locks.length>1?'s':''} locked`:''].filter(Boolean).join('; ')}
 function sendLimits(){const chars={};for(const[k,x]of Object.entries(lim.chars)){const c=C(k);if(!c?.sim||!limitText(k))continue;
     const locks=(x.locks||[]).map(p=>{const a=findPiece(p);if(!a)throw Error(`${c.name}\u2019s locked ${p.slot} is not in this roster any more. Remove it under Build limits.`);return a.id});
     const w=x.weapon?findWeapon(c,x.weapon):null;if(x.weapon&&!w)throw Error(`The weapon locked to ${c.name} is not in this roster any more. Choose another under Build limits.`);
-    chars[k]={er:x.er,cr:x.cr,sets:x.sets,mains:x.mains,locks,weapon:w?.id}}
+    chars[k]={er:x.er,cr:x.cr,sets:x.sets,mains:x.mains,locks,weapon:w?.id,play:x.play,asif:x.asif}}
   return{chars,never:lim.never.map(findPiece).filter(Boolean).map(a=>a.id)}}
 function vLimits(){
-  head('Build limits','Rules for how a character is built. They apply whenever artifacts are chosen for you, and are never quietly ignored: if one cannot be met, you are told which.');
+  head('Build limits','Rules for how a character is built and played, everywhere in the tool. They are never quietly ignored: if one cannot be met, you are told which.');
   for(const k of Object.keys(lim.chars)){const c=C(k);if(!c)continue;const x=lim.chars[k];
     const n=(name,key,max,ph)=>field(name,el('input',{type:'number',min:0,max,value:x[key]||'',placeholder:ph,'aria-label':`${c.name}: ${name}`,style:'width:120px',onchange:e=>{const v=Math.min(max,Math.max(0,+e.target.value||0));v?x[key]=v:delete x[key];e.target.value=v||'';saveAll()}}));
     main.append(el('section',{class:'card',style:'display:grid;gap:14px'},el('div',{class:'row between'},el('h3',{class:'name'},dot(c.ele),el('span',{},c.name)),el('button',{class:'quiet',onclick:()=>{delete lim.chars[k];draw()}},'Remove limits')),
@@ -122,6 +135,7 @@ function vLimits(){
       el('div',{class:'row'},el('strong',{},'Allowed 4-piece sets'),el('div',{class:'chips'},(x.sets||[]).map(s=>el('button',{class:'chip','aria-label':'Remove '+S.sets[s],onclick:()=>{x.sets=x.sets.filter(y=>y!==s);draw()}},S.sets[s]||s,' \u00d7')),
         el('select',{'aria-label':c.name+': add an allowed set',onchange:e=>{x.sets=[...new Set([...(x.sets||[]),e.target.value])];draw()}},el('option',{value:''},x.sets?.length?'Add another':'Any'),Object.entries(S.sets).sort((a,b)=>a[1].localeCompare(b[1])).map(([s,m])=>el('option',{value:s},m))))),
       Object.entries(MAINS).map(([s,ms])=>el('div',{class:'row'},el('strong',{},SLOT[s]),el('div',{class:'chips'},ms.map(m=>{const on=x.mains?.[s]?.includes(m);return el('button',{class:'chip','aria-pressed':String(!!on),onclick:()=>{x.mains??={};x.mains[s]=on?x.mains[s].filter(y=>y!==m):[...(x.mains[s]||[]),m];draw()}},stat(m))})),x.mains?.[s]?.length?null:el('span',{class:'dim small'},'Usual main stats'))),
+      playstyle(x,c,'field','When on the field'),playstyle(x,c,'off','When supporting'),whatIf(x,c),
       el('details',{open:!!x.locks?.length},el('summary',{},'Locked artifacts'),el('div',{style:'display:grid;gap:8px;margin-top:8px'},ORDER.map(s=>{const cur=(x.locks||[]).find(p=>p.slot===s),at=cur&&findPiece(cur);
         return field(SLOT[s],el('select',{'aria-label':`${c.name}: locked ${s}`,style:'max-width:100%',onchange:e=>{x.locks=(x.locks||[]).filter(p=>p.slot!==s);const a=S.roster.pieces.find(a=>String(a.id)===e.target.value);if(a)lock(k,a);draw()}},cur&&!at?el('option',{value:'gone',selected:true},'Not in this roster any more'):null,el('option',{value:'',selected:!cur},'Not locked'),
           S.roster.pieces.filter(a=>a.slot===s).sort((a,b)=>(b.location===k)-(a.location===k)||(S.sets[a.set]||a.set).localeCompare(S.sets[b.set]||b.set)||b.level-a.level).map(a=>el('option',{value:a.id,selected:at?.id===a.id},(a.location===k?'Equipped: ':'')+pieceText(a)))))})))))}
@@ -129,7 +143,7 @@ function vLimits(){
   const gone=lim.never.filter(findPiece);
   main.append(el('section',{class:'card',style:'margin-top:16px'},el('h3',{},'Artifacts nobody may use'),gone.length?null:el('p',{class:'dim'},'None. Open \u201cArtifacts and damage\u201d on a result to add pieces here or to lock them to a character.'),
     gone.map(x=>{const a=findPiece(x);return el('div',{class:'row between',style:'padding:6px 0'},el('span',{class:'small'},`${SLOT[a.slot]}: ${pieceText(a)}`),el('button',{class:'quiet small',onclick:()=>{lim.never=lim.never.filter(y=>y!==x);draw()}},'Allow again'))})),
-   el('p',{class:'dim small'},'Energy Recharge and CRIT Rate are the values shown on a result. Bonuses that only work in combat are not counted. \u201cUse equipped artifacts\u201d ignores these limits. A weapon or set chosen for one team under Compare teams goes before the ones here.'))}
+   el('p',{class:'dim small'},'Energy Recharge and CRIT Rate are the values shown on a result. Bonuses that only work in combat are not counted. \u201cUse equipped artifacts\u201d ignores the artifact and weapon rules. \u201cAutomatic\u201d tries the built-in playstyles and keeps the best. What-if levels also count for the three teams; results that use them are marked. A weapon or set chosen for one team under Compare teams goes before the ones here.'))}
 const limitNote=ks=>{const on=ks.filter(k=>C(k)&&limitText(k));return on.length||lim.never.some(findPiece)?el('p',{class:'small'},el('strong',{},'Build limits are on: '),on.map(k=>`${C(k).name} (${limitText(k)})`).concat(lim.never.filter(findPiece).length?[`${lim.never.filter(findPiece).length} artifact(s) never used`]:[]).join('. ')+'. ',el('button',{class:'quiet small',onclick:()=>{tab='limits';draw()}},'Change')):null};
 function pieceButtons(c,a){const p=S.roster.pieces.find(x=>x.id===a.id&&x.set===a.set&&x.slot===a.slot&&x.main===a.main);if(!p)return null;const mine=lockedTo(p)===c.key,no=isNever(p),redo=e=>{saveAll();e.target.closest('.row').replaceWith(pieceButtons(c,a))};
   return el('span',{class:'row',style:'gap:6px;margin-top:4px'},el('button',{class:'quiet small','aria-pressed':String(mine),onclick:e=>{mine?unlock(p):lock(c.key,p);redo(e)}},mine?'Unlock':'Lock to '+c.name),el('button',{class:'quiet small','aria-pressed':String(no),onclick:e=>{if(no)lim.never=lim.never.filter(x=>!same(x,p));else{unlock(p);lim.never.push(snap(p))}redo(e)}},no?'Allow again':'Never use'))}
@@ -167,10 +181,60 @@ function vSettings(){
   if(window.browserApi)main.append(el('section',{class:'card'},el('p',{},'You are using the browser version. It gives the same results as the Windows version in the repository, but each simulation is about 7 times slower. Keep this tab in front while it works.')));
   const n=(name,k,min,max,help,step=1)=>field(name,el('input',{type:'number',min,max,step,value:opts[k],style:'max-width:140px',onchange:e=>{opts[k]=Math.min(max,Math.max(min,+e.target.value||0));e.target.value=opts[k];saveAll()}}),el('span',{class:'dim small',style:'color:var(--dim)'},help));
   main.append(el('section',{class:'card',style:'display:grid;gap:16px'},n('Ping (ms)','ping',0,500,'Added after every swap, skill and burst. High ping favours teams with fewer swaps.'),n('Enemy level','level',1,120,'Boss checks always use the Dire bosses\u2019 own level.'),n('Enemy resistance (%)','resist',-100,300,'10 is normal.'),n('Number of enemies','targets',1,5,''),n('Fight length (seconds)','duration',20,300,''),
-    toggle('Count the CRIT Rate from Shattering Ice (two Cryo characters, only while the enemy is affected by Cryo)','shatter'),toggle('Character quest upgrades are unlocked (for example Yae Miko, Qiqi and Cyno)','quests')),
+    toggle('Count the CRIT Rate from Shattering Ice (two Cryo characters, only while the enemy is affected by Cryo)','shatter'),toggle('Character quest upgrades are unlocked (for example Yae Miko, Qiqi and Cyno)','quests'),
+    toggle('Enemies drop a little energy (one particle every 8 to 12 seconds)','particles'),toggle('Fights begin with full energy (boss checks always begin with none, as in Stygian Onslaught)','fullEnergy'),
+    el('div',{class:'row'},el('span',{},'Do not count the 4-piece effect of'),el('div',{class:'chips'},opts.noSets.map(s=>el('button',{class:'chip','aria-label':'Count '+S.sets[s]+' again',onclick:()=>{opts.noSets=opts.noSets.filter(y=>y!==s);draw()}},S.sets[s]||s,' \u00d7')),el('select',{'aria-label':'Set whose 4-piece effect should not count',onchange:e=>{opts.noSets=[...new Set([...opts.noSets,e.target.value])];draw()}},el('option',{value:''},'Choose a set'),Object.entries(S.sets).sort((a,b)=>a[1].localeCompare(b[1])).map(([s,m])=>el('option',{value:s},m))))),
+    el('p',{class:'dim small'},'Other conditions, such as stacks and reactions, are played out in the simulation instead of being assumed, so they have no switch.')),
    el('section',{class:'card'},el('h3',{},'Rotation shorthand'),el('p',{class:'dim',style:'margin:6px 0'},'Used in the rotation box when you compare teams.'),el('p',{},el('code',{},'E'),' skill, ',el('code',{},'Eh'),' hold skill, ',el('code',{},'Q'),' burst if ready, ',el('code',{},'N3'),' three normals, ',el('code',{},'C'),' charged, ',el('code',{},'A'),' aimed, ',el('code',{},'D'),' dash, ',el('code',{},'J'),' jump, ',el('code',{},'P'),' plunge, ',el('code',{},'W30'),' wait 30 frames.'),
      el('p',{},'Put ',el('code',{},'|'),' between parts. A part starting with E or Q is skipped while it is on cooldown. Start a part with ',el('code',{},'!'),' to always play it. Example: ',el('code',{},'E | Q | ! N3 C N3 C'))),
    el('section',{class:'card'},el('h3',{},'How far to trust the numbers'),el('ul',{},el('li',{},'DPS comes from gcsim, which plays the fight hundreds of times. Use it to compare teams rather than as the exact number you will see.'),el('li',{},'Every result is the average of three fights with quicker and slower timing, so builds that need perfect timing do not win.'),el('li',{},'Artifacts are chosen for team DPS. Off-field characters are tried with both damage and support builds. Shields and healing do not count towards DPS, so near-ties can be decided by those.'),el('li',{},'Tsaritsa, Danica, Silverdawn, Torrents of Spring and Epochal Advent are not in gcsim yet. I added them from game data with estimated animation timing. Teams with them are marked as estimates.'),el('li',{},'Checked against recorded runs on mhydps.cn with equal gear, strong players land about 1.3 to 1.5 times above the simulator. Boss times were compared with real clears for Tsaritsa and Sandrone. Mavuika, Mualani, Varka, Varesa, Mizuki, Zibai, Arlecchino and Wriothesley are undervalued, so do not use their boss times.'),el('li',{},'Boss clear times are rough. Boss numbers can be edited in data/bosses.json.'))))}
+
+// ---- saved setups
+// A setup holds teams, build limits, settings and the three-team choices. Weapons are kept by name, because their numbers change with every export.
+const packTeams=ts=>ts.map(t=>({...t,members:t.members.map(({weapon,...m})=>{const w=weapon!=null&&C(m.key)?.weapons.find(w=>w.id===weapon);return w?{...m,weaponName:w.label}:m})}));
+const unpackTeams=ts=>ts.map(t=>({...t,members:t.members.map(({weaponName,...m})=>{const c=C(m.key),w=weaponName&&c&&findWeapon(c,weaponName);return w?{...m,weapon:w.id}:m})}));
+const setupNow=name=>structuredClone({v:1,name,teams:packTeams(teams),lim,opts,three,sug});
+const FIGHT=['level','resist','targets','duration','shatter','particles','fullEnergy','noSets'];
+// Only what makes sense on another account: no locked gear, no what-if levels, no account settings.
+function forOthers(x){const o={v:1,name:x.name,teams:x.teams.map(t=>({name:t.name,gear:'best',members:t.members.map(({key,carry,sets,rotation})=>({key,carry,sets,rotation}))})),lim:{chars:{},never:[]},opts:Object.fromEntries(FIGHT.map(k=>[k,x.opts[k]])),three:{mode:x.three.mode,carries:x.three.carries,exclude:[],goal:x.three.goal}};
+  for(const[k,{er,cr,sets,mains,play}]of Object.entries(x.lim.chars))if(er||cr||sets?.length||play||Object.values(mains||{}).some(m=>m.length))o.lim.chars[k]={er,cr,sets,mains,play};return o}
+// Setups from links and files are checked field by field. Nothing in them is trusted.
+function cleanSetup(x,mine=false){let dropped=0;if(!x||x.v!==1||!Array.isArray(x.teams))throw Error('This is not a setup from this tool.');
+  const str=(v,n=60)=>typeof v==='string'?v.slice(0,n):undefined,key=v=>typeof v==='string'&&/^[A-Za-z]{2,40}$/.test(v),n=(v,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):undefined,arr=(v,m=20)=>Array.isArray(v)?v.slice(0,m):[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+  const rot=v=>{if(typeof v!=='string')return;if(mine?v.length<4000:v.length<400&&/^[A-Za-z0-9 |!>#]+$/.test(v))return v;dropped++},set=v=>arr(v,8).filter(s=>S.sets[s]),tidy=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!==undefined&&!(Array.isArray(v)&&!v.length)&&!(v&&typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length)));
+  const asif=v=>tidy(Object.fromEntries(WHAT.map(([k,,m])=>[k,n(obj(v)[k],k==='cons'?0:1,m)]))),piece=p=>key(p?.set)&&SLOT[p.slot]&&str(p.main)?{set:p.set,slot:p.slot,main:p.main,level:n(p.level,0,20)??0,rarity:n(p.rarity,1,5)??5,subs:arr(p.subs,5).filter(s=>Array.isArray(s)&&typeof s[0]==='string'&&Number.isFinite(s[1])).map(s=>[s[0],s[1]])}:null;
+  const chars={};for(const[k,v]of Object.entries(obj(x.lim?.chars)).slice(0,150))if(key(k))chars[k]=tidy({er:n(v?.er,0,400),cr:n(v?.cr,0,100),sets:set(v?.sets),mains:tidy(Object.fromEntries(Object.keys(MAINS).map(s=>[s,arr(v?.mains?.[s]).filter(m=>MAINS[s].includes(m))]))),weapon:str(v?.weapon,100),locks:arr(v?.locks,5).map(piece).filter(Boolean),play:tidy({field:rot(v?.play?.field),off:rot(v?.play?.off)}),asif:asif(v?.asif)});
+  const o=obj(x.opts),b=k=>typeof o[k]==='boolean'?o[k]:undefined,t=obj(x.three),g=obj(x.sug);
+  const out={v:1,name:str(x.name)||'Setup',teams:x.teams.slice(0,30).map(t=>({name:str(t?.name)||'Team',gear:t?.gear==='equipped'?'equipped':'best',members:arr(t?.members,4).filter(m=>key(m?.key)).filter((m,i,a)=>a.findIndex(y=>y.key===m.key)===i).map(m=>tidy({key:m.key,carry:!!m.carry,sets:set(m.sets),rotation:rot(m.rotation),weaponName:str(m.weaponName,100),asif:asif(m.asif)}))})),
+    lim:{chars,never:arr(x.lim?.never,500).map(piece).filter(Boolean)},opts:tidy({ping:n(o.ping,0,500),level:n(o.level,1,120),resist:n(o.resist,-100,300),targets:n(o.targets,1,5),duration:n(o.duration,20,300),minLevel:n(o.minLevel,1,90),shatter:b('shatter'),quests:b('quests'),particles:b('particles'),fullEnergy:b('fullEnergy'),weapons:b('weapons'),sustain:b('sustain'),share:b('share')}),noSets:set(o.noSets),
+    three:{mode:t.mode==='proven'?'proven':'sim',carries:arr(t.carries).filter(key),exclude:arr(t.exclude,150).filter(key),goal:['bosses','weakest','total'].includes(t.goal)?t.goal:'bosses'},sug:{carry:key(g.carry)?g.carry:null,must:arr(g.must,3).filter(key),exclude:arr(g.exclude,150).filter(key)}};
+  out.dropped=dropped;return out}
+const droppedText=x=>x.dropped?`${x.dropped} rotation${x.dropped>1?'s':''} with raw simulator code left out for safety; the usual one is used instead. `:'';
+const saveSetup=(name,data)=>{setups=[{...data,name,saved:new Date().toISOString().slice(0,10)},...setups.filter(s=>s.name!==name)].slice(0,40);keep('setups',setups)};
+function useSetup(raw,shared){const x=cleanSetup(raw,!shared),own=k=>C(k)?.sim;saveSetup('Before loading \u201c'+x.name.replace(/^Before loading /,'').replace(/[\u201c\u201d]/g,'')+'\u201d',setupNow(''));
+  if(shared){for(const[k,v]of Object.entries(lim.chars)){const mine=Object.fromEntries(['weapon','locks'].filter(y=>v[y]).map(y=>[y,v[y]]));if(Object.keys(mine).length)x.lim.chars[k]={...x.lim.chars[k],...mine}}x.lim.never=lim.never}
+  teams=unpackTeams(x.teams);lim=x.lim;Object.assign(opts,x.opts,{noSets:x.noSets});three={...three,...x.three,carries:x.three.carries.filter(own),exclude:x.three.exclude.filter(own)};if(!shared)sug={carry:own(x.sug.carry)?x.sug.carry:null,must:x.sug.must.filter(own),exclude:x.sug.exclude.filter(own)};
+  results={compare:null,suggest:null,three:null};keep('results',results);if(!teams.length)firstTeams();if(!three.carries.length)three.carries=[...S.roster.picks];tab='compare';draw()}
+const code=x=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(x)))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+const decode=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))));
+const linkFor=x=>(window.browserApi?location.origin+location.pathname:'https://madham97.github.io/genshin-team-optimizer/web/')+'#setup='+code(forOthers(x));
+function offer(){const no=()=>{incoming=null;draw()};let x;try{x=S.roster?cleanSetup(incoming):null}catch(e){return el('section',{class:'card'},el('p',{},'The shared link could not be read. '+e.message),el('button',{onclick:no},'Close'))}
+  if(!x)return el('section',{class:'card'},el('p',{},'Somebody shared a setup with you. Load your roster below to use it with your own characters.'));
+  const keys=[...new Set(x.teams.flatMap(t=>t.members.map(m=>m.key)))],miss=keys.filter(k=>!C(k)).map(k=>k.replace(/([a-z])([A-Z])/g,'$1 $2'));
+  return el('section',{class:'card',style:'display:grid;gap:10px'},el('h3',{},`Shared setup: ${x.name}`),el('p',{},x.teams.map(t=>`${t.name}: ${t.members.map(m=>C(m.key)?.name||m.key).join(', ')||'empty'}`).join('. ')+'.'),miss.length?el('p',{},el('strong',{},'You do not have: '),miss.join(', ')+'.'):null,
+    x.dropped?el('p',{},droppedText(x)):null,
+    el('p',{class:'dim small'},'Loading it replaces your current teams, limits and fight settings. Yours are saved first under Saved setups, and your locked gear stays.'),el('div',{class:'row'},el('button',{class:'main',onclick:()=>{const y=incoming;incoming=null;useSetup(y,true)}},'Load it'),el('button',{onclick:no},'Ignore')))}
+function vSetups(){
+  head('Saved setups','A setup is your teams, build limits, settings and three-team choices. They are stored in this browser only.');
+  const name=el('input',{type:'text',placeholder:'Name','aria-label':'Setup name',maxlength:60}),msg=el('p',{class:'dim',role:'status'});
+  const file=el('input',{type:'file',accept:'.json,application/json',hidden:true,onchange:async e=>{try{const x=cleanSetup(JSON.parse(await e.target.files[0].text()));saveSetup(x.name,{...x,opts:{...x.opts,noSets:x.noSets}});const n=droppedText(x);draw();if(n)$('main [role=status]').textContent=n}catch(x){msg.textContent=x instanceof SyntaxError?'That file is not a saved setup.':x.message}}});
+  main.append(el('section',{class:'card',style:'display:grid;gap:10px'},el('div',{class:'row'},name,el('button',{class:'main',onclick:()=>{const n=name.value.trim()||'Setup '+(setups.length+1);saveSetup(n,setupNow(n));draw()}},'Save what I have now'),el('button',{onclick:()=>file.click()},'Open a setup file'),file),msg));
+  setups.forEach(s=>{const out=el('div');main.append(el('section',{class:'card'},el('div',{class:'row between'},el('div',{},el('h3',{},s.name),el('p',{class:'dim small'},`${s.saved||''}: ${s.teams.map(t=>t.name).join(', ')}`)),
+    el('div',{class:'row'},el('button',{onclick:()=>useSetup(s)},'Load'),el('button',{onclick:async()=>{const l=linkFor(s);let ok=false;try{await navigator.clipboard.writeText(l);ok=true}catch{}
+        out.replaceChildren(el('p',{class:'small',style:'margin:8px 0 4px'},(ok?'Link copied. ':'Copy this link. ')+'It holds teams, limits, playstyles and fight settings. Your roster, locked gear and what-if levels are not in it.'),el('input',{type:'text',readonly:true,value:l,'aria-label':'Link to share',style:'width:100%',onfocus:e=>e.target.select()}))}},'Share a link'),
+      el('button',{onclick:()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify({...s,v:1})],{type:'application/json'})),download:'setup-'+s.name.replace(/[^\w-]+/g,'-')+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}},'Save as file'),
+      el('button',{class:'quiet',onclick:()=>{setups=setups.filter(x=>x!==s);keep('setups',setups);draw()}},'Delete'))),out))});
+  if(!setups.length)main.append(el('p',{class:'dim'},'Nothing saved yet.'))}
 
 // ---- results
 const COL=['#4f7be0','#d98032','#3f9c74','#a765c4'];
@@ -179,12 +243,12 @@ function show(k){const o=$('#out');if(!o)return;const r=results[k];o.replaceChil
   o.append(el('h2',{},'Results'),el('p',{class:'lead'},`${r.seconds?`${num(r.sims)} setups simulated in ${r.seconds} seconds.`:''}`));
   if(ts.length>1)o.append(el('section',{class:'card'},ts.map(t=>el('div',{class:'rank'},el('span',{},t.name),el('div',{class:'track',role:'img','aria-label':t.chars.map(c=>c.name+' '+num(c.dps)).join(', ')},[...t.chars].sort((a,b)=>b.dps-a.dps).map((c,i)=>el('i',{style:`width:${c.dps/top*100}%;background:${COL[i]}`,title:`${c.name}: ${num(c.dps)}`}))),el('strong',{class:'num'},num(t.dps))))));
   ts.forEach(t=>o.append(card(t,k)))}
-function card(t,k){const rk=[...t.chars].sort((a,b)=>b.dps-a.dps);return el('section',{class:'card'},el('div',{class:'row between'},el('div',{},el('h3',{},t.name),el('div',{class:'row',style:'margin-top:4px'},el('span',{class:'dps'},num(t.dps)),el('span',{class:'dim'},'team DPS'),t.low?el('span',{class:'dim small',title:'The lowest of three simulated timings, from quick to slow play'},`at least ${num(t.low)} with slower timing`):null,t.estimate?el('span',{class:'tag mid',title:'Uses characters or gear that gcsim does not have yet'},'Estimate'):el('span',{class:'tag'},'Full simulation'),t.sustain?null:el('span',{class:'tag bad'},'No healer or shield'),trustTag(C(t.chars.find(c=>c.carry)?.key)))),
-    k==='compare'?null:el('button',{onclick:()=>{teams.push({name:t.name,gear:'best',members:t.chars.map(c=>({key:c.key,carry:c.carry,weapon:c.weapon?.id}))});tab='compare';draw()}},'Add to compare')),
+function card(t,k){const rk=[...t.chars].sort((a,b)=>b.dps-a.dps);return el('section',{class:'card'},el('div',{class:'row between'},el('div',{},el('h3',{},t.name),el('div',{class:'row',style:'margin-top:4px'},el('span',{class:'dps'},num(t.dps)),el('span',{class:'dim'},'team DPS'),t.low?el('span',{class:'dim small',title:'The lowest of three simulated timings, from quick to slow play'},`at least ${num(t.low)} with slower timing`):null,t.estimate?el('span',{class:'tag mid',title:'Uses characters or gear that gcsim does not have yet'},'Estimate'):el('span',{class:'tag'},'Full simulation'),t.sustain?null:el('span',{class:'tag bad'},'No healer or shield'),trustTag(C(t.chars.find(c=>c.carry)?.key)),t.chars.some(c=>c.whatIf)?el('span',{class:'tag mid',title:t.chars.filter(c=>c.whatIf).map(c=>`${c.name}: ${c.whatIf}`).join('. ')},'What if'):null)),
+    k==='compare'?null:el('button',{onclick:()=>{teams.push({name:t.name,gear:'best',members:t.chars.map(c=>({key:c.key,carry:c.carry,weapon:c.weapon?.id,...(t.spec?.find(m=>m.key===c.key)?.asif&&Object.keys(t.spec.find(m=>m.key===c.key).asif).length?{asif:t.spec.find(m=>m.key===c.key).asif}:{})}))});tab='compare';draw()}},'Add to compare')),
    t.recorded?.length?el('p',{class:'small',style:'margin-top:8px'},el('strong',{},'Record runs with these four: '),t.recorded.map(x=>`${num(x.dps)} (${x.cons})`).slice(0,3).join('; ')+'. Strong players reach about 1.3 to 1.5 times the simulated number.'):null,
    t.gaps?.length?el('p',{class:'small',style:'margin-top:8px'},'Compared to the recorded clear: '+t.gaps.join('. ')+'.'):null,
    el('div',{class:'members'},t.chars.map(c=>el('div',{class:'mem',style:`border-color:${COL[rk.indexOf(c)]}`},el('div',{class:'row between',style:'flex-wrap:nowrap'},el('span',{class:'name'},dot(c.ele),el('span',{title:c.name},c.name)),el('span',{class:'num'},num(c.dps))),
-     el('p',{class:'small'},c.sets),el('p',{class:'dim small'},c.weapon?`${c.weapon.name} R${c.weapon.refine}`:'No weapon'),
+     c.whatIf?el('p',{class:'small'},el('strong',{},'What if: '),c.whatIf):null,el('p',{class:'small'},c.sets),el('p',{class:'dim small'},c.weapon?`${c.weapon.name} R${c.weapon.refine}`:'No weapon'),
      el('p',{class:'small'},`CRIT ${pct(c.stats.critRate_)} / ${pct(c.stats.critDMG_)}, ER ${pct(c.stats.enerRech_)}`+(c.stats.eleMas>40?`, EM ${num(c.stats.eleMas)}`:'')),c.limits?el('p',{class:'small'},el('span',{class:'tag good',title:c.limits},'Limits met')):null,
      el('p',{class:'small'},el('span',{class:'dim'},c.carry?'On field ':'Rotation '),el('code',{},c.rotation.includes('`')?'Custom script':c.rotation)),
      el('details',{},el('summary',{},'Artifacts and damage'),el('ul',{},[...c.artifacts].sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot)).map(a=>el('li',{},el('strong',{},`${SLOT[a.slot]}: ${stat(a.main)}`),el('br'),a.setName,el('br'),el('span',{class:'dim'},a.subs.map(([k,v])=>`${stat(k)} ${v}`).join(', ')),a.location&&a.location!==c.key?el('span',{class:'dim'},el('br'),'Now on '+(C(a.location)?.name||a.location)):null,pieceButtons(c,a))),
@@ -200,4 +264,6 @@ async function run(kind,p,key){key=key||kind;results[key]=null;saveAll();
     if(j.done){jobId=null;results[key]=j.error?{fail:j.error}:j.result;if(!j.error)keep('results',results);$('#job').hidden=true;draw();$('#out')?.scrollIntoView({block:'start'});break}
     await new Promise(r=>setTimeout(r,400))}}
 $('#stop').onclick=()=>api('/api/stop',{});
+function readLink(){const m=location.hash.match(/^#setup=([\w-]+)$/);if(!m)return;try{incoming=decode(m[1])??{}}catch{incoming={}}history.replaceState(null,'',location.pathname+location.search);if(S)draw()}
+readLink();addEventListener('hashchange',readLink);
 api('/api/state').then(s=>{S=s;if(S.roster)fitRoster();draw()}).catch(e=>main.replaceChildren(el('p',{},e.message)));

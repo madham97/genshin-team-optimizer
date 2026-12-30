@@ -40,6 +40,12 @@ Artifacts at level 16 and higher are used, or lower ones too if your account has
 
 Under Build limits you can set rules per character: lowest Energy Recharge and CRIT Rate, allowed 4-piece sets and main stats, a locked weapon and locked artifacts. You can also mark artifacts nobody may use. The limits are firm. If one cannot be met, you are told which and how far your artifacts reach.
 
+You can also choose how a character is played, and try what-if levels, constellations and talents. Results that use a what-if are marked.
+
+## Saved setups
+
+Under Saved setups you can keep teams, limits and settings, save them as a file, or share a link. A shared link holds teams, limits, playstyles and fight settings. It does not hold your roster, locked gear or what-if levels. Raw simulator code in a link is left out.
+
 ## Things you can edit
 
 | File | What |
