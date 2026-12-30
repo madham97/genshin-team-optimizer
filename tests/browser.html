@@ -11,7 +11,8 @@ const load=async roster=>{await until('the import box',()=>{if(btn('Three teams'
 const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
 (async()=>{try{
   localStorage.clear();const roster=await(await fetch('accounts/newer.json')).json();
-  await open();await load(roster);await ok('the page starts and loads a roster');
+  await open();await until('the example button',()=>btn('Try a made-up account'));btn('Try a made-up account').click();await until('the example',()=>btn('Build three teams'));await ok('the example account loads');
+  await load(roster);await ok('the page starts and loads a roster');
 
   const tabs=qa('#tabs button').map(b=>b.textContent.trim());
   for(const t of tabs){btn(t).click();await nap(150);if(!q('#main').textContent.trim())await bad('the tab '+t+' is empty');if(raw())await bad(`the tab ${t} shows "${raw()[0]}"`)}
@@ -31,6 +32,10 @@ const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
   if(q('#out .error'))throw Error('building three teams failed: '+q('#out .error').textContent);
   if(raw())await bad(`the plan shows "${raw()[0]}"`);
   await(qa('#out .boss').length>=3?ok:bad)('building three teams gives '+qa('#out .boss').length+' boss predictions');
+
+  const steps=qa('#out .play li').map(x=>x.textContent);
+  await(steps.length>=12&&!steps.some(x=>/\b(E|Q|N\d)\b/.test(x))?ok:bad)('how to play is in words for '+steps.length+' steps');
+  const tick=q('#out .tick input');if(tick){tick.click();await nap(50);const was=tick.checked;btn('Compare teams').click();await nap(100);btn('Three teams').click();await nap(150);await(was&&q('#out .tick input').checked?ok:bad)('ticks on the list of what to equip are remembered')}
 
   // Setups from strangers: harmful parts must go, good parts must stay
   const w=W(),x=w.cleanSetup({v:1,name:'<img src=x onerror=alert(1)>',teams:[{name:'A',members:[{key:'Mavuika',carry:true,rotation:'`mavuika attack;`'},{key:'../x'},{key:'Bennett',rotation:'E | Q'}]}],lim:{chars:{Mavuika:{er:99999,play:{field:'#1'}}}},opts:{ping:1e9}}),j=JSON.stringify(x);

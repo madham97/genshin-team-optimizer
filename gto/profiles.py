@@ -156,9 +156,12 @@ SUSTAIN = set('Alyosha Baizhu Barbara Bennett Charlotte Chevreuse Citlali Dahlia
 
 # Names for playstyles that are scripts rather than shorthand
 STYLE_NAMES = {
-    'Anastasya': ['Normals until the seal breaks, Doom, 15 normals', 'Normals until the seal breaks, Doom, 20 normals', '3 normals and a dash until the seal breaks, Doom, then 5 more times', 'Up to 10 normals while waiting for the burst, break the seal, Doom, 15 normals', 'Up to 20 normals while waiting for the burst, break the seal, Doom, 15 normals'],
+    'Anastasya': ['Hold skill, burst, normals until the seal breaks, Doom, 15 normals', 'Hold skill, burst, normals until the seal breaks, Doom, 20 normals',
+                  'Hold skill, burst, 3 normals and a dash until the seal breaks, Doom, then 3 normals and a dash 5 times',
+                  'Hold skill, up to 10 normals until the burst is ready, burst, normals until the seal breaks, Doom, 15 normals',
+                  'Hold skill, up to 20 normals until the burst is ready, burst, normals until the seal breaks, Doom, 15 normals'],
     'Mualani': ['Skill, 3 bites at full momentum, leave the skill, burst', 'Burst, skill, 3 bites at full momentum'],
-    'Varka': ['Skill, then 2 normals and a charged attack in turn, with skills between', 'The same, then burst'],
+    'Varka': ['Skill, then 2 normals and a charged attack in turn, with skills between', 'Skill, then 2 normals and a charged attack in turn, with skills between, then burst'],
     'Varesa': ['Skill or charged attack, then plunge, 6 times; special burst when ready', 'Skill or charged attack, then plunge, 4 times; special burst when ready'],
     'Wriothesley': ['Skill, 5 normals and a charged attack twice, burst', 'Skill, 5 normals 3 times, burst'],
     'YumemizukiMizuki': ['Skill, float with the burst inside, 1 normal', 'Skill, float 4 seconds, burst, 3 normals'],

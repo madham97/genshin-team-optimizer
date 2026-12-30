@@ -27,7 +27,7 @@ for page in ('index.html', 'web/index.html'):
     for x in re.findall(r'(?:src|href)="([^"#?:]+)"', read(page)):
         if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(page), x))):
             bad.append(f'{page} points to {x}, which does not exist')
-for f in ('web/simworker.js', 'web/backend.js', 'engine/web/sim.wasm.gz', 'engine/web/wasm_exec.js', 'engine/teamengine.exe', 'engine/source/changes.patch', '.nojekyll'):
+for f in ('web/simworker.js', 'web/backend.js', 'web/example.json', 'engine/web/sim.wasm.gz', 'engine/web/wasm_exec.js', 'engine/teamengine.exe', 'engine/source/changes.patch', '.nojekyll'):
     if not os.path.exists(f):
         bad.append(f + ' is missing')
 

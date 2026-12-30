@@ -163,7 +163,15 @@ Run `python tests/run.py` before every merge. It needs Git, and Chrome or Edge, 
 - `plans.py`: plans for the made-up accounts in `tests/accounts`, with a pretend simulator that always answers the same. Any difference comes from code or data. `tests/expected.json` holds the plans; after an intended change run `python tests/run.py --only plans --accept`. It also checks the rules: nothing used twice, limits kept, no repeated team set. A plan that breaks a rule is never saved.
 - `sims.py`: every built-in rotation in the real simulator (Windows).
 - `browser.py`: loads a roster in the real page, opens every tab, compares a team, builds three teams, checks shared setups, and compares the web simulator with the Windows one.
-- They do not judge whether numbers are realistic, and do not cover phones or other browsers. Twelve deliberate faults were tried; all are caught.
+- They do not judge whether numbers are realistic, and only use Chrome or Edge. Twelve deliberate faults were tried; all are caught.
+
+### The page (30 December 2026)
+
+- The answer comes first: `planSummary` and `clock` in `web/app.js` show each boss's time against the limit. DPS is secondary.
+- `playOrder` lists the steps in words. `inWords` translates shorthand; scripts need a full instruction in `STYLE_NAMES`, starting with the first button, because players follow it literally.
+- `toEquip` lists pieces and weapons that must change hands, with ticks kept in `localStorage.moved` until a newer export is loaded.
+- `web/example.json` is the made-up account behind “Try a made-up account” (browser version only, so it can never replace a roster on disk).
+- The page is meant for computers. The owner does not want phone work.
 
 Planned next: faster plans and a season update routine (stage 4).
 
@@ -172,7 +180,6 @@ Planned next: faster plans and a season update routine (stage 4).
 1. `data/clears.json` misses many clears that stygian.moe has, including the Tsaritsa team above, so the page does not mark it as recorded.
 2. Shellspinner is still the tightest fight.
 3. Find out why Arlecchino with Citlali is so low, and why Mavuika, Mualani, Varka, Mizuki and Wriothesley still are.
-4. Optional: a "gear to swap" checklist showing which pieces to move from whom.
 
 ## Tools
 
