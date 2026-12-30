@@ -60,7 +60,7 @@ Under Saved setups you can keep teams, limits and settings, save them as a file,
 
 ## Building the simulator
 
-`engine/source/changes.patch` holds every change to [gcsim](https://github.com/genshinsim/gcsim) commit f9fe5f2. Apply it to a checkout with `git apply`, then:
+`engine/source/changes.patch` holds every change to [gcsim](https://github.com/genshinsim/gcsim) commit f5fcd806 (30 December 2026). Apply it to a checkout with `git apply`, then:
 
 ```
 go build -o teamengine.exe ./cmd/teamengine

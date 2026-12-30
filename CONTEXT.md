@@ -44,7 +44,7 @@ What matters is the best result **for the team**, and that all three fights are 
 | `data/clears.json` | Recorded clears |
 | `data/benchmarks.json` | Record DPS runs and per-line-up corrections |
 | `data/game.json` | Generated character, weapon and set data |
-| `engine/source/changes.patch` | All changes to gcsim commit `f9fe5f2` |
+| `engine/source/changes.patch` | All changes to gcsim commit `f5fcd806` |
 | `tools/` | Development scripts, see below |
 
 Live page: https://madham97.github.io/genshin-team-optimizer/ (GitHub Pages, branch `main`, root folder, deploys on push).
@@ -130,9 +130,9 @@ Shellspinner is tight: with 10% less damage it needs a fourth damage window and 
 - New rotation: skill, supports, burst, then five normals and a sprint until the burst ends. Against the old one, team DPS rose 41 to 47% in two full tests with made-up gear.
 - `OPTIONAL` in `profiles.py` holds playstyles that are offered but never tried automatically (her held charged attack, 8 to 9% more in one test).
 - She is still 2 to 3 times slower than three timed clears, with strong gear and any rotation tried. No game buff was found (wiki change history). Untested idea: players save her burst for the moments a boss is vulnerable, which the boss model does not count.
-- gcsim fixed talent levels after our commit `f9fe5f2` (pull request 3322): Mavuika's bike normals must use the skill level, not the normal attack level. Update the fork to get it.
+- The gcsim fork was updated from `f9fe5f2` to `f5fcd806` the same day. Mavuika's bike normals now use the skill level (pull request 3322): +7.7% for a Mavuika with normal attack 6 and skill 10. Seven teams without her moved by about 0.5% or less.
 
-Planned next: update the gcsim fork, better rotations for Mualani, Varka and Mizuki (stage 3), a season update routine and automatic tests (stage 4).
+Planned next: better rotations for Mualani, Varka and Mizuki (stage 3), a season update routine and automatic tests (stage 4).
 
 ## Next steps
 

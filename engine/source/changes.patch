@@ -1,6 +1,6 @@
 diff --git a/cmd/teamengine/main.go b/cmd/teamengine/main.go
 new file mode 100644
-index 0000000..60ce2c1
+index 00000000..60ce2c17
 --- /dev/null
 +++ b/cmd/teamengine/main.go
 @@ -0,0 +1,61 @@
@@ -67,7 +67,7 @@ index 0000000..60ce2c1
 +}
 diff --git a/cmd/teamwasm/main.go b/cmd/teamwasm/main.go
 new file mode 100644
-index 0000000..fbe61d5
+index 00000000..fbe61d56
 --- /dev/null
 +++ b/cmd/teamwasm/main.go
 @@ -0,0 +1,33 @@
@@ -104,39 +104,9 @@ index 0000000..fbe61d5
 +	js.Global().Call("teamReady")
 +	select {}
 +}
-diff --git a/go.mod b/go.mod
-index 169f2fe..994e984 100644
---- a/go.mod
-+++ b/go.mod
-@@ -74,3 +74,25 @@ require (
- )
- 
- replace github.com/imdario/mergo => github.com/imdario/mergo v0.3.16
-+
-+replace go.uber.org/zap => github.com/uber-go/zap v1.26.0
-+
-+replace go.uber.org/multierr => github.com/uber-go/multierr v1.11.0
-+
-+replace google.golang.org/protobuf => github.com/protocolbuffers/protobuf-go v1.36.12
-+
-+replace golang.org/x/tools => github.com/golang/tools v0.44.0
-+
-+replace golang.org/x/crypto => github.com/golang/crypto v0.50.0
-+
-+replace golang.org/x/mod => github.com/golang/mod v0.35.0
-+
-+replace golang.org/x/sync => github.com/golang/sync v0.20.0
-+
-+replace golang.org/x/sys => github.com/golang/sys v0.43.0
-+
-+replace golang.org/x/term => github.com/golang/term v0.42.0
-+
-+replace golang.org/x/text => github.com/golang/text v0.36.0
-+
-+replace golang.org/x/time => github.com/golang/time v0.3.0
 diff --git a/internal/artifacts/epochaladvent/epochaladvent.go b/internal/artifacts/epochaladvent/epochaladvent.go
 new file mode 100644
-index 0000000..0d33509
+index 00000000..0d33509a
 --- /dev/null
 +++ b/internal/artifacts/epochaladvent/epochaladvent.go
 @@ -0,0 +1,61 @@
@@ -203,7 +173,7 @@ index 0000000..0d33509
 +}
 diff --git a/internal/characters/anastasya/anastasya.go b/internal/characters/anastasya/anastasya.go
 new file mode 100644
-index 0000000..3eca9c9
+index 00000000..3eca9c94
 --- /dev/null
 +++ b/internal/characters/anastasya/anastasya.go
 @@ -0,0 +1,429 @@
@@ -638,7 +608,7 @@ index 0000000..3eca9c9
 +}
 diff --git a/internal/characters/anastasya/talents.go b/internal/characters/anastasya/talents.go
 new file mode 100644
-index 0000000..5920959
+index 00000000..59209595
 --- /dev/null
 +++ b/internal/characters/anastasya/talents.go
 @@ -0,0 +1,25 @@
@@ -669,7 +639,7 @@ index 0000000..5920959
 +)
 diff --git a/internal/characters/danica/danica.go b/internal/characters/danica/danica.go
 new file mode 100644
-index 0000000..4e7ea8e
+index 00000000..4e7ea8e8
 --- /dev/null
 +++ b/internal/characters/danica/danica.go
 @@ -0,0 +1,279 @@
@@ -954,7 +924,7 @@ index 0000000..4e7ea8e
 +}
 diff --git a/internal/characters/danica/talents.go b/internal/characters/danica/talents.go
 new file mode 100644
-index 0000000..c1ac270
+index 00000000..c1ac2702
 --- /dev/null
 +++ b/internal/characters/danica/talents.go
 @@ -0,0 +1,20 @@
@@ -980,7 +950,7 @@ index 0000000..c1ac270
 +)
 diff --git a/internal/weapons/bow/silverdawn/silverdawn.go b/internal/weapons/bow/silverdawn/silverdawn.go
 new file mode 100644
-index 0000000..b350df3
+index 00000000..b350df38
 --- /dev/null
 +++ b/internal/weapons/bow/silverdawn/silverdawn.go
 @@ -0,0 +1,66 @@
@@ -1052,7 +1022,7 @@ index 0000000..b350df3
 +}
 diff --git a/internal/weapons/claymore/torrentsofspring/torrentsofspring.go b/internal/weapons/claymore/torrentsofspring/torrentsofspring.go
 new file mode 100644
-index 0000000..506f83c
+index 00000000..506f83c3
 --- /dev/null
 +++ b/internal/weapons/claymore/torrentsofspring/torrentsofspring.go
 @@ -0,0 +1,59 @@
@@ -1116,7 +1086,7 @@ index 0000000..506f83c
 +	return &Weapon{}, nil
 +}
 diff --git a/pkg/catalog/artifact.dm.go b/pkg/catalog/artifact.dm.go
-index f8ed862..0ad5242 100644
+index f8ed8622..0ad52426 100644
 --- a/pkg/catalog/artifact.dm.go
 +++ b/pkg/catalog/artifact.dm.go
 @@ -152,6 +152,7 @@ var ArtifactMap = map[keys.Set]*model.ArtifactData{
@@ -1128,7 +1098,7 @@ index f8ed862..0ad5242 100644
  		SetId:     15046,
  		TextMapId: 1086878883,
 diff --git a/pkg/catalog/character.dm.go b/pkg/catalog/character.dm.go
-index d48463a..cf72087 100644
+index d48463a9..cf72087c 100644
 --- a/pkg/catalog/character.dm.go
 +++ b/pkg/catalog/character.dm.go
 @@ -13688,6 +13688,96 @@ var CharacterMap = map[keys.Char]*model.AvatarData{
@@ -1229,7 +1199,7 @@ index d48463a..cf72087 100644
  		Id:          10000150,
  		SubId:       15001,
 diff --git a/pkg/catalog/weapon.dm.go b/pkg/catalog/weapon.dm.go
-index a848a6f..760ec75 100644
+index a848a6f2..760ec754 100644
 --- a/pkg/catalog/weapon.dm.go
 +++ b/pkg/catalog/weapon.dm.go
 @@ -15001,6 +15001,60 @@ var WeaponMap = map[keys.Weapon]*model.WeaponData{
@@ -1294,7 +1264,7 @@ index a848a6f..760ec75 100644
  		Id:          15501,
  		Key:         "skywardharp",
 diff --git a/pkg/core/keys/artifact.dm.go b/pkg/core/keys/artifact.dm.go
-index 07210d2..aaf60c5 100644
+index 07210d26..aaf60c5a 100644
 --- a/pkg/core/keys/artifact.dm.go
 +++ b/pkg/core/keys/artifact.dm.go
 @@ -56,6 +56,7 @@ const (
@@ -1322,7 +1292,7 @@ index 07210d2..aaf60c5 100644
  	EmblemOfSeveredFate,
  	FinaleOfTheDeepGalleries,
 diff --git a/pkg/core/keys/character.dm.go b/pkg/core/keys/character.dm.go
-index 2de2b88..a7b34fd 100644
+index 2de2b887..a7b34fd8 100644
 --- a/pkg/core/keys/character.dm.go
 +++ b/pkg/core/keys/character.dm.go
 @@ -134,6 +134,8 @@ const (
@@ -1353,7 +1323,7 @@ index 2de2b88..a7b34fd 100644
  	Prune,
  	Qiqi,
 diff --git a/pkg/core/keys/weapon.dm.go b/pkg/core/keys/weapon.dm.go
-index 5121af0..d03d5ae 100644
+index 5121af06..d03d5ae0 100644
 --- a/pkg/core/keys/weapon.dm.go
 +++ b/pkg/core/keys/weapon.dm.go
 @@ -234,6 +234,8 @@ const (
@@ -1384,7 +1354,7 @@ index 5121af0..d03d5ae 100644
  	SkywardSpine,
  	Slingshot,
 diff --git a/pkg/shortcut/artifact.dm.go b/pkg/shortcut/artifact.dm.go
-index 3958da2..96f0636 100644
+index 3958da2e..96f0636d 100644
 --- a/pkg/shortcut/artifact.dm.go
 +++ b/pkg/shortcut/artifact.dm.go
 @@ -39,6 +39,7 @@ var SetNameToKey = map[string]keys.Set{
@@ -1396,7 +1366,7 @@ index 3958da2..96f0636 100644
  	"deepshadow":                         keys.DisenchantmentInDeepShadow,
  	"disenchantment":                     keys.DisenchantmentInDeepShadow,
 diff --git a/pkg/shortcut/character.dm.go b/pkg/shortcut/character.dm.go
-index 95699d0..7fe23ef 100644
+index 95699d0a..7fe23ef8 100644
 --- a/pkg/shortcut/character.dm.go
 +++ b/pkg/shortcut/character.dm.go
 @@ -134,6 +134,8 @@ var CharNameToKey = map[string]keys.Char{
@@ -1409,7 +1379,7 @@ index 95699d0..7fe23ef 100644
  	"ororon":                  keys.Ororon,
  	"olorun":                  keys.Ororon,
 diff --git a/pkg/shortcut/weapon.dm.go b/pkg/shortcut/weapon.dm.go
-index 22c0560..4660197 100644
+index 22c05606..4660197d 100644
 --- a/pkg/shortcut/weapon.dm.go
 +++ b/pkg/shortcut/weapon.dm.go
 @@ -335,6 +335,8 @@ var WeaponNameToKey = map[string]keys.Weapon{
@@ -1422,7 +1392,7 @@ index 22c0560..4660197 100644
  	"harp":                            keys.SkywardHarp,
  	"skywardpride":                    keys.SkywardPride,
 diff --git a/pkg/simulation/imports.artifact.dm.go b/pkg/simulation/imports.artifact.dm.go
-index 6f88f09..7073927 100644
+index 6f88f096..70739276 100644
 --- a/pkg/simulation/imports.artifact.dm.go
 +++ b/pkg/simulation/imports.artifact.dm.go
 @@ -19,6 +19,7 @@ import (
@@ -1434,7 +1404,7 @@ index 6f88f09..7073927 100644
  	_ "github.com/genshinsim/gcsim/internal/artifacts/finaleofthedeepgalleries"
  	_ "github.com/genshinsim/gcsim/internal/artifacts/flowerofparadiselost"
 diff --git a/pkg/simulation/imports.character.dm.go b/pkg/simulation/imports.character.dm.go
-index 11aabf4..7e9a532 100644
+index 11aabf4a..7e9a5324 100644
 --- a/pkg/simulation/imports.character.dm.go
 +++ b/pkg/simulation/imports.character.dm.go
 @@ -9,6 +9,7 @@ import (
@@ -1454,7 +1424,7 @@ index 11aabf4..7e9a532 100644
  	_ "github.com/genshinsim/gcsim/internal/characters/diluc"
  	_ "github.com/genshinsim/gcsim/internal/characters/diona"
 diff --git a/pkg/simulation/imports.weapon.dm.go b/pkg/simulation/imports.weapon.dm.go
-index 05dae33..32899df 100644
+index 05dae334..32899dfd 100644
 --- a/pkg/simulation/imports.weapon.dm.go
 +++ b/pkg/simulation/imports.weapon.dm.go
 @@ -44,6 +44,7 @@ import (
@@ -1474,7 +1444,7 @@ index 05dae33..32899df 100644
  	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/unforged"
  	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/verdict"
 diff --git a/pkg/simulation/setup.go b/pkg/simulation/setup.go
-index 95beccd..aa73951 100644
+index 95beccd9..aa73951f 100644
 --- a/pkg/simulation/setup.go
 +++ b/pkg/simulation/setup.go
 @@ -146,7 +146,7 @@ func SetupResonance(s *core.Core) {
@@ -1504,7 +1474,7 @@ index 95beccd..aa73951 100644
 +var ShatterCR = 0.15
 diff --git a/pkg/teamengine/teamengine.go b/pkg/teamengine/teamengine.go
 new file mode 100644
-index 0000000..f4e0a70
+index 00000000..f4e0a708
 --- /dev/null
 +++ b/pkg/teamengine/teamengine.go
 @@ -0,0 +1,81 @@
