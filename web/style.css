@@ -18,7 +18,7 @@ main{max-width:1240px;margin:0 auto;padding:24px}
 @media(max-width:900px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.slots{grid-template-columns:1fr}main{padding:16px}}
 .slot{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .slot.empty{border-style:dashed;justify-content:center;min-height:110px;padding:0}.slot.empty button{height:100%;border:0;background:none;color:var(--dim);width:100%}
-.slot select,.slot input[type=text]{width:100%}select,input[type=search],input[type=number],.slot input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+.slot select,.slot input[type=text]{width:100%}select,input[type=search],input[type=number],input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
 .name{font-weight:600;display:flex;align-items:center;gap:7px;min-width:0}.name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
 .pyro{background:#e8603c}.hydro{background:#3a8ee6}.cryo{background:#8fd6ea}.electro{background:#9b6be0}.anemo{background:#58c7a4}.geo{background:#e0ad38}.dendro{background:#7fb53a}
