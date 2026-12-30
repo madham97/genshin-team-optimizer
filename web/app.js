@@ -10,17 +10,18 @@ const SLOT={flower:'Flower',plume:'Plume',sands:'Sands',goblet:'Goblet',circlet:
 const ORDER=Object.keys(SLOT);
 let teams=load('teams',null), opts=Object.assign({ping:80,level:100,resist:10,targets:1,duration:100,shatter:true,quests:true,weapons:false,minLevel:80,sustain:true},load('opts',{}));
 let sug=load('sug',{carry:null,must:[],exclude:[]}), three=Object.assign({mode:'sim',carries:[],exclude:[],goal:'bosses'},load('three',{})), results=load('results',{compare:null,suggest:null,three:null}), proven=null;
-const saveAll=()=>{keep('teams',teams);keep('opts',opts);keep('sug',sug);keep('three',three)};
+let lim=Object.assign({chars:{},never:[]},load('lim',{}));      // build limits: {character: {er, cr, sets, mains, weapon, locks}} and pieces nobody may use
+const saveAll=()=>{keep('lim',lim);keep('teams',teams);keep('opts',opts);keep('sug',sug);keep('three',three)};
 const C=k=>S.roster.chars.find(c=>c.key===k);
 async function api(p,b){if(window.browserApi)return window.browserApi(p,b);const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw Error(j.error||'Something went wrong');return j}
 
-const TABS=[['three','Three teams'],['compare','Compare teams'],['suggest','Find teammates'],['proven','Proven clears'],['settings','Settings']];
+const TABS=[['three','Three teams'],['compare','Compare teams'],['suggest','Find teammates'],['limits','Build limits'],['proven','Proven clears'],['settings','Settings']];
 function draw(){
   $('#tabs').replaceChildren(...(S.roster?TABS.map(([k,n])=>el('button',{role:'tab','aria-selected':String(tab===k),onclick:()=>{tab=k;draw()}},n)):[]));
   $('#rosterBtn').textContent=S.roster?`${S.roster.chars.length} characters, ${S.roster.artifacts} usable artifacts`:'';
   $('#rosterBtn').onclick=()=>{tab='roster';draw()};
   main.replaceChildren();
-  ({three:vThree,compare:vCompare,suggest:vSuggest,proven:vProven,settings:vSettings,roster:vRoster})[S.roster?tab:'roster']();
+  ({three:vThree,compare:vCompare,suggest:vSuggest,limits:vLimits,proven:vProven,settings:vSettings,roster:vRoster})[S.roster?tab:'roster']();
   saveAll();
 }
 const head=(t,p)=>main.append(el('h2',{},t),el('p',{class:'lead'},p));
@@ -41,7 +42,7 @@ function vRoster(){
 function firstTeams(){teams=S.roster.starters.map(t=>({name:t.name,gear:'best',members:t.members.map((k,i)=>({key:k,carry:i===0}))}));if(!teams.length)teams=[{name:'Team 1',gear:'best',members:[]}]}
 // A newer export of the same account keeps every choice. Another account starts fresh instead of asking for characters it does not have.
 function fitRoster(before=[]){const own=k=>C(k)?.sim,r=S.roster;
-  if(before.some(k=>!C(k))||!three.carries.every(own)){three.carries=[];three.exclude=[];Object.assign(sug,{carry:null,must:[],exclude:[]});teams=null;opts.minLevel=r.minLevel;results={compare:null,suggest:null,three:null};keep('results',results)}
+  if(before.some(k=>!C(k))||!three.carries.every(own)){three.carries=[];three.exclude=[];Object.assign(sug,{carry:null,must:[],exclude:[]});teams=null;lim={chars:{},never:[]};opts.minLevel=r.minLevel;results={compare:null,suggest:null,three:null};keep('results',results)}
   if(!teams?.length)firstTeams();
   if(!three.carries.length||three.carries.length<3&&r.picks.length>2)three.carries=[...r.picks];
   if(r.chars.filter(c=>c.sim&&c.level>=opts.minLevel).length<16)opts.minLevel=Math.min(opts.minLevel,r.minLevel)}
@@ -73,7 +74,7 @@ function vCompare(){
     el('div',{class:'row'},el('select',{'aria-label':'Artifacts',onchange:e=>{t.gear=e.target.value;saveAll()}},el('option',{value:'best',selected:t.gear!=='equipped'},'Find the best artifacts'),el('option',{value:'equipped',selected:t.gear==='equipped'},'Use equipped artifacts')),
       el('button',{class:'quiet',onclick:()=>{teams.splice(n+1,0,{...structuredClone(t),name:t.name+' copy'});draw()}},'Duplicate'),el('button',{class:'quiet',onclick:()=>{teams.splice(n,1);draw()}},'Delete'))),
     el('div',{class:'slots'},[0,1,2,3].map(i=>slot(t,i))))));
-  opts.share??=true;
+  opts.share??=true;const note=limitNote(Object.keys(lim.chars));if(note)main.append(note);
   main.append(el('div',{class:'row'},el('button',{onclick:()=>{teams.push({name:'Team '+(teams.length+1),gear:'best',members:[]});draw()}},'Add team'),
     el('button',{class:'main',disabled:!!jobId,onclick:()=>{const ts=teams.filter(t=>t.members.length);ts.length?run('compare',{teams:ts,share:opts.share,weapons:opts.weapons}):fail('Add at least one character first.')}},'Compare'),
     toggle('Teams may use the same artifacts','share'),toggle('Also try my other weapons','weapons')),el('div',{id:'out',style:'margin-top:24px'}));
@@ -86,9 +87,52 @@ function vSuggest(){
   head('Find teammates','Pick who stays on the field. Every pairing of your characters is simulated, then the best teams get full artifact optimisation.');
   const c=sug.carry&&C(sug.carry);
   main.append(el('section',{class:'card',style:'display:grid;gap:14px'},el('div',{class:'row'},el('strong',{},'On-field character'),el('button',{class:'chip',onclick:()=>pick(k=>{sug.carry=k;sug.must=sug.must.filter(x=>x!==k);draw()},x=>x.carry)},c?dot(c.ele):null,c?c.name:'Choose')),c?carryNotes([c.key]):null,
-    el('div',{class:'row'},el('strong',{},'Must include'),chips(sug.must,sug,'must')),el('div',{class:'row'},el('strong',{},'Leave out'),chips(sug.exclude,sug,'exclude')),limits(),
+    el('div',{class:'row'},el('strong',{},'Must include'),chips(sug.must,sug,'must')),el('div',{class:'row'},el('strong',{},'Leave out'),chips(sug.exclude,sug,'exclude')),limits(),limitNote(Object.keys(lim.chars)),
     el('div',{},el('button',{class:'main',disabled:!!jobId||!c,onclick:()=>sug.must.length>3?fail('Pick at most three characters to include.'):run('suggest',{...sug,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons})},'Find teams'))),el('div',{id:'out'}));
   show('suggest')}
+
+// ---- build limits
+const MAINS={sands:['atk_','hp_','def_','enerRech_','eleMas'],goblet:['atk_','hp_','def_','eleMas','pyro_dmg_','hydro_dmg_','cryo_dmg_','electro_dmg_','anemo_dmg_','geo_dmg_','dendro_dmg_','physical_dmg_'],circlet:['critRate_','critDMG_','atk_','hp_','def_','eleMas','heal_']};
+// Locked pieces are remembered by what they look like, because their numbers change with every export. A piece that was levelled since is still found.
+const snap=a=>({set:a.set,slot:a.slot,main:a.main,level:a.level,rarity:a.rarity,subs:a.subs});
+function findPiece(x){const like=S.roster.pieces.filter(a=>a.set===x.set&&a.slot===x.slot&&a.main===x.main&&a.rarity===x.rarity),same=like.find(a=>a.level===x.level&&JSON.stringify(a.subs)===JSON.stringify(x.subs));if(same)return same;
+  const grown=like.filter(a=>a.level>x.level&&x.subs.every(([k,v])=>a.subs.some(([j,w])=>j===k&&w>=v)));return grown.length===1?grown[0]:null}
+const plain=s=>s.replace(/, level \d+$/,'');
+const findWeapon=(c,label)=>c.weapons.find(w=>w.label===label)||c.weapons.find(w=>plain(w.label)===plain(label));
+const L=k=>lim.chars[k]??={};
+const pieceText=a=>`${S.sets[a.set]||a.set}, ${stat(a.main)}, level ${a.level} (${a.subs.map(([k,v])=>stat(k)+' '+v).join(', ')})`;
+const same=(x,a)=>findPiece(x)?.id===a.id;
+const lockedTo=a=>Object.keys(lim.chars).find(k=>(lim.chars[k].locks||[]).some(x=>same(x,a)));
+const isNever=a=>lim.never.some(x=>same(x,a));
+function unlock(a){for(const v of Object.values(lim.chars))if(v.locks)v.locks=v.locks.filter(x=>!same(x,a))}
+function lock(k,a){unlock(a);lim.never=lim.never.filter(x=>!same(x,a));const l=L(k);l.locks=[...(l.locks||[]).filter(x=>x.slot!==a.slot),snap(a)]}
+function limitText(k){const x=lim.chars[k];if(!x)return'';return[x.er?`ER at least ${x.er}%`:'',x.cr?`CRIT Rate at least ${x.cr}%`:'',x.sets?.length?x.sets.map(s=>S.sets[s]||s).join(' or '):'',...Object.entries(x.mains||{}).filter(([,m])=>m.length).map(([s,m])=>`${SLOT[s]}: ${m.map(stat).join(' or ')}`),x.weapon?'weapon locked':'',x.locks?.length?`${x.locks.length} artifact${x.locks.length>1?'s':''} locked`:''].filter(Boolean).join('; ')}
+function sendLimits(){const chars={};for(const[k,x]of Object.entries(lim.chars)){const c=C(k);if(!c?.sim||!limitText(k))continue;
+    const locks=(x.locks||[]).map(p=>{const a=findPiece(p);if(!a)throw Error(`${c.name}\u2019s locked ${p.slot} is not in this roster any more. Remove it under Build limits.`);return a.id});
+    const w=x.weapon?findWeapon(c,x.weapon):null;if(x.weapon&&!w)throw Error(`The weapon locked to ${c.name} is not in this roster any more. Choose another under Build limits.`);
+    chars[k]={er:x.er,cr:x.cr,sets:x.sets,mains:x.mains,locks,weapon:w?.id}}
+  return{chars,never:lim.never.map(findPiece).filter(Boolean).map(a=>a.id)}}
+function vLimits(){
+  head('Build limits','Rules for how a character is built. They apply whenever artifacts are chosen for you, and are never quietly ignored: if one cannot be met, you are told which.');
+  for(const k of Object.keys(lim.chars)){const c=C(k);if(!c)continue;const x=lim.chars[k];
+    const n=(name,key,max,ph)=>field(name,el('input',{type:'number',min:0,max,value:x[key]||'',placeholder:ph,'aria-label':`${c.name}: ${name}`,style:'width:120px',onchange:e=>{const v=Math.min(max,Math.max(0,+e.target.value||0));v?x[key]=v:delete x[key];e.target.value=v||'';saveAll()}}));
+    main.append(el('section',{class:'card',style:'display:grid;gap:14px'},el('div',{class:'row between'},el('h3',{class:'name'},dot(c.ele),el('span',{},c.name)),el('button',{class:'quiet',onclick:()=>{delete lim.chars[k];draw()}},'Remove limits')),
+      el('div',{class:'row'},n('Energy Recharge at least (%)','er',400,'No minimum'),n('CRIT Rate at least (%)','cr',100,'No minimum'),
+        field('Weapon',el('select',{'aria-label':c.name+': weapon',onchange:e=>{if(e.target.value){for(const o of Object.keys(lim.chars))if(o!==k&&C(o)&&lim.chars[o].weapon&&String(findWeapon(C(o),lim.chars[o].weapon)?.id)===e.target.value)delete lim.chars[o].weapon;x.weapon=c.weapons.find(w=>String(w.id)===e.target.value).label}else delete x.weapon;draw()}},el('option',{value:''},'Not locked'),c.weapons.map(w=>el('option',{value:w.id,selected:!!x.weapon&&findWeapon(c,x.weapon)?.id===w.id},w.label))))),
+      el('div',{class:'row'},el('strong',{},'Allowed 4-piece sets'),el('div',{class:'chips'},(x.sets||[]).map(s=>el('button',{class:'chip','aria-label':'Remove '+S.sets[s],onclick:()=>{x.sets=x.sets.filter(y=>y!==s);draw()}},S.sets[s]||s,' \u00d7')),
+        el('select',{'aria-label':c.name+': add an allowed set',onchange:e=>{x.sets=[...new Set([...(x.sets||[]),e.target.value])];draw()}},el('option',{value:''},x.sets?.length?'Add another':'Any'),Object.entries(S.sets).sort((a,b)=>a[1].localeCompare(b[1])).map(([s,m])=>el('option',{value:s},m))))),
+      Object.entries(MAINS).map(([s,ms])=>el('div',{class:'row'},el('strong',{},SLOT[s]),el('div',{class:'chips'},ms.map(m=>{const on=x.mains?.[s]?.includes(m);return el('button',{class:'chip','aria-pressed':String(!!on),onclick:()=>{x.mains??={};x.mains[s]=on?x.mains[s].filter(y=>y!==m):[...(x.mains[s]||[]),m];draw()}},stat(m))})),x.mains?.[s]?.length?null:el('span',{class:'dim small'},'Usual main stats'))),
+      el('details',{open:!!x.locks?.length},el('summary',{},'Locked artifacts'),el('div',{style:'display:grid;gap:8px;margin-top:8px'},ORDER.map(s=>{const cur=(x.locks||[]).find(p=>p.slot===s),at=cur&&findPiece(cur);
+        return field(SLOT[s],el('select',{'aria-label':`${c.name}: locked ${s}`,style:'max-width:100%',onchange:e=>{x.locks=(x.locks||[]).filter(p=>p.slot!==s);const a=S.roster.pieces.find(a=>String(a.id)===e.target.value);if(a)lock(k,a);draw()}},cur&&!at?el('option',{value:'gone',selected:true},'Not in this roster any more'):null,el('option',{value:'',selected:!cur},'Not locked'),
+          S.roster.pieces.filter(a=>a.slot===s).sort((a,b)=>(b.location===k)-(a.location===k)||(S.sets[a.set]||a.set).localeCompare(S.sets[b.set]||b.set)||b.level-a.level).map(a=>el('option',{value:a.id,selected:at?.id===a.id},(a.location===k?'Equipped: ':'')+pieceText(a)))))})))))}
+  main.append(el('div',{class:'row'},el('button',{class:Object.keys(lim.chars).some(C)?'':'main',onclick:()=>pick(k=>{L(k);draw()},c=>!lim.chars[c.key])},'Add a character')));
+  const gone=lim.never.filter(findPiece);
+  main.append(el('section',{class:'card',style:'margin-top:16px'},el('h3',{},'Artifacts nobody may use'),gone.length?null:el('p',{class:'dim'},'None. Open \u201cArtifacts and damage\u201d on a result to add pieces here or to lock them to a character.'),
+    gone.map(x=>{const a=findPiece(x);return el('div',{class:'row between',style:'padding:6px 0'},el('span',{class:'small'},`${SLOT[a.slot]}: ${pieceText(a)}`),el('button',{class:'quiet small',onclick:()=>{lim.never=lim.never.filter(y=>y!==x);draw()}},'Allow again'))})),
+   el('p',{class:'dim small'},'Energy Recharge and CRIT Rate are the values shown on a result. Bonuses that only work in combat are not counted. \u201cUse equipped artifacts\u201d ignores these limits. A weapon or set chosen for one team under Compare teams goes before the ones here.'))}
+const limitNote=ks=>{const on=ks.filter(k=>C(k)&&limitText(k));return on.length||lim.never.some(findPiece)?el('p',{class:'small'},el('strong',{},'Build limits are on: '),on.map(k=>`${C(k).name} (${limitText(k)})`).concat(lim.never.filter(findPiece).length?[`${lim.never.filter(findPiece).length} artifact(s) never used`]:[]).join('. ')+'. ',el('button',{class:'quiet small',onclick:()=>{tab='limits';draw()}},'Change')):null};
+function pieceButtons(c,a){const p=S.roster.pieces.find(x=>x.id===a.id&&x.set===a.set&&x.slot===a.slot&&x.main===a.main);if(!p)return null;const mine=lockedTo(p)===c.key,no=isNever(p),redo=e=>{saveAll();e.target.closest('.row').replaceWith(pieceButtons(c,a))};
+  return el('span',{class:'row',style:'gap:6px;margin-top:4px'},el('button',{class:'quiet small','aria-pressed':String(mine),onclick:e=>{mine?unlock(p):lock(c.key,p);redo(e)}},mine?'Unlock':'Lock to '+c.name),el('button',{class:'quiet small','aria-pressed':String(no),onclick:e=>{if(no)lim.never=lim.never.filter(x=>!same(x,p));else{unlock(p);lim.never.push(snap(p))}redo(e)}},no?'Allow again':'Never use'))}
 
 // ---- three teams
 function carryNotes(ks){const cs=ks.map(C).filter(c=>c&&c.trust!=='checked');return cs.length?el('div',{class:'small',style:'display:grid;gap:4px'},cs.map(c=>el('div',{class:'row',style:'gap:8px'},el('strong',{},c.name),trustTag(c),el('span',{class:'dim'},c.trustNote||'Nobody has compared this character\u2019s numbers with real boss clears yet.')))):null}
@@ -101,7 +145,7 @@ function vThree(){
     three.mode==='sim'?carryNotes(three.carries):null,
     el('div',{class:'row'},el('strong',{},'Leave out'),chips(three.exclude,three,'exclude')),
     three.mode==='sim'?el('div',{class:'row'},el('strong',{},'Aim for'),el('select',{onchange:e=>{three.goal=e.target.value;saveAll()}},el('option',{value:'bosses',selected:three.goal==='bosses'},'Clearing this season\u2019s bosses'),el('option',{value:'weakest',selected:three.goal==='weakest'},'The strongest weakest team'),el('option',{value:'total',selected:three.goal==='total'},'The highest total DPS'))):null,
-    three.mode==='sim'?limits():toggle('Also try my other weapons','weapons'),
+    three.mode==='sim'?limits():toggle('Also try my other weapons','weapons'),limitNote(Object.keys(lim.chars)),
     el('div',{},el('button',{class:'main',disabled:!!jobId,onclick:()=>run('split',{...three,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons},'three')},'Build three teams'))),el('div',{id:'out'}));
   show('three')}
 
@@ -141,15 +185,15 @@ function card(t,k){const rk=[...t.chars].sort((a,b)=>b.dps-a.dps);return el('sec
    t.gaps?.length?el('p',{class:'small',style:'margin-top:8px'},'Compared to the recorded clear: '+t.gaps.join('. ')+'.'):null,
    el('div',{class:'members'},t.chars.map(c=>el('div',{class:'mem',style:`border-color:${COL[rk.indexOf(c)]}`},el('div',{class:'row between',style:'flex-wrap:nowrap'},el('span',{class:'name'},dot(c.ele),el('span',{title:c.name},c.name)),el('span',{class:'num'},num(c.dps))),
      el('p',{class:'small'},c.sets),el('p',{class:'dim small'},c.weapon?`${c.weapon.name} R${c.weapon.refine}`:'No weapon'),
-     el('p',{class:'small'},`CRIT ${pct(c.stats.critRate_)} / ${pct(c.stats.critDMG_)}, ER ${pct(c.stats.enerRech_)}`+(c.stats.eleMas>40?`, EM ${num(c.stats.eleMas)}`:'')),
+     el('p',{class:'small'},`CRIT ${pct(c.stats.critRate_)} / ${pct(c.stats.critDMG_)}, ER ${pct(c.stats.enerRech_)}`+(c.stats.eleMas>40?`, EM ${num(c.stats.eleMas)}`:'')),c.limits?el('p',{class:'small'},el('span',{class:'tag good',title:c.limits},'Limits met')):null,
      el('p',{class:'small'},el('span',{class:'dim'},c.carry?'On field ':'Rotation '),el('code',{},c.rotation.includes('`')?'Custom script':c.rotation)),
-     el('details',{},el('summary',{},'Artifacts and damage'),el('ul',{},[...c.artifacts].sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot)).map(a=>el('li',{},el('strong',{},`${SLOT[a.slot]}: ${stat(a.main)}`),el('br'),a.setName,el('br'),el('span',{class:'dim'},a.subs.map(([k,v])=>`${stat(k)} ${v}`).join(', ')),a.location&&a.location!==c.key?el('span',{class:'dim'},el('br'),'Now on '+(C(a.location)?.name||a.location)):null)),
+     el('details',{},el('summary',{},'Artifacts and damage'),el('ul',{},[...c.artifacts].sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot)).map(a=>el('li',{},el('strong',{},`${SLOT[a.slot]}: ${stat(a.main)}`),el('br'),a.setName,el('br'),el('span',{class:'dim'},a.subs.map(([k,v])=>`${stat(k)} ${v}`).join(', ')),a.location&&a.location!==c.key?el('span',{class:'dim'},el('br'),'Now on '+(C(a.location)?.name||a.location)):null,pieceButtons(c,a))),
        c.abils.map(([n,d])=>el('li',{class:'row between'},el('span',{},n),el('span',{class:'num'},num(d))))))))),
    C(t.chars.find(c=>c.carry)?.key)?.trust==='low'?el('p',{class:'small',style:'margin-top:10px'},el('strong',{},'Do not judge this team by these times. '),C(t.chars.find(c=>c.carry).key).trustNote):null,
    t.bossCheck?el('div',{class:'bosses'},t.bossCheck.map(b=>el('div',{class:'boss small'},C(t.chars.find(c=>c.carry)?.key)?.trust==='low'&&b.verdict!=='clears'?el('span',{class:'tag'},'Cannot judge'):el('span',{class:'tag '+({clears:'good',close:'mid'}[b.verdict]||'bad')},{clears:'Should clear',close:'Close','too slow':'Too slow'}[b.verdict]),el('strong',{},b.name),el('span',{},b.time>600?'over 10 minutes':`about ${Math.round(b.time)}s of ${b.limit}s`),b.proven?el('span',{class:'tag good'},'Proven line-up'):null,el('span',{class:'dim'},b.tip)))):null)}
 const fail=m=>{const k=tab;results[k]={fail:m};show(k)};
 async function run(kind,p,key){key=key||kind;results[key]=null;saveAll();
-  try{jobId=(await api('/api/start',{kind,...p,settings:{...opts,resist:opts.resist/100}})).id}catch(e){results[key]={fail:e.message};return draw()}
+  try{jobId=(await api('/api/start',{kind,...p,limits:sendLimits(),settings:{...opts,resist:opts.resist/100}})).id}catch(e){results[key]={fail:e.message};return draw()}
   draw();$('#job').hidden=false;const id=jobId;
   while(jobId===id){let j;try{j=await api('/api/job?id='+id)}catch{j={done:true,error:'The app has stopped. Start it again and reload this page.'}}
     $('#job i').style.width=(j.progress||0)*100+'%';$('#job p').textContent=j.text||'';

@@ -36,6 +36,10 @@ Artifacts at level 16 and higher are used, or lower ones too if your account has
 - Kachina, Lohen, Mitya, Nefer, Somnia, Valeriy and Vesna have no simulator model, so they cannot be used.
 - Mavuika uses simple normal attacks only, not her charged attack spin combos.
 
+## Build limits
+
+Under Build limits you can set rules per character: lowest Energy Recharge and CRIT Rate, allowed 4-piece sets and main stats, a locked weapon and locked artifacts. You can also mark artifacts nobody may use. The limits are firm. If one cannot be met, you are told which and how far your artifacts reach.
+
 ## Things you can edit
 
 | File | What |

@@ -29,6 +29,7 @@ FOUR_CR = {'MarechausseeHunter': .3, 'BlizzardStrayer': .3, 'ObsidianCodex': .4,
 # four-piece effects that reach the whole team and do not stack when two characters wear the same set
 TEAM_SETS = {'NoblesseOblige', 'TenacityOfTheMillelith', 'Instructor', 'ScrollOfTheHeroOfCinderCity', 'HeartOfTheFurnace', 'ViridescentVenerer',
              'DeepwoodMemories', 'SilkenMoonsSerenade', 'AubadeOfMorningstarAndMoon', 'ArchaicPetra', 'SongOfDaysPast'}
+ER_SETS = {k: v['enerRech_'] for k, v in TWO_PC.items() if 'enerRech_' in v}      # these show on the character screen
 BASE_KEY = {'atk': 'atk_', 'hp': 'hp_', 'def': 'def_'}
 
 
@@ -42,6 +43,11 @@ class Member:
         self.artifacts = list(artifacts or [])
         self.sets = sets or []
         self.rotation = rotation
+        self.limit, self.avoid = {}, set()       # the player's own rules for this character, and pieces it may not take
+
+    @property
+    def er(self):
+        return self.limit.get('er') or self.p['er']
 
     def _fallback(self):
         ws = self.roster.usable_weapons(self.key, 1)
@@ -124,6 +130,10 @@ def team_script(members):
 # ---------- artifact picking ----------
 
 def allowed_mains(m, kind=None):
+    return {**usual_mains(m, kind), **{s: set(v) for s, v in m.limit.get('mains', {}).items()}}
+
+
+def usual_mains(m, kind=None):
     p, ele = dict(m.p, kind=kind or m.p['kind']), m.g['ele']
     sc = [x for x in p['scale']]
     base = [BASE_KEY[x] for x in sc if x in BASE_KEY] + (['eleMas'] if 'em' in sc else [])
@@ -151,6 +161,8 @@ class Scorer:
         self.scale = p['scale']
         self.dmg = {'el': g['ele'] + '_dmg_', 'ph': 'physical_dmg_'}.get(self.kind)
         self.extra_cr = 0
+        self.min_er, self.min_cr = m.limit.get('er', 0) / 100, m.limit.get('cr', 0) / 100
+        self.tight, self.hard = bool(self.min_er or self.min_cr), False
 
         self.weights = {}
         for i, x in enumerate(self.scale):
@@ -184,6 +196,10 @@ class Scorer:
             v *= 1 + 6 * em / (em + 2000) if k == 'rx' else 1.4 + dm
         if er < self.er:
             v *= max(.15, 1 - 1.6 * (self.er - er))
+        if self.hard:
+            miss = max(0, self.min_er - er) + max(0, self.min_cr - x[2] - b[2])
+            if miss > 1e-6:
+                v *= .001 / (1 + 10 * miss)
         return v
 
 
@@ -196,24 +212,29 @@ def styles(m):
 def candidates(m, used=(), er_steps=(0, 20), kinds=None, worn=()):
     """Good builds for one character: one per set, energy target and style. Returns [(label, [artifact ids], score)].
     Which of them is best for the team is decided by the simulator, not here."""
-    r, used = m.roster, set(used)
+    r, used = m.roster, set(used) | m.avoid
+    limited, locks = bool(m.limit), m.limit.get('locks', {})
     want = list(m.sets or m.p['sets'])
     if not m.carry and not m.sets:       # any off-field character may be better off with a team set
         want += [s for s in ('NoblesseOblige', 'TenacityOfTheMillelith') if s not in want]
     if not m.sets:                       # a team set only counts once
         want = [s for s in want if not (s in TEAM_SETS and s in worn)]
+    elif len(want) > 1:
+        want = [s for s in want if not (s in TEAM_SETS and s in worn)] or want
     out, seen = [], set()
     for kind in kinds or [m.p['kind']]:
         mains = allowed_mains(m, kind)
         pool = {s: [a for a in r.artifacts.values() if a.slot == s and a.id not in used and (s not in mains or a.main in mains[s])] for s in SLOTS}
         for s in SLOTS:
-            if not pool[s]:
+            if s in locks:
+                pool[s] = [r.artifacts[locks[s]]]
+            elif not pool[s] and s not in m.limit.get('mains', {}):
                 pool[s] = [a for a in r.artifacts.values() if a.slot == s and a.id not in used]
         ref = {'atk_': .25, 'enerRech_': .25, 'critRate_': .35, 'critDMG_': .7}
         for x in m.p['scale']:
             ref[BASE_KEY.get(x, 'eleMas')] = .4 if x != 'em' else 200
         for step in er_steps:
-            sc = Scorer(m, m.p['er'] + step, kind)
+            sc = Scorer(m, m.er + step, kind)
 
             def solo(a):
                 t = dict(ref)
@@ -221,27 +242,137 @@ def candidates(m, used=(), er_steps=(0, 20), kinds=None, worn=()):
                     t[k] = t.get(k, 0) + v
                 return sc(t)
             ranked = {s: [a for _, a in sorted(((solo(a), a) for a in v), key=lambda x: -x[0])] for s, v in pool.items()}
+            top = lambda v, n: v[:n]
+            if sc.tight:         # pieces that help reach a minimum must be on the shortlist too
+                keys = [k for k, x in (('enerRech_', sc.min_er), ('critRate_', sc.min_cr)) if x]
+                top = lambda v, n: list(dict.fromkeys(v[:n] + [a for k in keys for a in sorted(v, key=lambda a: -a.stats.get(k, 0))[:2]]))
             found = False
             for sk in want + [None]:
-                if sk is None and m.sets and found:
+                if sk is None and m.sets and (found or limited):
                     continue             # a set chosen by hand is kept whenever you own enough pieces
                 sc.extra_cr = FOUR_CR.get(sk, 0)
                 best = None
                 if sk:
-                    on = {s: [a for a in v if a.set == sk][:5] for s, v in ranked.items()}
-                    off = {s: [a for a in v if a.set != sk][:5] for s, v in ranked.items()}
+                    on = {s: top([a for a in v if a.set == sk], 5) for s, v in ranked.items()}
+                    off = {s: top([a for a in v if a.set != sk], 5) for s, v in ranked.items()}
                     for o in SLOTS:
                         if all(on[s] for s in SLOTS if s != o):
                             best = search([on[s] if s != o else off[s] + on[s][:2] for s in SLOTS], sc, best)
                 else:
-                    best = search([ranked[s][:6] for s in SLOTS], sc, best)
+                    best = search([top(ranked[s], 6) for s in SLOTS], sc, best)
                 if best:
                     found = True
                     ids = [a.id for a in best[1]]
                     if tuple(ids) not in seen:
                         seen.add(tuple(ids))
                         out.append((describe(r, ids), ids, best[0]))
+    if limited:
+        out = [x for x in out if meets(m, x[1])]
+        if not out:              # the shortlists missed it: take the best build from the exact search
+            sc = Scorer(m, m.er)
+            ways = [ids for er, cr, ids in reach(m, used) if er >= sc.min_er - 1e-6 and cr >= sc.min_cr - 1e-6]
+            out = [(describe(r, ids), ids, sc(total(r, ids))) for ids in ways]
     return out
+
+
+# ---------- the player's own limits ----------
+
+def total(r, ids):
+    t = {}
+    for i in ids:
+        for k, v in r.artifacts[i].stats.items():
+            t[k] = t.get(k, 0) + v
+    return t
+
+
+def sheet(m, ids):
+    """Stats as the character screen shows them, except 2-piece bonuses other than Energy Recharge."""
+    t = {'critRate_': .05, 'critDMG_': .5, 'enerRech_': 1.0}
+    gw = m.weapon and GAME['weapons'][m.weapon['key']]
+    sets = [m.roster.artifacts[i].set for i in ids]
+    for k, v in [*total(m.roster, ids).items(), *m.g['asc'].items(), *([gw['sub']] if gw and gw['sub'] else []),
+                 *(('enerRech_', v) for s, v in ER_SETS.items() if sets.count(s) >= 2)]:
+        t[k] = t.get(k, 0) + v
+    return t
+
+
+def meets(m, ids):
+    """Does this build follow every limit?"""
+    x, r = m.limit, m.roster
+    if not x:
+        return True
+    at = {r.artifacts[i].slot: r.artifacts[i] for i in ids}
+    t = sheet(m, ids)
+    return (len(at) == 5 and t['enerRech_'] >= x.get('er', 0) / 100 - 1e-6 and t['critRate_'] >= x.get('cr', 0) / 100 - 1e-6
+            and all(at[s].id == i for s, i in x.get('locks', {}).items())
+            and all(at[s].main in v for s, v in x.get('mains', {}).items() if s not in x.get('locks', {}))
+            and (not m.sets or r_set(r, ids) in m.sets) and not any(i in m.avoid and i not in x.get('locks', {}).values() for i in ids))
+
+
+def reach(m, used=()):
+    """Every best trade-off of Energy Recharge and CRIT Rate that follows the other limits: [(er, cr, ids)]. Empty if there is none."""
+    r, x = m.roster, m.limit
+    used = set(used) | m.avoid
+    mains, locks = x.get('mains', {}), x.get('locks', {})
+    pool = {s: [r.artifacts[locks[s]]] if s in locks else [a for a in r.artifacts.values() if a.slot == s and a.id not in used and (s not in mains or a.main in mains[s])] for s in SLOTS}
+
+    def front(ps):
+        out, high = [], -1
+        for p in sorted(ps, key=lambda p: (-p[0], -p[1])):
+            if p[1] > high + 1e-9:
+                out.append(p)
+                high = p[1]
+        return out
+    base = sheet(m, [])
+    if m.sets:
+        ways = [(k, {s for s in SLOTS if s != o}) for k in m.sets for o in SLOTS]
+    else:
+        ways = [(None, set())] + [(k, set(two)) for k in ER_SETS for two in itertools.combinations(SLOTS, 2)]
+    out = []
+    for k, on in ways:
+        st = [(base['enerRech_'] + ER_SETS.get(k, 0), base['critRate_'], [])]
+        for s in SLOTS:
+            ps = front([(a.stats.get('enerRech_', 0), a.stats.get('critRate_', 0), a.id) for a in pool[s] if s not in on or a.set == k])
+            st = front([(e + p[0], c + p[1], ids + [p[2]]) for e, c, ids in st for p in ps])
+        out += st
+    return front(out)
+
+
+def why_not(m, used=()):
+    """Which limit cannot be met, in words."""
+    from copy import copy
+    x, r, name = m.limit, m.roster, m.g['name']
+    pct = lambda v: f'{int(v * 1000 + 1e-6) / 10:g}%'
+    er, cr = x.get('er', 0) / 100, x.get('cr', 0) / 100
+    fits = lambda n, u: any(e >= n.limit.get('er', 0) / 100 - 1e-6 and c >= n.limit.get('cr', 0) / 100 - 1e-6 for e, c, _ in reach(n, u))
+
+    def without(*keys):
+        n = copy(m)
+        n.limit = {k: v for k, v in x.items() if k not in keys}
+        if 'sets' in keys:
+            n.sets = []
+        return n
+    start = f'{name}\'s build limits cannot be met'
+    if used and fits(m, ()):
+        return start + ' with the artifacts that are left once the others in this plan have theirs. Loosen a limit, or lock the pieces you want for ' + name + '.'
+    ways = reach(m)
+    if not ways:
+        sets = ' or '.join(GAME['sets'][k]['name'] for k in m.sets)
+        for s in SLOTS:
+            if s in x.get('mains', {}) and s not in x.get('locks', {}) and not any(a.slot == s and a.main in x['mains'][s] and a.id not in m.avoid for a in r.artifacts.values()):
+                return f'{start}: you have no free {s} with the main stat you chose.'
+        if not reach(without('mains', 'locks')):
+            return f'{start}: you do not have four free pieces of {sets} in different slots.'
+        return f'{start}: no four pieces of {sets} fit the main stats and locked pieces you chose.'
+    also = ' with your other choices for this character' if m.sets or x.get('mains') or x.get('locks') else ''
+    most = max(w[0] for w in ways)
+    if er > most + 1e-6:
+        return f'{start}: you asked for {pct(er)} Energy Recharge, but the most your artifacts reach{also} is {pct(most)}.'
+    most = max(w[1] for w in ways)
+    if cr > most + 1e-6:
+        return f'{start}: you asked for {pct(cr)} CRIT Rate, but the most your artifacts reach{also} is {pct(most)}.'
+    most = max((w[1] for w in ways if w[0] >= er - 1e-6), default=0)
+    return f'{start}: {pct(er)} Energy Recharge and {pct(cr)} CRIT Rate do not fit together{also}. With that much Energy Recharge, the most CRIT Rate is {pct(most)}.'
 
 
 def search(slots, sc, best):
@@ -255,13 +386,21 @@ def search(slots, sc, best):
             if k not in two:
                 two[k] = sc.vec(TWO_PC.get(k, {}))
     score, pre = sc.score, []
+    if sc.tight:
+        rest = [sc.start[i] + max(d[2][i] for d in V[3]) + max(e[2][i] for e in V[4]) + (.2 if i == 4 else 0) + 1e-6 for i in (4, 2)]
     for a in V[0]:
         for b in V[1]:
             for c in V[2]:
                 v = tuple(x + y + z for x, y, z in zip(a[2], b[2], c[2]))
+                if sc.tight and (v[4] + rest[0] < sc.min_er or v[2] + rest[1] < sc.min_cr):
+                    continue         # out of reach whatever the last two pieces are
                 pre.append((score((v[0], v[1], v[2] + .15, v[3] + .4, v[4], v[5])), (a[0], b[0], c[0]), (a[1], b[1], c[1]), v))
     pre.sort(key=lambda x: -x[0])
-    for _, tr, sets, v in pre[:25]:
+    short = pre[:25]
+    if sc.tight:
+        sc.hard = True
+        short = pre[:40] + sorted(pre[40:], key=lambda x: -score(x[3]))[:20]
+    for _, tr, sets, v in short:
         for d, ds, dv in V[3]:
             v4 = tuple(x + y for x, y in zip(v, dv))
             for e, es, ev in V[4]:
@@ -273,6 +412,7 @@ def search(slots, sc, best):
                 val = score(v5)
                 if best is None or val > best[0]:
                     best = (val, (*tr, d, e))
+    sc.hard = False
     return best
 
 

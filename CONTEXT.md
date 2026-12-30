@@ -108,7 +108,17 @@ Shellspinner is tight: with 10% less damage it needs a fourth damage window and 
 - Importing another account resets every choice (`fitRoster` in `web/app.js`). A newer export of the same account keeps them.
 - `tools/accounts.py` makes test accounts of very different sizes.
 
-Planned next: per-character settings (stage 2), better carry rotations starting with Mavuika (stage 3), a season update routine and automatic tests (stage 4).
+### Build limits (stage 2a, 30 December 2026)
+
+- Sent with every job as `limits: {chars: {key: {er, cr, sets, mains, weapon, locks}}, never: [ids]}`; checked in `Service.limits`.
+- `Optimizer.make` is the only place that creates a `Member`, so limits, locked weapons and forbidden pieces always apply.
+- `reach` in `gto/build.py` is exact: it finds every best trade-off of Energy Recharge and CRIT Rate. `why_not` turns it into a message.
+- Limited characters choose artifacts first. `build_plan` holds pieces back when a later team's limits would otherwise become impossible.
+- The page remembers locked pieces by their stats, because their numbers change with every export.
+- The Energy Recharge in `profiles.py` is only a starting hint. Flins's 112 often ends at 100% in the finished build; set a limit of 110 to make it firm.
+- `tools/limits.py` compares the limit logic with brute force on small random accounts.
+
+Planned next: what-if talents, playstyles and saved setups (stage 2b), better carry rotations starting with Mavuika (stage 3), a season update routine and automatic tests (stage 4).
 
 ## Next steps
 

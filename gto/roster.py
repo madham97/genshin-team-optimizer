@@ -37,7 +37,7 @@ class Artifact:
 
     def show(self):
         return dict(id=self.id, set=self.set, setName=GAME['sets'].get(self.set, {}).get('name', self.set), slot=self.slot,
-                    main=self.main, level=self.level, subs=self.subs, location=self.location)
+                    main=self.main, level=self.level, rarity=self.rarity, subs=self.subs, location=self.location)
 
 
 class Roster:

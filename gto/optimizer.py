@@ -1,7 +1,7 @@
 """Team-level work: optimise a team, suggest teammates, split a roster into three teams, check bosses."""
 import copy, itertools, json, math, os, re
 from .average import average
-from .build import PROFILES, TEAM_SETS, Member, Settings, Scorer, allowed_mains, candidates, config, describe, styles
+from .build import PROFILES, TEAM_SETS, Member, Settings, Scorer, allowed_mains, candidates, config, describe, meets, sheet, styles, why_not
 from .profiles import split_parts
 from .roster import GAME, HERE, SLOTS
 
@@ -36,11 +36,18 @@ class UserError(Exception):
     pass
 
 
+class Limit(UserError):
+    """A character's own build limits cannot be met."""
+
+
 class Optimizer:
-    def __init__(self, roster, engine, settings=None, say=None, stop=None):
+    def __init__(self, roster, engine, settings=None, say=None, stop=None, limits=None, never=()):
         self.r, self.e, self.st = roster, engine, settings or Settings()
         self.say, self.stop = say or (lambda *a: None), stop or (lambda: False)
         self.quick = {}
+        self.limits, self.never = limits or {}, set(never)       # per character: er, cr, sets, mains, weapon, locks; pieces nobody may use
+        self.owner = {i: k for k, x in self.limits.items() for i in x.get('locks', {}).values()}
+        self.weapon_owner = {x['weapon']: k for k, x in self.limits.items() if x.get('weapon') is not None}
 
     # ----- helpers
     async def sims(self, cfgs, text=None, lo=0, hi=1):
@@ -54,6 +61,28 @@ class Optimizer:
         groups = [out[i * n:i * n + n] for i in range(len(cfgs))]
         return [next((r for r in g if r.get('err')), None) or dict(average(g), low=min(r['dps'] for r in g)) for g in groups]
 
+    def make(self, k, weapon=None, artifacts=None, carry=False, sets=None, rotation=None):
+        x = self.limits.get(k, {})
+        locked = weapon is not None or x.get('weapon') is not None
+        if weapon is None:
+            weapon = x.get('weapon')
+        if weapon is None and self.weapon_owner:         # somebody else may have this character's weapon locked
+            mine = [self.r.chars[k]['weapon']] + [w['id'] for w in self.r.usable_weapons(k, 1)]
+            weapon = next((w for w in mine if w is not None and w not in self.weapon_owner), None)
+        m = Member(self.r, k, weapon, artifacts, carry, sets or x.get('sets'), rotation)
+        m.weapon_locked = locked
+        m.limit = {a: b for a, b in x.items() if a in ('er', 'cr', 'mains', 'locks') and b}
+        if m.sets:
+            m.limit['sets'] = m.sets
+        m.avoid = (self.never | set(self.owner)) - set(m.limit.get('locks', {}).values())
+        return m
+
+    def check(self, keys):
+        """Stop early if somebody's limits cannot be met with everything this account has."""
+        for k in dict.fromkeys(keys):
+            if k in self.limits and k in self.r.chars and GAME['chars'][k]['sim']:
+                self.quick_build(k, bool(PROFILES[k]['carry']) and not PROFILES[k]['support'])
+
     def members(self, spec):
         """spec: [{key, carry, weapon, artifacts, sets, rotation}]"""
         ms = []
@@ -63,9 +92,8 @@ class Optimizer:
                 raise UserError(f"{GAME['chars'].get(k, {}).get('name', k)} is not in your roster.")
             if not GAME['chars'][k]['sim']:
                 raise UserError(f"{GAME['chars'][k]['name']} has no simulator model yet, so no DPS can be calculated.")
-            m = Member(self.r, k, s.get('weapon'), s.get('artifacts'), bool(s.get('carry')), s.get('sets'), s.get('rotation') or None)
+            m = self.make(k, s.get('weapon'), s.get('artifacts'), bool(s.get('carry')), s.get('sets'), s.get('rotation') or None)
             m.locked = bool(s.get('artifacts'))
-            m.weapon_locked = s.get('weapon') is not None
             m.rotation_locked = bool(s.get('rotation'))
             ms.append(m)
         if len({m.key for m in ms}) < len(ms) or sum(m.key.startswith('Traveler') for m in ms) > 1:
@@ -76,8 +104,10 @@ class Optimizer:
 
     def quick_build(self, key, carry):
         if (key, carry) not in self.quick:
-            m = Member(self.r, key, carry=carry)
+            m = self.make(key, carry=carry)
             c = candidates(m, er_steps=(10,))
+            if m.limit and not c:
+                raise Limit(why_not(m))
             want = m.p['sets']
             # prefer the character's usual sets, in order, unless the pieces are much worse
             best = max(c, key=lambda x: x[2] * (1.25 - .04 * want.index(s4) if (s4 := four(self.r, x[1])) in want else 1), default=None)
@@ -85,13 +115,34 @@ class Optimizer:
             self.quick[key, carry] = m
         return self.quick[key, carry]
 
-    def first_builds(self, ms, used):
-        """Sensible starting artifacts without simulating. Adds what it takes to used."""
-        for m in sorted(ms, key=lambda m: (not m.carry, m.p['kind'] == '-')):
-            if m.locked:
+    def first_builds(self, ms, used, only_limited=False):
+        """Sensible starting artifacts without simulating. Adds what it takes to used.
+        Characters with limits choose first, in whichever order leaves enough for all of them."""
+        order = sorted((m for m in ms if not m.locked and not m.artifacts), key=lambda m: (not m.carry, m.p['kind'] == '-'))
+        strict, error = [m for m in order if m.limit], None
+        for way in itertools.permutations(strict) if strict else ():
+            taken = set(used)
+            try:
+                self.dress(ms, way, taken)
+            except Limit as e:
+                error = error or e
+                for m in strict:
+                    m.artifacts = []
                 continue
+            used |= taken
+            break
+        else:
+            if error:
+                raise error
+        if not only_limited:
+            self.dress(ms, [m for m in order if not m.limit], used)
+
+    def dress(self, ms, order, used):
+        for m in order:
             c = candidates(m, used, (10,), worn=self.worn(ms, m))
             c = [x for x in c if not self.clash(ms, m, x[1])] or c
+            if m.limit and not c:
+                raise Limit(why_not(m, used))
             want = m.sets or m.p['sets']
             if c:
                 m.artifacts = max(c, key=lambda x: x[2] * (1.2 if four(self.r, x[1]) in want[:2] else 1.1 if four(self.r, x[1]) in want else 1))[1]
@@ -134,7 +185,8 @@ class Optimizer:
         used, used_weapons = set(used), set(used_weapons)
         for m in ms:
             used |= set(m.artifacts)
-        for m in ms:      # a weapon can only be in one place
+        used_weapons |= {w for w, k in self.weapon_owner.items() if k not in {m.key for m in ms}}
+        for m in sorted(ms, key=lambda m: not m.weapon_locked):      # a weapon can only be in one place
             if m.weapon and m.weapon['id'] in used_weapons:
                 m.weapon = next((w for w in self.r.usable_weapons(m.key, 1) if w['id'] not in used_weapons), None)
             if m.weapon:
@@ -163,6 +215,9 @@ class Optimizer:
         self.say(label + 'Final rotation check', step(.92))
         await self.tune_rotation(ms)
         res = await self.report(ms, 400)
+        for m in ms:
+            if not m.locked and not meets(m, m.artifacts):
+                raise Limit(why_not(m, used - set(m.artifacts)))
         res['usedWeapons'] = [m.weapon['id'] for m in ms if m.weapon]
         return res
 
@@ -202,7 +257,7 @@ class Optimizer:
     def clash(self, ms, me, ids):
         """Would these pieces repeat a team set a teammate already wears? Sets chosen by hand are left alone."""
         s = four(self.r, ids)
-        return not me.sets and s in TEAM_SETS and s in self.worn(ms, me)
+        return len(me.sets) != 1 and s in TEAM_SETS and s in self.worn(ms, me)
 
     def usual(self, m):
         """How much a near-tie leans towards a character's normal set."""
@@ -250,6 +305,12 @@ class Optimizer:
     async def try_weapons(self, ms, m, used_w, cur):
         mine = m.weapon
         opts = [mine] + [w for w in self.r.usable_weapons(m.key) if w['id'] not in used_w]
+        if m.limit:
+            def still(w):
+                m.weapon = w
+                return meets(m, m.artifacts)
+            opts = [mine] + [w for w in opts[1:] if still(w)]
+            m.weapon = mine
         r = await self.pick(ms, opts[:16], 60, lambda w: setattr(m, 'weapon', w))
         if mine:
             used_w.discard(mine['id'])
@@ -259,17 +320,19 @@ class Optimizer:
 
     async def swap_pieces(self, ms, m, used, cur, rounds=2):
         """Try single-piece swaps, judged by the whole team's DPS."""
-        judges = [(allowed_mains(m, k), Scorer(m, m.p['er'], k)) for k in styles(m)]
+        judges = [(allowed_mains(m, k), Scorer(m, m.er, k)) for k in styles(m)]
         for _ in range(rounds):
             now = list(m.artifacts)
             others = used - set(now)
             by_slot = {self.r.artifacts[i].slot: i for i in now}
             opts = [now]
             for s in SLOTS:
+                if s in m.limit.get('locks', {}):
+                    continue
                 for mains, sc in judges:
                     pool = []
                     for a in self.r.artifacts.values():
-                        if a.slot != s or a.id in used or (s in mains and a.main not in mains[s]):
+                        if a.slot != s or a.id in used or a.id in m.avoid or (s in mains and a.main not in mains[s]):
                             continue
                         new = [i for i in now if i != by_slot.get(s)] + [a.id]
                         t = {}
@@ -277,7 +340,7 @@ class Optimizer:
                             for k, v in self.r.artifacts[i].stats.items():
                                 t[k] = t.get(k, 0) + v
                         same = four(self.r, new) == four(self.r, now)
-                        if same or not (m.sets or self.clash(ms, m, new)):
+                        if (same or not (m.sets or self.clash(ms, m, new))) and meets(m, new):
                             pool.append((sc(t) * (1 if same else .8), new))
                     opts += [n for _, n in sorted(pool, key=lambda x: -x[0])[:6 if len(judges) == 1 else 4] if n not in opts]
             cur = await self.pick(ms, opts, 24, lambda o: setattr(m, 'artifacts', list(o)), recheck=5, longer=8, liking=self.usual(m))
@@ -313,18 +376,14 @@ class Optimizer:
             raise UserError(clean(r['err']))
         out = []
         for m, c in zip(ms, r['chars']):
-            stats = {'critRate_': .05, 'critDMG_': .5, 'enerRech_': 1.0}
-            for i in m.artifacts:
-                for k, v in self.r.artifacts[i].stats.items():
-                    stats[k] = stats.get(k, 0) + v
+            stats = sheet(m, m.artifacts)
             gw = m.weapon and GAME['weapons'][m.weapon['key']]
-            for k, v in list(m.g['asc'].items()) + ([gw['sub']] if gw and gw['sub'] else []):
-                stats[k] = stats.get(k, 0) + v
             est = m.g['unofficial'] or bool(gw and (gw['unofficial'] or not gw['sim'])) or any(self.r.artifacts[i].set == 'EpochalAdvent' for i in m.artifacts)
             out.append(dict(key=m.key, name=m.g['name'], ele=m.g['ele'], carry=m.carry, dps=c['dps'], cons=m.c['cons'], level=m.c['level'],
                             abils=sorted(c['abils'].items(), key=lambda x: -x[1])[:6], sets=describe(self.r, m.artifacts), estimate=est,
                             weapon=m.weapon and dict(id=m.weapon['id'], name=gw['name'], refine=m.weapon.get('refinement', 1), sim=bool(gw['sim'])),
-                            artifacts=[self.r.artifacts[i].show() for i in m.artifacts], stats=stats, rotation=m.script, sustain=m.p['sustain']))
+                            artifacts=[self.r.artifacts[i].show() for i in m.artifacts], stats=stats, rotation=m.script, sustain=m.p['sustain'],
+                            limits=told(m) if m.limit and not m.locked else None))
         tags = []
         if any(x['estimate'] for x in out):
             tags.append('estimate')
@@ -408,6 +467,7 @@ class Optimizer:
         return sorted([(d, list(c)) for c, d in top.items()] + rest, key=lambda x: -x[0])
 
     async def suggest(self, carry, must=(), exclude=(), min_level=80, sustain=True, top=5, weapons=False):
+        self.check([carry, *must, *self.pool(exclude, min_level)])
         ranked = await self.rank(carry, must, exclude, min_level, sustain, 0, .5)
         if not ranked:
             raise UserError('No team fits these limits. Lower the minimum level or remove an exclusion.')
@@ -424,6 +484,7 @@ class Optimizer:
             raise UserError(f'Three teams need 12 different characters, but only {len(ready)} of yours can be used at level {min_level} or higher. ' + ('Lower the level, or use' if min_level > 1 else 'Use') + ' Find teammates for one team.')
         if len(carries) < 3:
             raise UserError('Pick at least three on-field characters.')
+        self.check(ready)
         ranks, n = {}, len(carries)
         known = [r for rs in self.proven()['bosses'].values() for r in rs]
         for i, c in enumerate(carries):
@@ -460,16 +521,26 @@ class Optimizer:
         bench = goal == 'bosses'
         goal = 'bosses' if goal == 'recorded' else goal
         its, done = goal, self.known_teams()
-        trial = []
+        trial, kept, error = [], [], None
         for i, plan in enumerate(plans):
             self.say(f'Sharing out artifacts, plan {i + 1} of {len(plans)}', .4 + .15 * i / len(plans))
             if self.stop():
                 raise Stopped()
             used = set()
             teams = [self.members([dict(key=k) for k in p['keys']] + [dict(key=p['carry'], carry=True)]) for p in plan]
-            for ms in reversed(teams) if i % 2 else teams:
-                self.first_builds(ms, used)
+            try:
+                for ms in teams:
+                    self.first_builds(ms, used, True)
+                for ms in reversed(teams) if i % 2 else teams:
+                    self.first_builds(ms, used)
+            except Limit as e:       # these three teams would fight over the pieces somebody's limits need
+                error = e
+                continue
             trial.append(teams)
+            kept.append(plan)
+        plans = kept
+        if not plans:
+            raise error
         fit = []
         for plan, teams in zip(plans, trial):
             used = {a for ms in teams for m in ms for a in m.artifacts}
@@ -493,24 +564,49 @@ class Optimizer:
         best = None
         chosen = sorted(rooms, key=lambda i: -comfort(rooms[i], its))[:2]
         for n, i in enumerate(chosen):
-            used, usedw, out = set(), set(), [None] * 3
-            lo, step = .62 + .19 * n, .19 / 3
-            for m, j in enumerate(sorted(range(3), key=lambda j: rooms[i][j])):       # the tightest fight picks first
-                p = plans[i][j]
-                spec = [dict(key=k) for k in p['keys']] + [dict(key=p['carry'], carry=True)]
-                t = await self.optimise(spec, used, usedw, weapons, lo + step * m, lo + step * (m + 1), f'Plan {n + 1} of {len(chosen)}, team {m + 1} of 3: ')
-                for ch in t['chars']:
-                    used |= {a['id'] for a in ch['artifacts']}
-                usedw |= set(t['usedWeapons'])
-                t['boss'] = (await self.bosses(t['spec']))[p['boss']]
-                t['gaps'] = p.get('gaps', [])
-                out[j] = t
+            try:
+                out = await self.build_plan(plans[i], rooms[i], weapons, .62 + .19 * n, f'Plan {n + 1} of {len(chosen)}, ')
+            except Limit as e:
+                error = e
+                continue
             score = comfort([min(CAP, t['boss']['limit'] / t['boss']['time']) + cleared(t['boss']['name'], [c['key'] for c in t['chars']], done) if goal == 'bosses' else t['dps'] / 1e5 for t in out], its)
             if best is None or score > best[0]:
                 best = (score, out)
+        if best is None:
+            raise error
         if bench:
             best = await self.bench(best, weapons, done, exclude, min_level, sustain)
         return dict(teams=best[1], plans=len(plans))
+
+    async def build_plan(self, plan, rooms, weapons, lo, label):
+        """Fully optimise three teams without using anything twice."""
+        used, usedw, out, step = set(), set(), [None] * 3, .19 / 3
+        order = sorted(range(3), key=lambda j: rooms[j])       # the tightest fight picks first
+        spec = lambda p: [dict(key=k) for k in p['keys']] + [dict(key=p['carry'], carry=True)]
+
+        def hold(taken, js):
+            """Pieces that later characters with limits need, or None if too little is left for them."""
+            left = set(taken)
+            try:
+                for j in js:
+                    self.first_builds(self.members(spec(plan[j])), left, True)
+            except Limit:
+                return None
+            return left - set(taken)
+        for m, j in enumerate(order):
+            p = plan[j]
+            args = (weapons, lo + step * m, lo + step * (m + 1), f'{label}team {m + 1} of 3: ')
+            t = await self.optimise(spec(p), used, usedw, *args)
+            mine = {a['id'] for ch in t['chars'] for a in ch['artifacts']}
+            if hold(used | mine, order[m + 1:]) is None:
+                t = await self.optimise(spec(p), used | (hold(used, order[m + 1:]) or set()), usedw, *args)
+                mine = {a['id'] for ch in t['chars'] for a in ch['artifacts']}
+            used |= mine
+            usedw |= set(t['usedWeapons'])
+            t['boss'] = (await self.bosses(t['spec']))[p['boss']]
+            t['gaps'] = p.get('gaps', [])
+            out[j] = t
+        return out
 
     async def bench(self, best, weapons, done, exclude, min_level, sustain=True):
         """Take the tightest team and try everyone who is not playing yet in each support slot."""
@@ -538,7 +634,10 @@ class Optimizer:
                         continue         # do not swap out the only healer or shielder
                     ms = self.members([dict(key=k) for k in ks] + [dict(key=carry, carry=True)])
                     mine = set(used)
-                    self.first_builds(ms, mine)
+                    try:
+                        self.first_builds(ms, mine)
+                    except Limit:
+                        continue
                     line_ups.append((ms, self.carry_sets(ms[-1], mine), s))
             await self.fit_carries(line_ups, f'Trying the bench in {name}\'s team', .92 + .03 * rnd, .93 + .03 * rnd)
             for ms, _, _ in line_ups:
@@ -553,7 +652,10 @@ class Optimizer:
             quick = {k: boss_room(boss, d, [*k, carry], carry, data) + cleared(boss['name'], [*k, carry], done) for k, d in top.items()}
             bar = next((v for k, v in quick.items() if set(k) == set(sup)), 0) * .94       # clearly worse ones are not worth the time
             for ks in sorted((k for k, v in quick.items() if set(k) != set(sup) and v >= bar), key=lambda k: -quick[k])[:4]:
-                x = await self.optimise([dict(key=k) for k in ks] + [dict(key=carry, carry=True)], used, usedw, weapons, .94 + .03 * rnd, .96 + .03 * rnd, f'Trying the bench in {name}\'s team: ')
+                try:
+                    x = await self.optimise([dict(key=k) for k in ks] + [dict(key=carry, carry=True)], used, usedw, weapons, .94 + .03 * rnd, .96 + .03 * rnd, f'Trying the bench in {name}\'s team: ')
+                except Limit:
+                    continue
                 x['boss'] = next(b for b in await self.bosses(x['spec']) if b['name'] == boss['name'])
                 x['gaps'] = []
                 new = [x if i == j else o for i, o in enumerate(out)]
@@ -651,6 +753,13 @@ class Optimizer:
             out.append(dict(name=b['name'], proven=seen[0]['tier'] if seen else None, hp=b['hp'], dps=dps, time=t, limit=lim, cycles=cycles, breaker=how, tip=b['tip'],
                             verdict='clears' if t < lim * .85 else 'close' if t < lim * 1.05 else 'too slow'))
         return out
+
+
+def told(m):
+    """The limits this build follows, in words."""
+    x = m.limit
+    return '; '.join([f"{n} at least {x[k]:g}%" for k, n in (('er', 'Energy Recharge'), ('cr', 'CRIT Rate')) if x.get(k)]
+                     + ([' or '.join(GAME['sets'][s]['name'] for s in m.sets)] if m.sets else []) + (['main stats'] if x.get('mains') else []) + (['locked pieces'] if x.get('locks') else []))
 
 
 def carry_factor(carry, keys):

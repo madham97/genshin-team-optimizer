@@ -27,7 +27,7 @@ class Service:
                               trust=TRUST.get(k, ['unchecked', ''])[0], trustNote=TRUST.get(k, ['', ''])[1],
                               rotCarry=p and p['carry'], rotSupport=p and p['support'], sets=p['sets'] if p else [], weapon=c['weapon'], equipped=len(r.equipped(k)),
                               weapons=[dict(id=w['id'], label=f"{GAME['weapons'][w['key']]['name']} R{w.get('refinement', 1)}, level {w.get('level', 1)}") for w in r.usable_weapons(k, 1)]))
-        return dict(base, roster=dict(chars=sorted(chars, key=lambda c: (-c['level'], -c['rarity'], c['name'])), artifacts=len(r.artifacts), total=r.total_artifacts, weapons=len(r.weapons), unknown=r.unknown, artifactLevel=r.artifact_level, **self.suggestions()))
+        return dict(base, roster=dict(chars=sorted(chars, key=lambda c: (-c['level'], -c['rarity'], c['name'])), artifacts=len(r.artifacts), total=r.total_artifacts, weapons=len(r.weapons), unknown=r.unknown, pieces=[a.show() for a in r.artifacts.values()], artifactLevel=r.artifact_level, **self.suggestions()))
 
     def suggestions(self):
         """Starting choices that fit this account: who to put on the field, example teams, and the lowest level to use."""
@@ -90,7 +90,7 @@ class Service:
                 job['text'], job['progress'] = text, max(job['progress'], round(f, 3))
             eng = self.engine(bool(s.get('shatter')))
             n0 = eng.sims
-            o = Optimizer(self.roster, eng, st, say, lambda: job['stop'])
+            o = Optimizer(self.roster, eng, st, say, lambda: job['stop'], *self.limits(p.get('limits') or {}))
             job['result'] = await getattr(self, 'do_' + kind)(o, p)
             job['result'].update(seconds=round(time.time() - t0, 1), sims=eng.sims - n0)
         except Stopped:
@@ -101,6 +101,39 @@ class Service:
             traceback.print_exc()
             job['error'] = 'Something went wrong. If it keeps happening, reload the page.'
         job['done'] = True
+
+    def limits(self, x):
+        """Checks the player's build limits. Returns ({character: limit}, [artifacts nobody may use])."""
+        r, out, owner, armed = self.roster, {}, {}, {}
+        for k, v in (x.get('chars') or {}).items():
+            if k not in r.chars:
+                continue
+            name, y = GAME['chars'][k]['name'], {}
+            for stat in ('er', 'cr'):
+                if v.get(stat):
+                    y[stat] = clamp(v[stat], 0, 400 if stat == 'er' else 100)
+            y['sets'] = [s for s in v.get('sets') or [] if GAME['sets'].get(s, {}).get('sim')]
+            y['mains'] = {s: list(m) for s, m in (v.get('mains') or {}).items() if s in ('sands', 'goblet', 'circlet') and m}
+            y['locks'] = {}
+            for i in v.get('locks') or []:
+                a = r.artifacts.get(i)
+                if not a:
+                    raise UserError(f'An artifact locked to {name} is not in this roster any more. Remove it under Build limits.')
+                if i in owner:
+                    raise UserError(f"The same {a.slot} is locked to {owner[i]} and {name}. Remove one of the locks under Build limits.")
+                owner[i] = name
+                y['locks'][a.slot] = i
+            if v.get('weapon') is not None:
+                if not any(w['id'] == v['weapon'] for w in r.usable_weapons(k, 1)):
+                    raise UserError(f'The weapon locked to {name} is not in this roster any more. Choose another under Build limits.')
+                if v['weapon'] in armed:
+                    raise UserError(f"The same weapon is locked to {armed[v['weapon']]} and {name}. Remove one of the locks under Build limits.")
+                armed[v['weapon']] = name
+                y['weapon'] = v['weapon']
+            y = {a: b for a, b in y.items() if b or b == 0}
+            if y:
+                out[k] = y
+        return out, [i for i in x.get('never') or [] if i in r.artifacts and i not in owner]
 
     async def do_compare(self, o, p):
         out, used, usedw, n = [], set(), set(), len(p['teams'])
