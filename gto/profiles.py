@@ -95,7 +95,7 @@ Lyney|atk|el|110|mh||! A A | E | Q
 Mavuika|atk em|el|100|oc scroll|E|E >> Q `while .{k}.status.mavuika-burst { {k} attack:5; if .{k}.status.mavuika-burst { {k} dash; } }`
 Mika|hp|-|180|no totm|E | Q|
 Mona|atk em|-|180|no eosf|E | Q|
-Mualani|hp|el|100|oc||E N1 N1 N1 W40 N1 | Q
+Mualani|hp|el|100|oc||E `let b = 0; while .{k}.nightsoul.state && b < 3 { if .{k}.momentum < 3 { {k} walk[f=1]; } else { {k} attack; b = b + 1; } }` `{k} skill;` | Q ~ Q | E `let b = 0; while .{k}.nightsoul.state && b < 3 { if .{k}.momentum < 3 { {k} walk[f=1]; } else { {k} attack; b = b + 1; } }` | Q
 Nahida|em|el|110|dm gt gd|E | Q|E | Q | ! N4 N4
 Navia|atk|el|120|nwew gt glad||E N3 | Q | ! N3
 Neuvillette|hp|el|110|mh hod||E C | Q C C | ! C
@@ -129,12 +129,12 @@ TravelerElectro|atk|el|180|no eosf dis|E | Q|
 TravelerGeo|atk|el|160|no ap|E | Q|
 TravelerHydro|atk hp|el|180|no hod|E | Q|
 TravelerPyro|atk|el|160|scroll no|E | Q|
-Varesa|atk|el|110|lno oc glad||E | Q | ! C P C P C P
-Varka|atk|el|120|wind vv glad||E | Q | ! N5 N5
+Varesa|atk|el|110|lno oc glad||! `for let v = 0; v < 6; v = v + 1 { if .{k}.skill.ready { {k} skill, attack, high_plunge[collision=1]; } else { {k} charge, high_plunge[collision=1]; } if .{k}.energy >= 30 && .{k}.status.apex-drive { {k} burst; } }` ~ ! `for let v = 0; v < 4; v = v + 1 { if .{k}.skill.ready { {k} skill, attack, high_plunge[collision=1]; } else { {k} charge, high_plunge[collision=1]; } if .{k}.energy >= 30 && .{k}.status.apex-drive { {k} burst; } }`
+Varka|atk|el|120|wind vv glad||E `{k} attack:2; if .{k}.cons == 0 { {k} charge; } else { {k} skill; } {k} attack:2, charge; {k} attack:2;  if .{k}.skill.ready { {k} skill; }  {k} attack:2, charge; {k} attack:2;  if .{k}.skill.ready { {k} skill; }  {k} attack, charge;` ~ E `{k} attack:2; if .{k}.cons == 0 { {k} charge; } else { {k} skill; } {k} attack:2, charge; {k} attack:2;  if .{k}.skill.ready { {k} skill; }  {k} attack:2, charge; {k} attack:2;  if .{k}.skill.ready { {k} skill; }  {k} attack, charge;` | Q
 Venti|em|el|160|vv wind|E | Q|E | Q | ! N5 N5
 Vodyanitsa|hp|-|160|no totm silk|E | Q|
 Wanderer|atk|el|110|dpc vv wind||E N3 N3 N3 N3 N3 N3 | Q
-Wriothesley|atk|el|110|mh bs furn dis||E N5 N5 N5 | Q
+Wriothesley|atk|el|110|mh bs furn dis||E N5 C N5 C | Q ~ E N5 N5 N5 | Q
 Xiangling|atk em|el|180|eosf cw no|E | Q|
 Xianyun|atk|-|180|vv no|E P | Q|
 Xiao|atk|el|130|vh mh dpc||E E Q `for let i=0; i<10; i=i+1 { if .{k}.status.xiaoburst { {k} jump, high_plunge; } }`
@@ -146,10 +146,10 @@ Yanfei|atk em|el|120|cw wt||E | Q | ! N3 C N3 C
 Yaoyao|hp|-|140|dm totm|E | Q|
 Yelan|hp|el|160|eosf no hod|E E | Q|
 Yoimiya|atk em|el|110|sr ech cw||E N5 N5 N5 | Q
-YumemizukiMizuki|em|el|130|vv dis|E | Q|E W240 | Q | ! N3
+YumemizukiMizuki|em|el|130|vv dis|E | Q|E `while .{k}.status.dreamdrifter-state > 190 { if .{k}.burst.ready { {k} burst; } else { wait(1); } }` | ! N1 ~ E W240 | Q | ! N3
 YunJin|def|-|180|no husk|E | Q|
 Zhongli|hp|-|110|totm no ap|Eh | Q|
-Zibai|def|rx|120|night husk silk aub||E | Q | ! N4 N4 N4
+Zibai|def|rx|120|night husk silk aub||E `if .{k}.cons >= 1 { {k} skill; } for let z = 0; z < 4; z = z + 1 { if .{k}.burst.ready { {k} burst, attack, skill; } else { {k} attack:4, skill; } if !.{k}.status.zibai-skill { z = 9; } }`
 '''
 SUSTAIN = set('Alyosha Baizhu Barbara Bennett Charlotte Chevreuse Citlali Dahlia Danica Diona Dori Escoffier Ineffa Jahoda Jean Kirara KukiShinobu LanYan Layla Linnea Mika Noelle Qiqi SangonomiyaKokomi Sayu Sigewinne Thoma TravelerHydro Vodyanitsa Xianyun Xilonen Yaoyao Zhongli'.split())
 
@@ -157,6 +157,16 @@ SUSTAIN = set('Alyosha Baizhu Barbara Bennett Charlotte Chevreuse Citlali Dahlia
 # Names for playstyles that are scripts rather than shorthand
 STYLE_NAMES = {
     'Anastasya': ['Normals until the seal breaks, Doom, 15 normals', 'Normals until the seal breaks, Doom, 20 normals', '3 normals and a dash until the seal breaks, Doom, then 5 more times', 'Up to 10 normals while waiting for the burst, break the seal, Doom, 15 normals', 'Up to 20 normals while waiting for the burst, break the seal, Doom, 15 normals'],
+    'Mualani': ['Skill, 3 bites at full momentum, leave the skill, burst', 'Burst, skill, 3 bites at full momentum'],
+    'Varka': ['Skill, then 2 normals and a charged attack in turn, with skills between', 'The same, then burst'],
+    'Varesa': ['Skill or charged attack, then plunge, 6 times; special burst when ready', 'Skill or charged attack, then plunge, 4 times; special burst when ready'],
+    'Wriothesley': ['Skill, 5 normals and a charged attack twice, burst', 'Skill, 5 normals 3 times, burst'],
+    'YumemizukiMizuki': ['Skill, float with the burst inside, 1 normal', 'Skill, float 4 seconds, burst, 3 normals'],
+    'Chasca': ['Skill, 3 full six-bullet shots, burst, 3 normals'],
+    'Gaming': ['Skill with its plunge, burst, 2 normals'],
+    'Kinich': ['Skill, then normals until the cannon is charged, fire, repeat, burst'],
+    'Xiao': ['Skill twice, burst, 10 jump plunges'],
+    'Zibai': ['Skill, then 4 normals and the special skill in turn, burst in between'],
     'Mavuika': ['Skill, supports, burst, then 5 normals and a sprint until it ends'],
     'Sandrone': ['Skill, beam, skill, burst, beam, skill', 'Beam, skill, burst, beam, skill, beam, skill', 'Skill, beam, skill, burst, beam, skill, beam, skill'],
 }
@@ -179,6 +189,11 @@ def playstyles(key, p):
     if skill and any(x.strip().startswith('Q') for x in parts):
         off.append(('Skill only, never burst', ' | '.join(skill)))
     return dict(field=field, off=off)
+
+
+def style_name(key, p, rot, carry):
+    """The readable name of a built-in rotation, or empty for the player's own script."""
+    return next((n for n, r in playstyles(key, p)['field' if carry else 'off'] if r == rot), '')
 
 
 def load():

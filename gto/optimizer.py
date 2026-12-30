@@ -1,5 +1,6 @@
 """Team-level work: optimise a team, suggest teammates, split a roster into three teams, check bosses."""
 import copy, itertools, json, math, os, re
+from . import profiles
 from .average import average
 from .build import PROFILES, TEAM_SETS, Member, Settings, Scorer, allowed_mains, as_if, candidates, changes, config, describe, meets, sheet, styles, why_not
 from .profiles import split_parts
@@ -392,7 +393,7 @@ class Optimizer:
             out.append(dict(key=m.key, name=m.g['name'], ele=m.g['ele'], carry=m.carry, dps=c['dps'], cons=m.c['cons'], level=m.c['level'], whatIf=changes(self.real[m.key], m.c),
                             abils=sorted(c['abils'].items(), key=lambda x: -x[1])[:6], sets=describe(self.r, m.artifacts), estimate=est,
                             weapon=m.weapon and dict(id=m.weapon['id'], name=gw['name'], refine=m.weapon.get('refinement', 1), sim=bool(gw['sim'])),
-                            artifacts=[self.r.artifacts[i].show() for i in m.artifacts], stats=stats, rotation=m.script, sustain=m.p['sustain'],
+                            artifacts=[self.r.artifacts[i].show() for i in m.artifacts], stats=stats, rotation=m.script, rotationName=profiles.style_name(m.key, m.p, m.script, m.carry), sustain=m.p['sustain'],
                             limits=told(m) if m.limit and not m.locked else None))
         tags = []
         if any(x['estimate'] for x in out):

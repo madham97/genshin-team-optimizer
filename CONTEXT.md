@@ -78,7 +78,7 @@ Boss times are rough. On 30 December 2026 they were checked from zero starting e
 - On those teams the boss settings were right from zero energy (needed correction 1.00 to 1.03), so `bosses.json` did not change. A typical miss is about 10 seconds.
 - `Sandrone+Odette` went from 1.25 to 1.05. The boss clears support 0.96 to 1.08. The old value came from DPS records without a boss and made 45% of reliable clears more than 10 seconds too fast.
 - Flins has too few reliable clears to judge. Guardian Blade clears suggest he is undervalued there.
-- Mavuika, Mualani, Varka, Varesa and Mizuki come out 2 to 7 times too weak against real clears, so never trust their boss times.
+- Mavuika, Mualani, Varka, Mizuki, Arlecchino and Wriothesley come out 2 to 5 times too weak against real clears, so never trust their boss times.
 
 ## State
 
@@ -138,13 +138,30 @@ Shellspinner is tight: with 10% less damage it needs a fourth damage window and 
 - Against 83 timed clears her DPS changed by about +3% (median, range about -7% to +24%). The boss tuning still fits, so `bosses.json` and `carry_factor` did not change.
 - N3 dash or full N5 strings: too close to call. N5 is about 4% ahead with the estimated spear timings, and N3 dash wins if hits 4 and 5 are about 25% slower than estimated. The tool tries both. Real frame counts would settle it.
 
-Planned next: better rotations for Mualani, Varka and Mizuki (stage 3), a season update routine and automatic tests (stage 4).
+### Other undervalued characters (30 December 2026)
+
+The rotations come from the simulator's own example configs, adapted so they run in any team. "Gap" is the median of how much more DPS the real clears needed than the simulator gives, at zero starting energy.
+
+| Character | Clears | Gap before | Gap now | DPS |
+|---|---|---|---|---|
+| Mualani | 10 | 7.5 | 4.5 | +68% |
+| Varka | 16 | 4.2 | 2.4 | +69% |
+| Varesa | 2 | 3.7 | 1.5 | +148% |
+| Zibai | 2 | 2.8 | 1.3 | +108% |
+| Wriothesley | 3 | 4.2 | 2.4 | +74% |
+| Mizuki | 27 | 2.2 | 2.0 | +7% |
+
+- Varesa and Zibai moved from "low" to "rough" trust, on two clears each.
+- Arlecchino's rotation did not change: the example one (charged attack, then three normals and a dash) was 7% worse on 17 clears. Her gap stays 2.4.
+- With identical gear, our loops still give less than hand-written ones for one team: about 0.7 of the DPS for Mualani, 0.8 for Varka and Varesa, 0.9 for Zibai, 0.55 for Mavuika. Hand-written ones time supports for that exact team. Making every support wait for its cooldown did not help in general.
+
+Planned next: a season update routine and automatic tests (stage 4).
 
 ## Next steps
 
 1. `data/clears.json` misses many clears that stygian.moe has, including the Tsaritsa team above, so the page does not mark it as recorded.
 2. Shellspinner is still the tightest fight.
-3. Find out why Arlecchino with Citlali is so low, and why Mavuika, Mualani, Varka, Varesa and Mizuki are.
+3. Find out why Arlecchino with Citlali is so low, and why Mavuika, Mualani, Varka, Mizuki and Wriothesley still are.
 4. Optional: a "gear to swap" checklist showing which pieces to move from whom.
 
 ## Tools
