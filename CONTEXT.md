@@ -163,7 +163,7 @@ Run `python tests/run.py` before every merge. It needs Git, and Chrome or Edge, 
 - `plans.py`: plans for the made-up accounts in `tests/accounts`, with a pretend simulator that always answers the same. Any difference comes from code or data. `tests/expected.json` holds the plans; after an intended change run `python tests/run.py --only plans --accept`. It also checks the rules: nothing used twice, limits kept, no repeated team set. A plan that breaks a rule is never saved.
 - `sims.py`: every built-in rotation in the real simulator (Windows).
 - `browser.py`: loads a roster in the real page, opens every tab, compares a team, builds three teams, checks shared setups, and compares the web simulator with the Windows one.
-- They do not judge whether numbers are realistic, and do not cover phones or other browsers. Thirteen deliberate faults were tried; all are caught.
+- They do not judge whether numbers are realistic, and do not cover phones or other browsers. Twelve deliberate faults were tried; all are caught.
 
 Planned next: faster plans and a season update routine (stage 4).
 
