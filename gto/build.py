@@ -81,9 +81,10 @@ class Member:
 
 
 class Settings:
-    def __init__(self, ping=80, level=100, resist=.1, res=None, duration=100, targets=1, energy=True, start=0):
+    def __init__(self, ping=80, level=100, resist=.1, res=None, duration=100, targets=1, energy=True, start=0, quests=True):
         self.ping, self.level, self.resist, self.res = ping, level, resist, res or {}
         self.duration, self.targets, self.energy = duration, targets, energy
+        self.quests = quests     # upgrades from character quests, for example Yae Miko's and Qiqi's
         self.start = start        # energy everyone begins with: Stygian Onslaught starts at zero, the simulator's own default is full
 
 
@@ -97,9 +98,10 @@ def config(members, st, it=60, script=None):
         o.append(f'target lvl={st.level} resist={st.resist} {res} pos={spots[i % 5][0]},{spots[i % 5][1]} radius=1.5;')
     if st.energy:
         o.append('energy every interval=480,720 amount=1;')
+    extra = ([] if st.start is None else [f'start_energy={st.start}']) + ([] if st.quests else ['revelation=0'])
     for m in members:
         first, *rest = m.lines()
-        o += [first if st.start is None else first.replace(';', f' +params=[start_energy={st.start}];'), *rest]
+        o += [first.replace(';', f" +params=[{','.join(extra)}];") if extra else first, *rest]
     order = [m for m in members if not m.carry] + [m for m in members if m.carry]
     o.append(f"active {(order[-1] if '>>' in order[-1].script else order[0]).g['sim']};")
     return '\n'.join(o) + '\n' + (script or team_script(members))

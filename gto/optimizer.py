@@ -10,6 +10,7 @@ STELLAR = {'Anastasya', 'Danica', 'Sandrone', 'Odette', 'YaeMiko', 'Alyosha', 'Q
 
 BENCH = json.load(open(os.path.join(HERE, 'data', 'benchmarks.json'), encoding='utf-8'))
 CARRY = BENCH['carry_factor']       # carries that real runs show the simulator undervalues
+TRUST = BENCH['trust']              # how well each on-field character's numbers match real boss clears
 
 
 # Nobody plays with perfect timing, so every result is the mean of three fights: on time, a little slow and slower,
@@ -418,6 +419,9 @@ class Optimizer:
 
     async def split(self, carries, exclude=(), min_level=80, sustain=True, goal='bosses', weapons=False):
         """Three teams from the whole roster. Supports go wherever they make the hardest fight easier."""
+        ready = [k for k in {*self.pool(exclude, min_level), *carries} if k not in exclude]
+        if len(ready) < 12:
+            raise UserError(f'Three teams need 12 different characters, but only {len(ready)} of yours can be used at level {min_level} or higher. ' + ('Lower the level, or use' if min_level > 1 else 'Use') + ' Find teammates for one team.')
         if len(carries) < 3:
             raise UserError('Pick at least three on-field characters.')
         ranks, n = {}, len(carries)
@@ -606,7 +610,7 @@ class Optimizer:
         lists = []
         for n, b in enumerate(bosses):
             rs = [r for r in rows.get(b['name'], []) if not {x['key'] for x in r['team']} & skip]
-            st = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy)
+            st = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy, quests=self.st.quests)
             cf = [config([self.quick_build(x['key'], x['key'] == r['carry']) for x in sorted(r['team'], key=lambda x: x['key'] == r['carry'])], st, 40) for r in rs]
             sims = await self.sims(cf, 'Checking verified teams against ' + b['name'], .1 * n, .1 * n + .1)
             found = []
@@ -627,7 +631,7 @@ class Optimizer:
 
     # ----- bosses
     def against(self, b):
-        return Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy)
+        return Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy, quests=self.st.quests)
 
     async def bosses(self, spec):
         data = load_bosses()
@@ -635,7 +639,7 @@ class Optimizer:
         has = strengths([m.key for m in ms])
         cfgs = []
         for b in data['bosses']:
-            s = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy)
+            s = Settings(self.st.ping, b['level'], b['resist'], b.get('res'), 100, 1, self.st.energy, quests=self.st.quests)
             cfgs.append(config(ms, s, 100))
         out = []
         for b, r in zip(data['bosses'], await self.sims(cfgs)):

@@ -18,9 +18,9 @@ What matters is the best result **for the team**, and that all three fights are 
 
 - High ping: avoid builds that need perfect timing. Ping is a setting.
 - No Mavuika charged-attack spin combos (too hard to execute).
-- Shattering Ice (Cryo resonance CRIT Rate) is off by default because it is rarely active.
+- Shattering Ice (Cryo resonance CRIT Rate) is off for this player because it is rarely active. New users start with it on; the choice is saved in the browser.
 - Flins needs only 110 to 115% ER.
-- All character quests are done, so quest passives are active.
+- All character quests are done, so quest passives are active. Others can switch them off in Settings (`Settings.quests`, sent to gcsim as `revelation=0`).
 - Alyosha always bursts, so he is the normal Noblesse Oblige holder. Odette normally wears Heart of the Furnace and does not need her burst.
 - Off-field characters may run damage or support builds. Decide by simulated team DPS.
 - The same four-piece team set on two characters does not stack, so never assign it twice (Tenacity, Noblesse and so on).
@@ -99,6 +99,16 @@ Estimated times from zero energy. The full search finds this plan by itself.
 | Guardian Blade | Sandrone, Yae Miko, Odette, Xilonen | 108s | no (with Alyosha or Danica instead of Xilonen, yes) |
 
 Shellspinner is tight: with 10% less damage it needs a fourth damage window and takes about 132s. The previous plan (Sandrone there, Tsaritsa on Guardian Blade) takes about 141s on Shellspinner with the corrected bonus.
+
+### Working for any account (stage 1, 30 December 2026)
+
+- `Service.suggestions()` picks three on-field characters, example teams and the lowest level from the imported account.
+- `Roster` uses artifacts of level 16 and up, and goes lower (12, 8, 4, 0) if any slot has fewer than 12 pieces.
+- `trust` in `benchmarks.json` says how well each carry matches real clears. The page shows it and hides the verdict for undervalued ones.
+- Importing another account resets every choice (`fitRoster` in `web/app.js`). A newer export of the same account keeps them.
+- `tools/accounts.py` makes test accounts of very different sizes.
+
+Planned next: per-character settings (stage 2), better carry rotations starting with Mavuika (stage 3), a season update routine and automatic tests (stage 4).
 
 ## Next steps
 

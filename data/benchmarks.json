@@ -6,6 +6,20 @@
 "Flins+Columbina": 1.1,
 "Arlecchino+Chevreuse": 1.15
 },
+"trust": {
+"Anastasya": ["checked", ""],
+"Sandrone": ["checked", ""],
+"Flins": ["rough", "Few clears to compare with. Real teams may be faster than shown."],
+"Columbina": ["rough", "Few clears to compare with. Real teams may be faster than shown."],
+"Mavuika": ["low", "Real players clear bosses with Mavuika far faster than the simulator says, because the rotation it plays is too simple."],
+"Mualani": ["low", "Real players clear bosses with Mualani far faster than the simulator says, because the rotation it plays is too simple."],
+"Varka": ["low", "Real players clear bosses with Varka far faster than the simulator says, because the rotation it plays is too simple."],
+"Varesa": ["low", "Real players clear bosses with Varesa far faster than the simulator says, because the rotation it plays is too simple."],
+"YumemizukiMizuki": ["low", "Real players clear bosses with Mizuki far faster than the simulator says, because the rotation it plays is too simple."],
+"Zibai": ["low", "Real players clear bosses with Zibai far faster than the simulator says, because the rotation it plays is too simple."],
+"Arlecchino": ["low", "Real players clear bosses with Arlecchino far faster than the simulator says, because the rotation it plays is too simple."],
+"Wriothesley": ["low", "Real players clear bosses with Wriothesley far faster than the simulator says, because the rotation it plays is too simple."]
+},
 "runs": [
 {
 "team": [

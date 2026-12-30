@@ -41,7 +41,7 @@ class Artifact:
 
 
 class Roster:
-    def __init__(self, good, min_level=16):
+    def __init__(self, good, min_level=None):
         if not isinstance(good, dict) or 'characters' not in good or 'artifacts' not in good:
             raise ValueError('This is not a Genshin Optimizer export. In Genshin Optimizer open Settings, then Database, then Download.')
         self.weapons = [dict(w, id=i) for i, w in enumerate(good.get('weapons', [])) if w.get('key') in GAME['weapons']]
@@ -58,8 +58,11 @@ class Roster:
             weapon = at.get(k) or (at.get('Traveler') if k.startswith('Traveler') else None)
             self.chars[k] = dict(key=k, level=level, cap=max(cap, level), cons=c.get('constellation', 0), talent=c.get('talent', {}),
                                  weapon=weapon and weapon['id'])
-        self.artifacts = {i: Artifact(i, a) for i, a in enumerate(good['artifacts'])
-                          if a.get('level', 0) >= min_level and a.get('rarity', 0) >= 4 and a.get('setKey') in GAME['sets']}
+        good_ones = [(i, a) for i, a in enumerate(good['artifacts']) if a.get('rarity', 0) >= 4 and a.get('setKey') in GAME['sets']]
+        # Level 16 and up, unless that leaves too few pieces for three teams: 12 for every slot.
+        enough = lambda lv: all(sum(a['slotKey'] == s and a.get('level', 0) >= lv for _, a in good_ones) >= 12 for s in SLOTS)
+        self.artifact_level = min_level if min_level is not None else next((lv for lv in (16, 12, 8, 4) if enough(lv)), 0)
+        self.artifacts = {i: Artifact(i, a) for i, a in good_ones if a.get('level', 0) >= self.artifact_level}
         self.total_artifacts = len(good['artifacts'])
 
     def equipped(self, char):

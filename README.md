@@ -25,14 +25,14 @@ In Genshin Optimizer go to Settings, then Database, then Download. Drop that fil
 | Proven clears | Recorded 7.3 Dire clears you own the characters for |
 | Settings | Ping, enemy level, resistance and number of enemies |
 
-Artifacts at level 16 and higher are used. Flower to circlet, main stats and substats all count. Off-field characters are tried with damage builds and support builds, and the highest simulated team DPS decides.
+Artifacts at level 16 and higher are used, or lower ones too if your account has few. Flower to circlet, main stats and substats all count. Off-field characters are tried with damage builds and support builds, and the highest simulated team DPS decides.
 
 ## How far to trust it
 
 - DPS comes from [gcsim](https://github.com/genshinsim/gcsim) (AGPL-3.0). Use it to compare teams. It is not the exact number you will see in game.
 - Tsaritsa, Danica, Silverdawn, Torrents of Spring and Epochal Advent are not in gcsim. They were added from game data with estimated animation timing and energy, and are marked "Estimate". Against recorded runs, Tsaritsa's teams come out in line with fully modelled ones.
 - Against record runs on mhydps.cn with equal gear, strong players reach about 1.3 to 1.5 times the simulated DPS. `data/benchmarks.json` holds those runs and the small per-carry corrections used for boss times.
-- Boss times are rough. For Tsaritsa and Sandrone teams they come out within about 20 seconds of real timed clears. Other carries are less certain.
+- Boss times are rough. For Tsaritsa and Sandrone teams they come out within about 20 seconds of real timed clears. Every on-field character is labelled on the page: Checked, Rough, Undervalued or Not checked. Do not use boss times for the undervalued ones.
 - Kachina, Lohen, Mitya, Nefer, Somnia, Valeriy and Vesna have no simulator model, so they cannot be used.
 - Mavuika uses simple normal attacks only, not her charged attack spin combos.
 

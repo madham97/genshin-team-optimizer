@@ -1,7 +1,7 @@
 """What both versions of the app share: roster state and the three kinds of job."""
 import json, os, time, traceback, uuid
 from . import build
-from .optimizer import Optimizer, Stopped, UserError, load_bosses
+from .optimizer import TRUST, Optimizer, Stopped, UserError, load_bosses, load_clears
 from .roster import GAME, HERE, Roster
 
 ROSTER = os.path.join(HERE, 'data', 'roster.json')
@@ -24,9 +24,38 @@ class Service:
             g, p = GAME['chars'][k], build.PROFILES.get(k)
             chars.append(dict(key=k, name=g['name'], ele=g['ele'], type=g['weapon'], rarity=g['rarity'], level=c['level'], cons=c['cons'], sim=bool(g['sim']),
                               estimate=g['unofficial'], carry=bool(p and p['carry']), support=bool(p and p['support']), sustain=bool(p and p['sustain']),
+                              trust=TRUST.get(k, ['unchecked', ''])[0], trustNote=TRUST.get(k, ['', ''])[1],
                               rotCarry=p and p['carry'], rotSupport=p and p['support'], sets=p['sets'] if p else [], weapon=c['weapon'], equipped=len(r.equipped(k)),
                               weapons=[dict(id=w['id'], label=f"{GAME['weapons'][w['key']]['name']} R{w.get('refinement', 1)}, level {w.get('level', 1)}") for w in r.usable_weapons(k, 1)]))
-        return dict(base, roster=dict(chars=sorted(chars, key=lambda c: (-c['level'], -c['rarity'], c['name'])), artifacts=len(r.artifacts), total=r.total_artifacts, weapons=len(r.weapons), unknown=r.unknown))
+        return dict(base, roster=dict(chars=sorted(chars, key=lambda c: (-c['level'], -c['rarity'], c['name'])), artifacts=len(r.artifacts), total=r.total_artifacts, weapons=len(r.weapons), unknown=r.unknown, artifactLevel=r.artifact_level, **self.suggestions()))
+
+    def suggestions(self):
+        """Starting choices that fit this account: who to put on the field, example teams, and the lowest level to use."""
+        r = self.roster
+        ready = lambda lv: [k for k, c in r.chars.items() if c['level'] >= lv and GAME['chars'][k]['sim']]
+        level = next((lv for lv in (80, 70, 60, 50, 40, 20) if len(ready(lv)) >= 16), 1)
+        clears = [[x['key'] for x in c['team']] for rows in load_clears()['bosses'].values() for c in rows]
+        season = {t[0] for t in clears}
+        worth = {}
+        for k in ready(level):
+            c, g, p = r.chars[k], GAME['chars'][k], build.PROFILES[k]
+            if not p['carry']:
+                continue
+            w = r.weapon_by_id(c['weapon']) if c['weapon'] is not None else None
+            t = [c['talent'].get(x, 1) for x in ('auto', 'skill', 'burst')]
+            gear = sum(r.artifacts[i].level for i in r.equipped(k)) / 100
+            v = (c['level'] / 90) ** 2 * (1 + sum(t) / 30) * (1 + .2 * gear) * (1.25 if g['rarity'] == 5 else 1) * (1 + .06 * min(c['cons'], 6 if g['rarity'] == 5 else 2))
+            v *= {5: 1.15, 4: 1}.get(GAME['weapons'][w['key']]['rarity'], .8) if w else .7
+            trust = TRUST.get(k, ['unchecked'])[0]
+            v *= (1.3 if k in season else 1) * (.5 if p['support'] and trust != 'checked' else 1)      # better kept as a teammate
+            worth[k] = v * {'checked': 1.25, 'rough': 1.15, 'low': .75}.get(trust, 1)
+        picks = sorted(worth, key=lambda k: -worth[k])
+        picks = [k for i, k in enumerate(picks) if not (k.startswith('Traveler') and any(x.startswith('Traveler') for x in picks[:i]))][:3]
+        starters = []
+        for k in picks:
+            team = next((t for t in clears if t[0] == k and all(x in r.chars and GAME['chars'][x]['sim'] for x in t)), [k])
+            starters.append(dict(name=GAME['chars'][k]['name'], members=team))
+        return dict(picks=picks, starters=starters, minLevel=level)
 
     # ----- jobs
     def start(self, kind, p):
@@ -56,7 +85,7 @@ class Service:
         try:
             s = p.get('settings', {})
             st = build.Settings(ping=clamp(s.get('ping', 80), 0, 500), level=int(clamp(s.get('level', 100), 1, 120)), resist=clamp(s.get('resist', .1), -1, 3),
-                                duration=clamp(s.get('duration', 100), 20, 300), targets=int(clamp(s.get('targets', 1), 1, 5)))
+                                duration=clamp(s.get('duration', 100), 20, 300), targets=int(clamp(s.get('targets', 1), 1, 5)), quests=bool(s.get('quests', True)))
             def say(text, f):
                 job['text'], job['progress'] = text, max(job['progress'], round(f, 3))
             eng = self.engine(bool(s.get('shatter')))
