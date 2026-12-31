@@ -182,7 +182,7 @@ function vSuggest(){
   const c=sug.carry&&C(sug.carry);
   main.append(el('section',{class:'card',style:'display:grid;gap:14px'},el('div',{class:'row'},el('strong',{},'On-field character'),el('button',{class:'chip',onclick:()=>pick(k=>{sug.carry=k;sug.must=sug.must.filter(x=>x!==k);draw()},x=>x.carry)},c?dot(c.ele):null,c?c.name:'Choose')),c?carryNotes([c.key]):null,
     el('div',{class:'row'},el('strong',{},'Must include'),chips(sug.must,sug,'must')),el('div',{class:'row'},el('strong',{},'Leave out'),chips(sug.exclude,sug,'exclude')),limits(),fightBar(),limitNote(Object.keys(lim.chars)),
-    el('div',{},el('button',{class:'main',disabled:!!jobId||!c,onclick:()=>sug.must.length>3?fail('Pick at most three characters to include.'):run('suggest',{...sug,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons})},'Find teams'),el('span',{class:'dim small',style:'margin-left:12px'},'Takes two to three minutes.'))),el('div',{id:'out'}));
+    el('div',{},el('button',{class:'main',disabled:!!jobId||!c,onclick:()=>sug.must.length>3?fail('Pick at most three characters to include.'):run('suggest',{...sug,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons})},'Find teams'),el('span',{class:'dim small',style:'margin-left:12px'},'Takes about four minutes. Keep this tab in front.'))),el('div',{id:'out'}));
   show('suggest')}
 
 // ---- what if, playstyle

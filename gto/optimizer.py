@@ -195,7 +195,9 @@ class Optimizer:
         return [best.get(n, (0,))[0] for n in range(len(teams))]
 
     # ----- full optimisation of one team
-    async def optimise(self, spec, used=(), used_weapons=(), weapons=False, lo=0.0, hi=1.0, label=''):
+    async def optimise(self, spec, used=(), used_weapons=(), weapons=False, lo=0.0, hi=1.0, label='', thorough=True):
+        """thorough also tries bursts together with artifacts, and starts again from the worn gear. The three-team plan goes without:
+        it takes half as long again there and the plans came out the same."""
         ms = self.members(spec)
         used, used_weapons = set(used), set(used_weapons)
         for m in ms:
@@ -223,18 +225,69 @@ class Optimizer:
                 cur = await self.try_builds(ms, m, used, cur)
         self.say(label + 'Testing sets on two characters together', step(.74))
         cur = await self.try_pairs(ms, used, cur)
+        if thorough:
+            cur = await self.try_bursts(ms, used, cur)
         for n, m in enumerate(sorted(ms, key=lambda m: -cur['dmg'].get(m.key, 0))):
             if not m.locked:
                 self.say(f"{label}Fine-tuning pieces on {m.g['name']}", step(.76 + .04 * n))
                 cur = await self.swap_pieces(ms, m, used, cur, 2 if n < 2 else 1)
-        self.say(label + 'Final rotation check', step(.92))
+        self.say(label + 'Final rotation check', step(.9))
         await self.tune_rotation(ms)
+        if thorough:
+            self.say(label + 'Trying the gear they wear now', step(.92))
+            used = await self.from_worn(ms, used)
         res = await self.report(ms, 400)
         for m in ms:
             if not m.locked and not meets(m, m.artifacts):
                 raise Limit(why_not(m, used - set(m.artifacts)))
         res['usedWeapons'] = [m.weapon['id'] for m in ms if m.weapon]
         return res
+
+    async def from_worn(self, ms, used):
+        """The search above starts from nothing and can get stuck below what the player already wears, so this starts from
+        the worn gear and improves that. Near-ties go to the worn gear: fewer pieces to move. Returns the used pieces."""
+        def state():
+            return list(ms), {m.key: (list(m.artifacts), m.rotation) for m in ms}
+
+        def restore(s):
+            ms[:] = s[0]
+            for m in ms:
+                m.artifacts, m.rotation = list(s[1][m.key][0]), s[1][m.key][1]
+        mine = {i for m in ms if not m.locked for i in m.artifacts}
+        others, found = used - mine, state()
+        wear = {}
+        for m in ms:
+            on = [] if m.locked else self.r.equipped(m.key)
+            if len({self.r.artifacts[i].slot for i in on}) == len(on) == 5 and not set(on) & (others | m.avoid) and meets(m, on):
+                wear[m.key] = on
+        if all(set(m.artifacts) == set(wear.get(m.key, m.artifacts)) for m in ms):
+            return used
+        for m in ms:
+            if not m.locked:
+                m.artifacts = list(wear.get(m.key, []))
+        if any(self.clash(ms, m, m.artifacts) for m in ms if m.key in wear):
+            restore(found)
+            return used
+        taken = others | {i for m in ms for i in m.artifacts}
+        try:
+            self.first_builds(ms, taken)
+        except Limit:
+            restore(found)
+            return used
+        await self.tune_rotation(ms)
+        for m in list(ms):
+            if not m.locked:
+                await self.swap_pieces(ms, m, taken, None, 1)
+        await self.tune_rotation(ms)
+        worn = state()
+        cfgs = [config(ms, self.st, 400)]
+        restore(found)
+        cfgs.append(config(ms, self.st, 400))
+        a, b = await self.sims(cfgs)
+        if a.get('err') or not b.get('err') and a['dps'] < b['dps'] * .997:
+            return used
+        restore(worn)
+        return taken
 
     async def measure(self, ms, it):
         r = (await self.sims([config(ms, self.st, it)]))[0]
@@ -315,6 +368,26 @@ class Optimizer:
             used.difference_update(ids)
         for m in free:
             used.update(m.artifacts)
+        return cur
+
+    async def try_bursts(self, ms, used, cur):
+        """Supports with and without their burst, each with fitting pieces. Changing only the rotation cannot find this:
+        pieces picked for a support that never bursts leave too little energy to start."""
+        for m in list(ms):
+            full = m.p['support'] or m.p['carry']
+            skill = next(iter(variants(full)), None)
+            if m.carry or m.locked or m.rotation_locked or not skill or 'Q' in skill:
+                continue
+            now, others = (m.rotation, m.artifacts), used - set(m.artifacts)
+            other = skill if 'Q' in m.script else full
+            opts = [now] + [(other, c[1]) for c in candidates(m, others, (0, 20, 45), styles(m), self.worn(ms, m)) if not self.clash(ms, m, c[1])]
+
+            def play(o, m=m):
+                m.rotation, m.artifacts = o[0], list(o[1])
+            like = self.usual(m)
+            cur = await self.pick(ms, opts, 24, play, recheck=6, longer=8, liking=lambda o: like(o[1]))
+            used.clear()
+            used.update(others, m.artifacts)
         return cur
 
     async def try_weapons(self, ms, m, used_w, cur):
@@ -809,10 +882,10 @@ class Optimizer:
         for m, j in enumerate(order):
             p = plan[j]
             args = (weapons, lo + step * m, lo + step * (m + 1), f'{label}team {m + 1} of 3: ')
-            t = await self.optimise(spec(p), used, usedw, *args)
+            t = await self.optimise(spec(p), used, usedw, *args, thorough=False)
             mine = {a['id'] for ch in t['chars'] for a in ch['artifacts']}
             if hold(used | mine, order[m + 1:]) is None:
-                t = await self.optimise(spec(p), used | (hold(used, order[m + 1:]) or set()), usedw, *args)
+                t = await self.optimise(spec(p), used | (hold(used, order[m + 1:]) or set()), usedw, *args, thorough=False)
                 mine = {a['id'] for ch in t['chars'] for a in ch['artifacts']}
             used |= mine
             usedw |= set(t['usedWeapons'])
@@ -866,7 +939,7 @@ class Optimizer:
             bar = next((v for k, v in quick.items() if set(k) == set(sup)), 0) * .94       # clearly worse ones are not worth the time
             for ks in sorted((k for k, v in quick.items() if set(k) != set(sup) and v >= bar), key=lambda k: -quick[k])[:4]:
                 try:
-                    x = await self.optimise([dict(key=k) for k in ks] + [dict(key=carry, carry=True)], used, usedw, weapons, .94 + .03 * rnd, .96 + .03 * rnd, f'Trying the bench in {name}\'s team: ')
+                    x = await self.optimise([dict(key=k) for k in ks] + [dict(key=carry, carry=True)], used, usedw, weapons, .94 + .03 * rnd, .96 + .03 * rnd, f'Trying the bench in {name}\'s team: ', thorough=False)
                 except Limit:
                     continue
                 x['boss'] = next(b for b in await self.bosses(x['spec']) if b['name'] == boss['name'])

@@ -687,11 +687,37 @@
   ]
  },
  "small account, better weapons": {
-  "search": "20238946f08a8050",
+  "search": "4a7f360cb5f43586",
   "teams": [
    {
     "name": "A",
     "chars": [
+     {
+      "key": "Xingqiu",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Flute of Ezpitzal",
+      "artifacts": [
+       "0",
+       "25",
+       "44",
+       "71",
+       "78"
+      ]
+     },
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "2",
+       "33",
+       "49",
+       "56",
+       "72"
+      ]
+     },
      {
       "key": "Sucrose",
       "carry": false,
@@ -703,32 +729,6 @@
        "58",
        "75",
        "9"
-      ]
-     },
-     {
-      "key": "Xingqiu",
-      "carry": false,
-      "rotation": "E N1 | Q",
-      "weapon": "Flute of Ezpitzal",
-      "artifacts": [
-       "12",
-       "25",
-       "36",
-       "71",
-       "72"
-      ]
-     },
-     {
-      "key": "Bennett",
-      "carry": false,
-      "rotation": "Q | E",
-      "weapon": "Festering Desire",
-      "artifacts": [
-       "18",
-       "48",
-       "56",
-       "78",
-       "8"
       ]
      },
      {
@@ -749,7 +749,7 @@
   ]
  },
  "small account, best build": {
-  "search": "6b7a346fe836e6d6",
+  "search": "c41ca51354abf124",
   "teams": [
    {
     "name": "Team with Diluc",
@@ -811,7 +811,7 @@
   ]
  },
  "newer characters, best build for a support": {
-  "search": "39c9e2037ac53204",
+  "search": "712d8d598d7e7324",
   "teams": [
    {
     "name": "Team with Citlali",
@@ -873,15 +873,41 @@
   ]
  },
  "small account, upgrades": {
-  "search": "1b1447f8d894b2e5",
+  "search": "d60939dfed9704d7",
   "teams": [
    {
     "name": "Your team now",
     "chars": [
      {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "2",
+       "26",
+       "48",
+       "56",
+       "78"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "0",
+       "33",
+       "46",
+       "58",
+       "72"
+      ]
+     },
+     {
       "key": "Xingqiu",
       "carry": false,
-      "rotation": "E | Q",
+      "rotation": "E",
       "weapon": "Toukabou Shigure",
       "artifacts": [
        "31",
@@ -892,38 +918,12 @@
       ]
      },
      {
-      "key": "Sucrose",
-      "carry": false,
-      "rotation": "E",
-      "weapon": "Winter's Heavy Heart",
-      "artifacts": [
-       "29",
-       "46",
-       "58",
-       "72",
-       "8"
-      ]
-     },
-     {
-      "key": "Bennett",
-      "carry": false,
-      "rotation": "E",
-      "weapon": "Festering Desire",
-      "artifacts": [
-       "2",
-       "33",
-       "49",
-       "56",
-       "78"
-      ]
-     },
-     {
       "key": "Diluc",
       "carry": true,
       "rotation": "E N1 E N1 E | Q | ! N3 N3 N3",
       "weapon": "Wolf's Gravestone",
       "artifacts": [
-       "0",
+       "12",
        "19",
        "39",
        "68",
@@ -935,10 +935,67 @@
   ]
  },
  "odd export, find teammates": {
-  "search": "a8bebd3888f11a3e",
+  "search": "6ec660b4822062a6",
   "teams": [
    {
     "name": "Option 1",
+    "chars": [
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "Summit Shaper",
+      "artifacts": [
+       "140",
+       "17",
+       "40",
+       "63",
+       "96"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Wandering Evenstar",
+      "artifacts": [
+       "119",
+       "148",
+       "3",
+       "57",
+       "82"
+      ]
+     },
+     {
+      "key": "Venti",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "Amos' Bow",
+      "artifacts": [
+       "144",
+       "28",
+       "43",
+       "65",
+       "97"
+      ]
+     },
+     {
+      "key": "Ganyu",
+      "carry": true,
+      "rotation": "Q | E | ! A A A A",
+      "weapon": "Polar Star",
+      "artifacts": [
+       "147",
+       "49",
+       "8",
+       "84",
+       "91"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Option 2",
     "chars": [
      {
       "key": "Venti",
@@ -995,7 +1052,7 @@
     ]
    },
    {
-    "name": "Option 2",
+    "name": "Option 3",
     "chars": [
      {
       "key": "Venti",
@@ -1050,68 +1107,11 @@
       ]
      }
     ]
-   },
-   {
-    "name": "Option 3",
-    "chars": [
-     {
-      "key": "Sucrose",
-      "carry": false,
-      "rotation": "E",
-      "weapon": "Wandering Evenstar",
-      "artifacts": [
-       "119",
-       "148",
-       "3",
-       "40",
-       "82"
-      ]
-     },
-     {
-      "key": "Bennett",
-      "carry": false,
-      "rotation": "E N1 | Q",
-      "weapon": "Summit Shaper",
-      "artifacts": [
-       "140",
-       "17",
-       "42",
-       "63",
-       "96"
-      ]
-     },
-     {
-      "key": "Venti",
-      "carry": false,
-      "rotation": "E",
-      "weapon": "Amos' Bow",
-      "artifacts": [
-       "127",
-       "28",
-       "43",
-       "65",
-       "97"
-      ]
-     },
-     {
-      "key": "Ganyu",
-      "carry": true,
-      "rotation": "Q | E | ! A A A A",
-      "weapon": "Polar Star",
-      "artifacts": [
-       "147",
-       "49",
-       "8",
-       "84",
-       "91"
-      ]
-     }
-    ]
    }
   ]
  },
  "odd export, compare": {
-  "search": "5246903d8bbff251",
+  "search": "7e83985208951064",
   "teams": [
    {
     "name": "A",
