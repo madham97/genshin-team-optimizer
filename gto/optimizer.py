@@ -479,22 +479,150 @@ class Optimizer:
         rest = [(fit[c] * by_order * .95 if fit.get(c) else d * by_set * by_order * .95, list(c)) for d, c in first if c not in top]
         return sorted([(d, list(c)) for c, d in top.items()] + rest, key=lambda x: -x[0])
 
-    async def suggest(self, carry, must=(), exclude=(), min_level=80, sustain=True, top=5, weapons=False):
-        self.check([carry, *must, *self.pool(exclude, min_level)])
-        ranked = await self.rank(carry, must, exclude, min_level, sustain, 0, .5)
+    async def suggest(self, carry, must=(), exclude=(), min_level=80, sustain=True, top=5, weapons=False, known=()):
+        """The strongest teams for one carry. known holds teams real players recorded: the first quick rounds can miss a good one,
+        so the best two that respect the player's choices are always built and shown."""
+        pool = set(self.pool(exclude, min_level))
+        self.check([carry, *must, *pool])
+        known = [tuple(t) for t in known if set(must) <= set(t) and set(t) <= pool | set(must) and (not sustain or any(PROFILES[k]['sustain'] for k in (*t, carry)))]
+        ranked = await self.rank(carry, must, exclude, min_level, sustain, 0, .5, extra=known)
         if not ranked:
             raise UserError('No team fits these limits. Lower the minimum level or remove an exclusion.')
+        ranked = list({frozenset(ks): (d, ks) for d, ks in reversed(ranked)}.values())[::-1]      # the same four in another order is one team
+        ranked.sort(key=lambda x: -x[0])
+        real = [x for x in ranked if any(set(x[1]) == set(t) for t in known)][:min(2, top - 1)]
+        missing = [x for x in real if x not in ranked[:top]]
+        ranked[:top] = ranked[:top - len(missing)] + missing
         out = []
         for i, (_, ks) in enumerate(ranked[:top]):
             spec = [dict(key=k) for k in ks] + [dict(key=carry, carry=True)]
             out.append(await self.optimise(spec, weapons=weapons, lo=.5 + .5 * i / top, hi=.5 + .5 * (i + 1) / top, label=f'Team {i + 1} of {top}: '))
+            out[-1]['known'] = any(set(ks) == set(t) for t in known)
         return dict(teams=sorted(out, key=lambda x: -x['dps']), compared=len(ranked))
+
+    async def best_build(self, spec, key, worn=True):
+        """The best weapon and artifacts for one character, judged by the damage of their whole team.
+        Also says what every other weapon and set would give. With worn, the teammates keep the gear they have on."""
+        spec, wear = [dict(s) for s in spec], {s['key']: self.r.equipped(s['key']) for s in spec}
+        full = lambda k: len({self.r.artifacts[i].slot for i in wear[k]}) == 5
+        chosen = next(s for s in spec if s['key'] == key).get('weapon') is not None or self.limits.get(key, {}).get('weapon') is not None
+        for s in spec:
+            if worn and s['key'] != key:
+                if full(s['key']):
+                    s['artifacts'] = wear[s['key']]
+                if s.get('weapon') is None and self.r.chars[s['key']]['weapon'] is not None:
+                    s['weapon'] = self.r.chars[s['key']]['weapon']
+        sets = {s['key']: s.get('sets') for s in spec}
+        res = await self.optimise(spec, weapons=True, hi=.6)
+        name = GAME['chars'][key]['name']
+
+        def again(sp):
+            ms = self.members([dict(s, sets=sets[s['key']]) for s in sp])
+            for m in ms:        # what was found by trying may still change; what the player chose may not
+                m.rotation_locked = bool(self.typed(spec, m.key) or self.limits.get(m.key, {}).get('play', {}).get('field' if m.carry else 'off'))
+            return ms, next(m for m in ms if m.key == key)
+
+        def now_is():
+            return me.weapon, list(me.artifacts), list(ms), {m.key: m.rotation for m in ms}
+
+        def wear_it(o):
+            me.weapon, me.artifacts = o[0], list(o[1])
+            if len(o) > 2:
+                ms[:] = o[2]
+                for m in ms:
+                    m.rotation = o[3][m.key]
+        ms, me = again(res['spec'])
+        others = {i for m in ms if m is not me for i in m.artifacts}
+        arms = {m.weapon['id'] for m in ms if m is not me and m.weapon} | {w for w, k in self.weapon_owner.items() if k != key}
+        wid = lambda w: w and w['id']
+        best = now_is()
+
+        # Every weapon gets its own best artifacts: judging them all with the pieces picked for one weapon would favour that one.
+        mine, seen = [me.weapon] if me.weapon else [None], set()
+        if me.weapon:
+            seen.add((me.weapon['key'], me.weapon.get('refinement', 1)))
+        for w in [] if chosen else self.r.usable_weapons(key) or self.r.usable_weapons(key, 1):
+            kind = (w['key'], w.get('refinement', 1))
+            if w['id'] not in arms and kind not in seen:
+                seen.add(kind)
+                mine.append(w)
+        kept = [best[1]] + [wear[key]] * (full(key) and not set(wear[key]) & (others | me.avoid) and not self.clash(ms, me, wear[key]) and (not me.sets or four(self.r, wear[key]) in me.sets))
+        tries = []
+        for w in mine[:14]:
+            me.weapon = w
+            tries += [(w, ids) for ids in kept if wid(w) == wid(best[0]) and ids is best[1] or meets(me, ids)]
+            tries += [(w, ids) for ids in self.set_builds(me, others) if meets(me, ids) and not self.clash(ms, me, ids)]
+
+        async def test(opts, n, text, lo, hi):
+            cfgs = []
+            for o in opts:
+                wear_it(o)
+                cfgs.append(config(ms, self.st, n))
+            return [0 if r.get('err') else r['dps'] for r in await self.sims(cfgs, text, lo, hi)]
+        rough = await test(tries, 20, f'Comparing {len(mine[:14])} weapons on {name}', .6, .72)
+        short, by = [], {}
+        for d, o in sorted(zip(rough, tries), key=lambda x: -x[0]):
+            by.setdefault(wid(o[0]), []).append(o)
+        for v in by.values():
+            short += v[:3]
+        fine = sorted(zip(await test(short, 120, f'Checking the best sets for each weapon', .72, .82), short), key=lambda x: -x[0])
+        # The closest rivals are fine-tuned like the winner was, or the comparison would not be fair.
+        rivals = [best] + [v for v in {wid(o[0]): o for _, o in reversed(fine)}.values() if wid(v[0]) != wid(best[0])][::-1][:4] + [o for _, o in fine[:1] if wid(o[0]) == wid(best[0])]
+        for n, o in enumerate(rivals[1:], 1):
+            self.say(f'Fine-tuning pieces on {name}', .82 + .012 * n)
+            wear_it(best)
+            wear_it(o)
+            await self.swap_pieces(ms, me, others | set(o[1]), None, 1)
+            await self.tune_rotation(ms)
+            rivals[n] = now_is()
+        exact = sorted(zip(await test(rivals, 400, None, 0, 1), range(len(rivals))), key=lambda x: (-x[0] * (1.004 if x[1] == 0 else 1)))
+        best = rivals[exact[0][1]]
+        fine = [(d, rivals[n]) for d, n in exact] + fine
+        wear_it(best)
+
+        # What they wear now, with the same chance to pick the best support order
+        now, base = None, [dict(key=s['key'], carry=s['carry'], weapon=self.r.chars[s['key']]['weapon'] if s['key'] == key or not worn else s['weapon'], asif=s['asif'], rotation=self.typed(spec, s['key']),
+                               artifacts=wear[s['key']] if full(s['key']) else s['artifacts']) for s in res['spec']]
+        ids = [i for s in base for i in s['artifacts']]
+        if full(key) and len(ids) == len(set(ids)) and base[[s['key'] for s in base].index(key)]['weapon'] is not None:
+            self.say('Simulating what they wear now', .87)
+            old, was = again(base)
+            await self.tune_rotation(old)
+            now = await self.report(old, 400)
+            top = await self.measure(ms, 400)
+            allowed = meets(was, was.artifacts) and (not was.sets or four(self.r, was.artifacts) in was.sets) and (not chosen or wid(was.weapon) == wid(me.weapon)) and not set(was.artifacts) & was.avoid
+            if worn and allowed and now['dps'] >= top['dps']:
+                ms, me = old, was
+                best = now_is()
+
+        self.say(f'Comparing sets on {name}', .93)
+        out = {}
+        wear_it(best)
+        builds = [ids for ids in self.set_builds(me, others) if meets(me, ids) and not self.clash(ms, me, ids)]
+        for d, ids in zip(await test([(best[0], b, *best[2:]) for b in builds], 120, None, 0, 1), builds):
+            out[describe(self.r, ids)] = max(d, out.get(describe(self.r, ids), 0))
+        wear_it(best)
+        final = await self.report(ms, 400)
+        out[describe(self.r, best[1])] = final['dps']
+        weapons = {wid(best[0]): (final['dps'], *best[:2])}
+        for d, o in fine:
+            weapons.setdefault(wid(o[0]), (d, *o[:2]))
+        holder = {c['weapon']: k for k, c in self.r.chars.items() if c['weapon'] is not None}
+        final['usedWeapons'] = [m.weapon['id'] for m in ms if m.weapon]
+        return dict(teams=[final], key=key, now=now and dict(dps=now['dps'], char=next(c for c in now['chars'] if c['key'] == key)), rebuilt=[m.g['name'] for m in ms if worn and m is not me and not full(m.key)],
+                    weapons=[dict(name=GAME['weapons'][w['key']]['name'], refine=w.get('refinement', 1), level=w.get('level', 1), dps=min(d, final['dps']) if wid(w) != wid(best[0]) else d, sets=describe(self.r, ids), best=wid(w) == wid(best[0]),
+                                  owner=GAME['chars'][holder[w['id']]]['name'] if holder.get(w['id'], key) != key else None) for d, w, ids in sorted(weapons.values(), key=lambda x: -x[0]) if w],
+                    sets=[dict(name=n, dps=min(d, final['dps']), best=n == describe(self.r, best[1])) for n, d in sorted(out.items(), key=lambda x: -x[1])])
+
+    def typed(self, spec, key):
+        """The rotation the player chose for this team, if any."""
+        return next((s.get('rotation') for s in spec if s['key'] == key), None)
 
     async def split(self, carries, exclude=(), min_level=80, sustain=True, goal='bosses', weapons=False):
         """Three teams from the whole roster. Supports go wherever they make the hardest fight easier."""
         ready = [k for k in {*self.pool(exclude, min_level), *carries} if k not in exclude]
         if len(ready) < 12:
-            raise UserError(f'Three teams need 12 different characters, but only {len(ready)} of yours can be used at level {min_level} or higher. ' + ('Lower the level, or use' if min_level > 1 else 'Use') + ' Find teammates for one team.')
+            raise UserError(f'Three teams need 12 different characters, but only {len(ready)} of yours can be used at level {min_level} or higher. ' + ('Lower the level, or use' if min_level > 1 else 'Use') + ' Best team for a single team.')
         if len(carries) < 3:
             raise UserError('Pick at least three on-field characters.')
         self.check(ready)

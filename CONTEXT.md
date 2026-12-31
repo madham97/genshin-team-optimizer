@@ -173,6 +173,15 @@ Run `python tests/run.py` before every merge. It needs Git, and Chrome or Edge, 
 - `web/example.json` is the made-up account behind “Try a made-up account” (browser version only, so it can never replace a roster on disk).
 - The page is meant for computers. The owner does not want phone work.
 
+### General tool, not only Stygian (30 December 2026)
+
+- The owner wants a general tool. Stygian Onslaught is one choice; boss times and proven clears appear only there. New features should not assume it.
+- `opts.fight` is `general` (level 100, 10% resistance, 1 enemy, 100 s), `own` or `stygian`. `enemy()` in `web/app.js` turns it into settings. In `gto/service.py` a missing `fight` counts as `stygian`, so the tests and older pages behave as before. Three teams always sends `stygian`.
+- `Optimizer.best_build` judges one character by team damage. Rival weapons get their own artifacts, fine-tuning and support order, because without that the winner looked about 4 points better than it was. What the character wears now stays if nothing beats it.
+- Best team always builds up to two recorded line-ups (`known`), because the quick first rounds dropped Flins with Sucrose, which is his second best. Mavuika and Arlecchino rank highest with Columbina and Ineffa, who then do most of the damage; the page says so under one third.
+- `line_ups` in `gto/service.py` suggests a recorded team the account can field. 65 of the owner's 101 characters have none; the page then asks for teammates.
+- Ideas offered for later, not yet chosen by the owner: planning one to four teams, what to upgrade next, artifact advice, testing characters or weapons before pulling, an energy and rotation helper, Spiral Abyss and Imaginarium Theater.
+
 Planned next: faster plans and a season update routine (stage 4).
 
 ## Next steps

@@ -1,9 +1,10 @@
-"""What both versions of the app share: roster state and the three kinds of job."""
+"""What both versions of the app share: roster state and the four kinds of job."""
 import json, os, time, traceback, uuid
 from . import build, profiles
-from .optimizer import TRUST, Optimizer, Stopped, UserError, load_bosses, load_clears
+from .optimizer import BENCH, TRUST, Optimizer, Stopped, UserError, load_bosses, load_clears
 from .roster import GAME, HERE, Roster
 
+ELEMENTS = ('pyro', 'hydro', 'cryo', 'electro', 'anemo', 'geo', 'dendro', 'physical')
 ROSTER = os.path.join(HERE, 'data', 'roster.json')
 
 
@@ -19,16 +20,35 @@ class Service:
         base = dict(sets={k: v['name'] for k, v in GAME['sets'].items() if v['sim']}, bosses=load_bosses())
         if not r:
             return dict(base, roster=None)
-        chars = []
+        chars, mates = [], self.line_ups()
         for k, c in r.chars.items():
             g, p = GAME['chars'][k], build.PROFILES.get(k)
             chars.append(dict(key=k, name=g['name'], ele=g['ele'], type=g['weapon'], rarity=g['rarity'], level=c['level'], cons=c['cons'], sim=bool(g['sim']),
                               estimate=g['unofficial'], carry=bool(p and p['carry']), support=bool(p and p['support']), sustain=bool(p and p['sustain']),
                               trust=TRUST.get(k, ['unchecked', ''])[0], trustNote=TRUST.get(k, ['', ''])[1],
                               rotCarry=p and p['carry'], rotSupport=p and p['support'], talent={t: c['talent'].get(t, 1) for t in ('auto', 'skill', 'burst')},
-                              styles={w: [n for n, _ in v] for w, v in profiles.playstyles(k, p).items()} if p else dict(field=[], off=[]), sets=p['sets'] if p else [], weapon=c['weapon'], equipped=len(r.equipped(k)),
+                              styles={w: [n for n, _ in v] for w, v in profiles.playstyles(k, p).items()} if p else dict(field=[], off=[]), sets=p['sets'] if p else [], usual=mates.get(k), weapon=c['weapon'], equipped=len(r.equipped(k)),
                               weapons=[dict(id=w['id'], label=f"{GAME['weapons'][w['key']]['name']} R{w.get('refinement', 1)}, level {w.get('level', 1)}") for w in r.usable_weapons(k, 1)]))
         return dict(base, roster=dict(chars=sorted(chars, key=lambda c: (-c['level'], -c['rarity'], c['name'])), artifacts=len(r.artifacts), total=r.total_artifacts, weapons=len(r.weapons), unknown=r.unknown, pieces=[a.show() for a in r.artifacts.values()], artifactLevel=r.artifact_level, **self.suggestions()))
+
+    def known(self):
+        """Recorded teams this account can field: [(times recorded, [on-field character, others])]."""
+        r, seen = self.roster, {}
+        for t in [[x['key'] for x in c['team']] for rows in load_clears()['bosses'].values() for c in rows] + [b['team'] for b in BENCH['runs']]:
+            if len(t) == 4 and all(k in r.chars and GAME['chars'][k]['sim'] for k in t):
+                lead = next((k for k in ('Anastasya', 'Sandrone', *t) if k in t and build.PROFILES[k]['carry']), t[0])
+                n, _ = seen.get(frozenset(t), (0, 0))
+                seen[frozenset(t)] = (n + 1, [lead] + [k for k in t if k != lead])
+        return list(seen.values())
+
+    def line_ups(self):
+        """For each character, one of the recorded teams they are in: {key: [on-field character, others]}."""
+        r, out = self.roster, {}
+        for n, t in self.known():
+            for k in t:
+                rank = (t[0] == k, min(r.chars[x]['level'] for x in t) >= 70, n, t)
+                out[k] = max(out.get(k, rank), rank)
+        return {k: v[3] for k, v in out.items()}
 
     def suggestions(self):
         """Starting choices that fit this account: who to put on the field, example teams, and the lowest level to use."""
@@ -60,7 +80,7 @@ class Service:
 
     # ----- jobs
     def start(self, kind, p):
-        if kind not in ('compare', 'suggest', 'split'):
+        if kind not in ('compare', 'suggest', 'split', 'build'):
             raise UserError('Unknown job')
         if not self.roster:
             raise UserError('Load your roster first.')
@@ -85,9 +105,10 @@ class Service:
         t0 = time.time()
         try:
             s = p.get('settings', {})
-            st = build.Settings(ping=clamp(s.get('ping', 80), 0, 500), level=int(clamp(s.get('level', 100), 1, 120)), resist=clamp(s.get('resist', .1), -1, 3),
+            st = build.Settings(ping=clamp(s.get('ping', 80), 0, 500), level=int(clamp(s.get('level', 100), 1, 120)), resist=clamp(s.get('resist', .1), -1, 3), res={k: clamp(v, -1, 5) for k, v in (s.get('res') or {}).items() if k in ELEMENTS},
                                 duration=clamp(s.get('duration', 100), 20, 300), targets=int(clamp(s.get('targets', 1), 1, 5)), quests=bool(s.get('quests', True)),
                                 energy=bool(s.get('particles', True)), start=None if s.get('fullEnergy') else 0, off=[k for k in s.get('noSets') or [] if k in GAME['sets']])
+            self.stygian = s.get('fight', 'stygian') == 'stygian'      # boss times are only worth simulating when that is the fight
             def say(text, f):
                 job['text'], job['progress'] = text, max(job['progress'], round(f, 3))
             eng = self.engine(bool(s.get('shatter')))
@@ -181,14 +202,24 @@ class Service:
                 for c in r['chars']:
                     used |= {a['id'] for a in c['artifacts']}
                 usedw |= set(r['usedWeapons'])
-            r['name'], r['bossCheck'] = t['name'], await o.bosses(r['spec'])
+            r['name'], r['bossCheck'] = t['name'], await o.bosses(r['spec']) if self.stygian else None
             out.append(r)
         return dict(teams=out)
 
     async def do_suggest(self, o, p):
-        r = await o.suggest(p['carry'], p.get('must', []), p.get('exclude', []), int(p.get('minLevel', 80)), bool(p.get('sustain', True)), int(clamp(p.get('top', 5), 1, 10)), bool(p.get('weapons')))
+        r = await o.suggest(p['carry'], p.get('must', []), p.get('exclude', []), int(p.get('minLevel', 80)), bool(p.get('sustain', True)), int(clamp(p.get('top', 5), 1, 10)), bool(p.get('weapons')),
+                            [t[1:] for _, t in self.known() if t[0] == p['carry']])
         for i, t in enumerate(r['teams']):
-            t['name'], t['bossCheck'] = f'Option {i + 1}', await o.bosses(t['spec'])
+            t['name'], t['bossCheck'] = f'Option {i + 1}', await o.bosses(t['spec']) if self.stygian else None
+        return r
+
+    async def do_build(self, o, p):
+        spec = [dict(m, asif=self.what_if(m.get('asif'))) for m in p['members']]
+        if p.get('key') not in {m['key'] for m in spec}:
+            raise UserError('Choose a character first.')
+        r = await o.best_build(spec, p['key'], bool(p.get('worn', True)))
+        t = r['teams'][0]
+        t['name'], t['bossCheck'] = 'Team with ' + GAME['chars'][p['key']]['name'], await o.bosses(t['spec']) if self.stygian else None
         return r
 
     async def do_split(self, o, p):

@@ -19,11 +19,13 @@ In Genshin Optimizer go to Settings, then Database, then Download. Drop that fil
 
 | Page | Use it for |
 |---|---|
-| Three teams | Three teams for Stygian Onslaught with no shared characters, weapons or artifacts, each matched to a Dire boss |
+| Best build | The best weapon and artifacts you own for one character in their team, next to what they wear now and your other weapons and sets |
+| Best team | Picking an on-field character and letting it test your roster for the best partners |
 | Compare teams | Building your own teams and ranking them. Choose best artifacts or equipped ones, and change weapon, set or rotation per character |
-| Find teammates | Picking an on-field character and letting it test your roster for the best partners |
-| Proven clears | Recorded 7.3 Dire clears you own the characters for |
-| Settings | Ping, enemy level, resistance and number of enemies |
+| Stygian Onslaught | Three teams with no shared characters, weapons or artifacts, each matched to a Dire boss, and recorded 7.3 clears you own the characters for |
+| Settings | Ping, energy and which effects count |
+
+Wherever you build or compare teams you choose the fight: general damage, your own enemy (level, resistance per element, number of enemies, length), or Stygian Onslaught, which adds boss times.
 
 Artifacts at level 16 and higher are used, or lower ones too if your account has few. Flower to circlet, main stats and substats all count. Off-field characters are tried with damage builds and support builds, and the highest simulated team DPS decides.
 

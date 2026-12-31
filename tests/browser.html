@@ -7,11 +7,12 @@ const until=async(what,test,ms=60000)=>{const end=Date.now()+ms;while(Date.now()
 const btn=t=>qa('button').find(b=>b.textContent.trim()===t),raw=()=>/undefined|\bNaN\b|\[object |\{k\}/.exec(D().body.innerText);
 const open=async(hash='')=>{await new Promise(r=>{f.onload=r;f.src='../web/index.html?'+Math.random()+hash});
   W().addEventListener('error',e=>bad('error on the page: '+e.message));W().addEventListener('unhandledrejection',e=>bad('error on the page: '+(e.reason?.message||e.reason)))};
-const load=async roster=>{await until('the import box',()=>{if(btn('Three teams')&&!q('input[type=file]'))q('#rosterBtn').click();return q('input[type=file]')});const w=W(),t=new w.DataTransfer();t.items.add(new w.File([JSON.stringify(roster)],'export.json'));const i=q('input[type=file]');i.files=t.files;i.dispatchEvent(new w.Event('change',{bubbles:true}));await until('the roster',()=>btn('Build three teams'))};
+const load=async roster=>{await until('the import box',()=>{if(btn('Compare teams')&&!q('input[type=file]'))q('#rosterBtn').click();return q('input[type=file]')});const w=W(),t=new w.DataTransfer();t.items.add(new w.File([JSON.stringify(roster)],'export.json'));const i=q('input[type=file]');i.files=t.files;i.dispatchEvent(new w.Event('change',{bubbles:true}));await until('the roster',()=>q('.task'))};
+const finish=async(what,ms)=>{await nap(400);await until(what,()=>q('#job').hidden&&(q('#out .mem')||q('#out .error')),ms);if(q('#out .error'))throw Error(what+' failed: '+q('#out .error').textContent);if(raw())await bad(`${what} shows "${raw()[0]}"`)};
 const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
 (async()=>{try{
   localStorage.clear();const roster=await(await fetch('accounts/newer.json')).json();
-  await open();await until('the example button',()=>btn('Try a made-up account'));btn('Try a made-up account').click();await until('the example',()=>btn('Build three teams'));await ok('the example account loads');
+  await open();await until('the example button',()=>btn('Try a made-up account'));btn('Try a made-up account').click();await until('the example',()=>q('.task'));await ok('the example account loads');
   await load(roster);await ok('the page starts and loads a roster');
 
   const tabs=qa('#tabs button').map(b=>b.textContent.trim());
@@ -26,8 +27,15 @@ const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
   const text=q('#out').textContent,m=/([\d,]+)\s*team DPS/.exec(text);if(!m)throw Error('the result has no team DPS');
   await post({dps:+m[1].replaceAll(',','')});await ok('comparing a team works');
   if(/while \.|if \./.test(text))await bad('the result shows raw simulator code');
+  await(q('#out .boss')?bad:ok)('general damage shows no boss times');
 
-  await open();await load(await(await fetch('accounts/small.json')).json());btn('Three teams').click();await nap(200);btn('Build three teams').click();await nap(500);
+  q('#home').click();await nap(100);qa('.task')[0].click();await nap(100);btn('Choose a character').click();await nap(100);qa('#grid button').find(b=>b.textContent.startsWith('Mavuika')).click();await nap(100);
+  await(qa('.slot:not(.empty)').length===4?ok:bad)('Best build suggests a full team');
+  btn('Find the best build').click();await finish('the best build',110000);
+  await(qa('#out .pieces>div').length===6&&/more team damage|already well built|Best build for/.test(q('#out h2').textContent)?ok:bad)('Best build: '+q('#out h2').textContent);
+  btn('Stygian Onslaught').click();await nap(100);btn('Proven clears').click();await until('the proven clears',()=>q('#main section.card'),20000);await ok('proven clears open inside Stygian Onslaught');
+
+  await open();await load(await(await fetch('accounts/small.json')).json());btn('Stygian Onslaught').click();await nap(200);btn('Build three teams').click();await nap(500);
   await until('three teams',()=>q('#job').hidden&&(q('#out .mem')||q('#out .error')),170000);
   if(q('#out .error'))throw Error('building three teams failed: '+q('#out .error').textContent);
   if(raw())await bad(`the plan shows "${raw()[0]}"`);
@@ -35,11 +43,11 @@ const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
 
   const steps=qa('#out .play li').map(x=>x.textContent);
   await(steps.length>=12&&!steps.some(x=>/\b(E|Q|N\d)\b/.test(x))?ok:bad)('how to play is in words for '+steps.length+' steps');
-  const tick=q('#out .tick input');if(tick){tick.click();await nap(50);const was=tick.checked;btn('Compare teams').click();await nap(100);btn('Three teams').click();await nap(150);await(was&&q('#out .tick input').checked?ok:bad)('ticks on the list of what to equip are remembered')}
+  const tick=q('#out .tick input');if(tick){tick.click();await nap(50);const was=tick.checked;btn('Compare teams').click();await nap(100);btn('Stygian Onslaught').click();await nap(150);await(was&&q('#out .tick input').checked?ok:bad)('ticks on the list of what to equip are remembered')}
 
   // Setups from strangers: harmful parts must go, good parts must stay
-  const w=W(),x=w.cleanSetup({v:1,name:'<img src=x onerror=alert(1)>',teams:[{name:'A',members:[{key:'Mavuika',carry:true,rotation:'`mavuika attack;`'},{key:'../x'},{key:'Bennett',rotation:'E | Q'}]}],lim:{chars:{Mavuika:{er:99999,play:{field:'#1'}}}},opts:{ping:1e9}}),j=JSON.stringify(x);
-  const right=!j.includes('`')&&x.dropped===1&&x.teams[0].members.length===2&&x.teams[0].members[1].rotation==='E | Q'&&x.lim.chars.Mavuika.er===400&&x.lim.chars.Mavuika.play.field==='#1'&&x.opts.ping===500;
+  const w=W(),x=w.cleanSetup({v:1,name:'<img src=x onerror=alert(1)>',teams:[{name:'A',members:[{key:'Mavuika',carry:true,rotation:'`mavuika attack;`'},{key:'../x'},{key:'Bennett',rotation:'E | Q'}]}],lim:{chars:{Mavuika:{er:99999,play:{field:'#1'}}}},opts:{ping:1e9,fight:'own',res:{pyro:9999,evil:1}}}),j=JSON.stringify(x);
+  const right=!j.includes('`')&&x.dropped===1&&x.teams[0].members.length===2&&x.teams[0].members[1].rotation==='E | Q'&&x.lim.chars.Mavuika.er===400&&x.lim.chars.Mavuika.play.field==='#1'&&x.opts.ping===500&&x.opts.fight==='own'&&JSON.stringify(x.opts.res)==='{"pyro":300}';
   await(right?ok:bad)('shared setups are '+(right?'':'NOT ')+'cleaned');
   const link=w.eval('linkFor')(x),hash=link.slice(link.indexOf('#'));await open(hash);
   await until('the shared setup',()=>D().body.innerText.includes('Shared setup:'),30000);

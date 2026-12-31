@@ -748,6 +748,130 @@
    }
   ]
  },
+ "small account, best build": {
+  "search": "6b7a346fe836e6d6",
+  "teams": [
+   {
+    "name": "Team with Diluc",
+    "chars": [
+     {
+      "key": "Xingqiu",
+      "carry": false,
+      "rotation": "E | Q",
+      "weapon": "Toukabou Shigure",
+      "artifacts": [
+       "12",
+       "23",
+       "36",
+       "68",
+       "72"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "31",
+       "52",
+       "58",
+       "75",
+       "9"
+      ]
+     },
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "18",
+       "48",
+       "56",
+       "78",
+       "8"
+      ]
+     },
+     {
+      "key": "Diluc",
+      "carry": true,
+      "rotation": "E N1 E N1 E | Q | ! N3 N3 N3",
+      "weapon": "Portable Power Saw",
+      "artifacts": [
+       "2",
+       "33",
+       "46",
+       "69",
+       "87"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "newer characters, best build for a support": {
+  "search": "39c9e2037ac53204",
+  "teams": [
+   {
+    "name": "Team with Citlali",
+    "chars": [
+     {
+      "key": "Citlali",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Nightweaver's Looking Glass",
+      "artifacts": [
+       "118",
+       "156",
+       "19",
+       "199",
+       "40"
+      ]
+     },
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "Athame Artis",
+      "artifacts": [
+       "146",
+       "175",
+       "34",
+       "60",
+       "87"
+      ]
+     },
+     {
+      "key": "Xilonen",
+      "carry": false,
+      "rotation": "Q | E N2",
+      "weapon": "Blackcliff Longsword",
+      "artifacts": [
+       "138",
+       "14",
+       "188",
+       "53",
+       "94"
+      ]
+     },
+     {
+      "key": "Mavuika",
+      "carry": true,
+      "rotation": "E >> Q `while .{k}.status.mavuika-burst { {k} attack:5; if .{k}.status.mavuika-burst { {k} dash; } }`",
+      "weapon": "Luxurious Sea-Lord",
+      "artifacts": [
+       "110",
+       "159",
+       "183",
+       "25",
+       "69"
+      ]
+     }
+    ]
+   }
+  ]
+ },
  "odd export, find teammates": {
   "search": "a8bebd3888f11a3e",
   "teams": [
