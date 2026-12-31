@@ -80,7 +80,7 @@ class Service:
 
     # ----- jobs
     def start(self, kind, p):
-        if kind not in ('compare', 'suggest', 'split', 'build'):
+        if kind not in ('compare', 'suggest', 'split', 'build', 'upgrade'):
             raise UserError('Unknown job')
         if not self.roster:
             raise UserError('Load your roster first.')
@@ -220,6 +220,14 @@ class Service:
         r = await o.best_build(spec, p['key'], bool(p.get('worn', True)))
         t = r['teams'][0]
         t['name'], t['bossCheck'] = 'Team with ' + GAME['chars'][p['key']]['name'], await o.bosses(t['spec']) if self.stygian else None
+        return r
+
+    async def do_upgrade(self, o, p):
+        spec = [dict(m, asif=self.what_if(m.get('asif'))) for m in p['members']]
+        if not spec:
+            raise UserError('Choose a team first.')
+        r = await o.upgrades(spec, bool(p.get('swap', True)))
+        r['teams'][0]['name'], r['teams'][0]['bossCheck'] = 'Your team now', None
         return r
 
     async def do_split(self, o, p):

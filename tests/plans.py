@@ -80,6 +80,7 @@ CASES = {
     'small account, best build': ('small', 'build', dict(key='Diluc', members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
     'newer characters, best build for a support': ('newer', 'build', dict(key='Citlali', worn=False, members=[dict(key='Mavuika', carry=True), dict(key='Citlali'), dict(key='Bennett'), dict(key='Xilonen')], limits=dict(chars=dict(Citlali=dict(er=130))),
                                                                           settings=dict(fight='own', level=95, targets=2, res=dict(cryo=-.2, pyro=.5)))),
+    'small account, upgrades': ('small', 'upgrade', dict(members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
     'odd export, find teammates': ('odd', 'suggest', dict(carry='Ganyu', minLevel=80, top=3)),
     'odd export, compare': ('odd', 'compare', dict(teams=[dict(name='A', gear='best', members=[dict(key='Ganyu', carry=True), dict(key='Mona'), dict(key='Venti'), dict(key='Diona')]),
                                                           dict(name='B', gear='equipped', members=[dict(key='Keqing', carry=True), dict(key='Fischl')])])),
@@ -136,7 +137,7 @@ def one(name):
     if j['error']:
         return name, None, bad + [j['error']], ''
     teams = j['result']['teams']
-    if kind in ('split', 'build'):
+    if kind in ('split', 'build', 'upgrade'):
         bad += rules(s, p, teams)
     if kind == 'build' and p.get('worn', True):
         bad += [f"{c['name']} should keep what they wear" for c in teams[0]['chars'] if c['key'] != p['key'] and len(s.roster.equipped(c['key'])) == 5 and {a['id'] for a in c['artifacts']} != set(s.roster.equipped(c['key']))]

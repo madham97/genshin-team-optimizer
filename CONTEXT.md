@@ -180,7 +180,8 @@ Run `python tests/run.py` before every merge. It needs Git, and Chrome or Edge, 
 - `Optimizer.best_build` judges one character by team damage. Rival weapons get their own artifacts, fine-tuning and support order, because without that the winner looked about 4 points better than it was. What the character wears now stays if nothing beats it.
 - Best team always builds up to two recorded line-ups (`known`), because the quick first rounds dropped Flins with Sucrose, which is his second best. Mavuika and Arlecchino rank highest with Columbina and Ineffa, who then do most of the damage; the page says so under one third.
 - `line_ups` in `gto/service.py` suggests a recorded team the account can field. 65 of the owner's 101 characters have none; the page then asks for teammates.
-- Ideas offered for later, not yet chosen by the owner: planning one to four teams, what to upgrade next, artifact advice, testing characters or weapons before pulling, an energy and rotation helper, Spiral Abyss and Imaginarium Theater.
+- Upgrades (`Optimizer.upgrades`): every step is simulated with worn gear and an unchanged rotation, so a constellation that allows a better rotation can be worth more than shown. Repeat runs differ by about 0.25%, so gains under 0.5% are not ranked. There is no resin estimate because no reliable source for drops per resin was found.
+- Ideas offered for later, not yet chosen by the owner: planning one to four teams, artifact advice, testing characters or weapons before pulling, an energy and rotation helper, Spiral Abyss and Imaginarium Theater.
 
 Planned next: faster plans and a season update routine (stage 4).
 

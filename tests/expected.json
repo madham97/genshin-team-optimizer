@@ -872,6 +872,68 @@
    }
   ]
  },
+ "small account, upgrades": {
+  "search": "1b1447f8d894b2e5",
+  "teams": [
+   {
+    "name": "Your team now",
+    "chars": [
+     {
+      "key": "Xingqiu",
+      "carry": false,
+      "rotation": "E | Q",
+      "weapon": "Toukabou Shigure",
+      "artifacts": [
+       "31",
+       "52",
+       "71",
+       "75",
+       "9"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "29",
+       "46",
+       "58",
+       "72",
+       "8"
+      ]
+     },
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "2",
+       "33",
+       "49",
+       "56",
+       "78"
+      ]
+     },
+     {
+      "key": "Diluc",
+      "carry": true,
+      "rotation": "E N1 E N1 E | Q | ! N3 N3 N3",
+      "weapon": "Wolf's Gravestone",
+      "artifacts": [
+       "0",
+       "19",
+       "39",
+       "68",
+       "83"
+      ]
+     }
+    ]
+   }
+  ]
+ },
  "odd export, find teammates": {
   "search": "a8bebd3888f11a3e",
   "teams": [

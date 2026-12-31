@@ -22,6 +22,7 @@ In Genshin Optimizer go to Settings, then Database, then Download. Drop that fil
 | Best build | The best weapon and artifacts you own for one character in their team, next to what they wear now and your other weapons and sets |
 | Best team | Picking an on-field character and letting it test your roster for the best partners |
 | Compare teams | Building your own teams and ranking them. Choose best artifacts or equipped ones, and change weapon, set or rotation per character |
+| Upgrades | Which level, talent, weapon level, artifact level, constellation or refinement adds the most damage to a team, and what it costs |
 | Stygian Onslaught | Three teams with no shared characters, weapons or artifacts, each matched to a Dire boss, and recorded 7.3 clears you own the characters for |
 | Settings | Ping, energy and which effects count |
 

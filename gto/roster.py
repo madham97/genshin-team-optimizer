@@ -1,5 +1,5 @@
 """Reads a Genshin Optimizer / GOOD export."""
-import json, os
+import copy, json, os
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAME = json.load(open(os.path.join(HERE, 'data', 'game.json'), encoding='utf-8'))
@@ -13,6 +13,7 @@ SIM = {'hp': 'hp', 'atk': 'atk', 'def': 'def', 'hp_': 'hp%', 'atk_': 'atk%', 'de
 MAIN = {'hp': 4780, 'atk': 311, 'hp_': .466, 'atk_': .466, 'def_': .583, 'eleMas': 186.5, 'enerRech_': .518, 'critRate_': .311,
         'critDMG_': .622, 'heal_': .359, 'physical_dmg_': .583}
 CAPS = [20, 40, 50, 60, 70, 80, 90]
+ROLL = {'hp': 254, 'atk': 16.5, 'def': 19.7, 'hp_': .0496, 'atk_': .0496, 'def_': .062, 'eleMas': 19.8, 'enerRech_': .055, 'critRate_': .033, 'critDMG_': .066}      # an average substat roll
 
 
 def main_value(key, rarity, level):
@@ -34,6 +35,18 @@ class Artifact:
         self.stats = {self.main: main_value(self.main, self.rarity, self.level)}
         for k, v in self.subs:
             self.stats[k] = self.stats.get(k, 0) + (v / 100 if k in PCT else v)
+
+    def levelled(self):
+        """The same piece at its highest level, with average luck: one roll for every four levels, spread evenly over its substats."""
+        top, new = 20 if self.rarity >= 5 else 16, copy.copy(self)
+        rolls = top // 4 - self.level // 4
+        new.level, new.stats = top, dict(self.stats)
+        new.stats[self.main] += main_value(self.main, self.rarity, top) - main_value(self.main, self.rarity, self.level)
+        if len(self.subs) < 4:
+            rolls -= 1           # the first roll adds a new substat nobody can predict
+        for k, _ in self.subs:
+            new.stats[k] = new.stats.get(k, 0) + ROLL.get(k, 0) * (1 if self.rarity >= 5 else .8) * rolls / len(self.subs)
+        return new
 
     def show(self):
         return dict(id=self.id, set=self.set, setName=GAME['sets'].get(self.set, {}).get('name', self.set), slot=self.slot,

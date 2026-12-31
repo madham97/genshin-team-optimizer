@@ -29,6 +29,10 @@ def timings(cfg):
     return out
 
 
+MORA = (12500, 17500, 25000, 30000, 37500, 120000, 260000, 450000, 700000)      # one talent from level 1 to 2, 2 to 3, ...
+WEEKLY = (0, 0, 0, 0, 0, 1, 1, 2, 2)      # weekly boss drops for the same steps
+
+
 class Stopped(Exception):
     pass
 
@@ -613,6 +617,74 @@ class Optimizer:
                     weapons=[dict(name=GAME['weapons'][w['key']]['name'], refine=w.get('refinement', 1), level=w.get('level', 1), dps=min(d, final['dps']) if wid(w) != wid(best[0]) else d, sets=describe(self.r, ids), best=wid(w) == wid(best[0]),
                                   owner=GAME['chars'][holder[w['id']]]['name'] if holder.get(w['id'], key) != key else None) for d, w, ids in sorted(weapons.values(), key=lambda x: -x[0]) if w],
                     sets=[dict(name=n, dps=min(d, final['dps']), best=n == describe(self.r, best[1])) for n, d in sorted(out.items(), key=lambda x: -x[1])])
+
+    async def upgrades(self, spec, fresh=True):
+        """What each possible upgrade adds to this team's damage, with the gear everyone wears and the same rotation."""
+        spec, rebuilt = [dict(s) for s in spec], []
+        for s in spec:
+            on = self.r.equipped(s['key'])
+            if s['key'] in self.r.chars and len({self.r.artifacts[i].slot for i in on}) == 5 and (not s.get('sets') or four(self.r, on) in s['sets']):
+                s['artifacts'] = on
+            else:
+                rebuilt.append(GAME['chars'][s['key']]['name'])
+        res = await self.optimise(spec, hi=.35)
+        ms, items, cfgs = self.members(res['spec']), [], []
+
+        def add(m, kind, now, to, how, group='farm', **more):
+            old = m.c, m.weapon, m.roster
+            how(m)
+            cfgs.append(config(ms, self.st, 200))
+            m.c, m.weapon, m.roster = old
+            items.append(dict(key=m.key, name=m.g['name'], ele=m.g['ele'], kind=kind, now=now, to=to, group=group, **more))
+
+        def asif(**x):
+            return lambda m: setattr(m, 'c', as_if(m.c, x))
+        for m in ms:
+            c, w = m.c, m.weapon
+            top = {80: 8, 70: 6, 60: 4, 50: 2, 40: 1, 20: 1}.get(c['cap'], 10)       # talents wait for the character's ascension
+            for t in ('auto', 'skill', 'burst'):
+                now = c['talent'].get(t, 1)
+                goals = [g for g in (6, 8, 9, 10) if now < g <= top] or ([top] if now < top else [])
+                for g in dict.fromkeys(goals[:1] + goals[-1:]):
+                    add(m, t, now, g, asif(**{t: g}), mora=sum(MORA[now - 1:g - 1]), weekly=sum(WEEKLY[now - 1:g - 1]), crown=int(g == 10), last=g != goals[0])
+            goals = [v for v in (40, 50, 60, 70, 80, 90) if v > c['level']]
+            for g in dict.fromkeys(goals[:1] + goals[-1:]):
+                add(m, 'level', c['level'], g, asif(level=g), last=g != goals[0])
+            if w and GAME['weapons'][w['key']]['sim']:
+                g = GAME['weapons'][w['key']]
+                full = 90 if g['rarity'] >= 3 else 70
+                if w.get('level', 1) < full:
+                    add(m, 'weapon', w.get('level', 1), full, lambda m: setattr(m, 'weapon', dict(m.weapon, level=full, ascension=6 if full == 90 else 4)), what=g['name'])
+                if w.get('refinement', 1) < 5 and g['rarity'] >= 3:
+                    add(m, 'refine', w.get('refinement', 1), w.get('refinement', 1) + 1, lambda m: setattr(m, 'weapon', dict(m.weapon, refinement=m.weapon.get('refinement', 1) + 1)), 'copies', what=g['name'])
+            if c['cons'] < 6:
+                add(m, 'cons', c['cons'], c['cons'] + 1, asif(cons=c['cons'] + 1), 'copies')
+            low = [i for i in m.artifacts if self.r.artifacts[i].level < (20 if self.r.artifacts[i].rarity >= 5 else 16)]
+            if low:
+                better = copy.copy(self.r)
+                better.artifacts = {**self.r.artifacts, **{i: self.r.artifacts[i].levelled() for i in low}}
+                add(m, 'artifacts', min(self.r.artifacts[i].level for i in low), 20, lambda m: setattr(m, 'roster', better), what=len(low))
+        # The team as it is runs as often as all upgrades of one character together, because every gain is measured against it.
+        rs = await self.sims([config(ms, self.st, 3000)] + cfgs, f'Trying {len(cfgs)} upgrades', .35, .6)
+        # Close calls again, for longer, so that luck does not decide the order.
+        order = sorted(range(len(cfgs)), key=lambda i: -rs[i + 1]['dps'])
+        best = [i for i in order if not rs[i + 1].get('err')][:20]
+        more = await self.sims([cfgs[i].replace('iteration=200 ', 'iteration=1000 ', 1) for i in best], 'Checking the best ones again', .6, .7)
+        for i, x in zip(best, more):
+            rs[i + 1] = x
+        base, out = rs[0]['dps'], []
+        for x, r in zip(items, rs[1:]):
+            if not r.get('err'):
+                out.append(dict(x, gain=r['dps'] / base - 1))
+        for x in [x for x in out if x.get('last')]:          # the way to the top belongs to the row of its next step
+            row = next((y for y in out if not y.get('last') and (y['key'], y['kind']) == (x['key'], x['kind'])), None)
+            if row:
+                row['top'], row['topGain'] = x['to'], x['gain']
+        swap = None
+        if fresh and not all(self.typed(spec, s['key']) and s.get('sets') for s in spec):
+            again = await self.optimise([dict({k: v for k, v in s.items() if k != 'artifacts'}, weapon=next(m.weapon and m.weapon['id'] for m in ms if m.key == s['key'])) for s in spec], lo=.7, label='Artifacts you own: ')
+            swap = again['dps'] / res['dps'] - 1
+        return dict(teams=[res], items=sorted((x for x in out if not x.get('last')), key=lambda x: -x['gain']), swap=swap, rebuilt=rebuilt)
 
     def typed(self, spec, key):
         """The rotation the player chose for this team, if any."""
