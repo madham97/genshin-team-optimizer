@@ -175,8 +175,8 @@ Run `python tests/run.py` before every merge. It needs Git, and Chrome or Edge, 
 
 ### General tool, not only Stygian (30 December 2026)
 
-- The owner wants a general tool. Stygian Onslaught is one choice; boss times and proven clears appear only there. New features should not assume it.
-- `opts.fight` is `general` (level 100, 10% resistance, 1 enemy, 100 s), `own` or `stygian`. `enemy()` in `web/app.js` turns it into settings. In `gto/service.py` a missing `fight` counts as `stygian`, so the tests and older pages behave as before. Three teams always sends `stygian`.
+- The owner wants a general tool. Each tab stands on its own: Best build, Best team and Compare teams must not mention Stygian Onslaught or bosses in their choices, results or notes. Everything about it lives in its own tab.
+- `opts.fight` is `general` (level 100, 10% resistance, 1 enemy, 100 s) or `own`. `enemy()` in `web/app.js` turns it into settings. In `gto/service.py` a missing `fight` counts as `stygian`, so the tests and older pages behave as before. Three teams always sends `stygian`.
 - `Optimizer.best_build` judges one character by team damage. Rival weapons get their own artifacts, fine-tuning and support order, because without that the winner looked about 4 points better than it was. What the character wears now stays if nothing beats it.
 - Best team always builds up to two recorded line-ups (`known`), because the quick first rounds dropped Flins with Sucrose, which is his second best. Mavuika and Arlecchino rank highest with Columbina and Ineffa, who then do most of the damage; the page says so under one third.
 - `line_ups` in `gto/service.py` suggests a recorded team the account can field. 65 of the owner's 101 characters have none; the page then asks for teammates.

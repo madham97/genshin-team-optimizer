@@ -9,6 +9,7 @@ const open=async(hash='')=>{await new Promise(r=>{f.onload=r;f.src='../web/index
   W().addEventListener('error',e=>bad('error on the page: '+e.message));W().addEventListener('unhandledrejection',e=>bad('error on the page: '+(e.reason?.message||e.reason)))};
 const load=async roster=>{await until('the import box',()=>{if(btn('Compare teams')&&!q('input[type=file]'))q('#rosterBtn').click();return q('input[type=file]')});const w=W(),t=new w.DataTransfer();t.items.add(new w.File([JSON.stringify(roster)],'export.json'));const i=q('input[type=file]');i.files=t.files;i.dispatchEvent(new w.Event('change',{bubbles:true}));await until('the roster',()=>q('.task'))};
 const finish=async(what,ms)=>{await nap(400);await until(what,()=>q('#job').hidden&&(q('#out .mem')||q('#out .error')),ms);if(q('#out .error'))throw Error(what+' failed: '+q('#out .error').textContent);if(raw())await bad(`${what} shows "${raw()[0]}"`)};
+const alone=async where=>{const m=/.{0,30}(stygian|\bboss|\bdire\b).{0,30}/i.exec(q('#main').textContent);if(m)await bad(`${where} mentions Stygian: "${m[0]}"`)};
 const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
 (async()=>{try{
   localStorage.clear();const roster=await(await fetch('accounts/newer.json')).json();
@@ -16,7 +17,7 @@ const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
   await load(roster);await ok('the page starts and loads a roster');
 
   const tabs=qa('#tabs button').map(b=>b.textContent.trim());
-  for(const t of tabs){btn(t).click();await nap(150);if(!q('#main').textContent.trim())await bad('the tab '+t+' is empty');if(raw())await bad(`the tab ${t} shows "${raw()[0]}"`)}
+  for(const t of tabs){btn(t).click();await nap(150);if(!q('#main').textContent.trim())await bad('the tab '+t+' is empty');if(raw())await bad(`the tab ${t} shows "${raw()[0]}"`);if(t!=='Stygian Onslaught')await alone('the tab '+t)}
   q('#rosterBtn').click();await nap(150);await ok('all '+tabs.length+' tabs open');
 
   localStorage.teams=JSON.stringify([{name:'Test',gear:'equipped',members:TEAM.map(key=>({key,carry:key==='Mavuika'}))}]);
@@ -27,12 +28,13 @@ const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
   const text=q('#out').textContent,m=/([\d,]+)\s*team DPS/.exec(text);if(!m)throw Error('the result has no team DPS');
   await post({dps:+m[1].replaceAll(',','')});await ok('comparing a team works');
   if(/while \.|if \./.test(text))await bad('the result shows raw simulator code');
-  await(q('#out .boss')?bad:ok)('general damage shows no boss times');
+  await alone('a comparison');
 
   q('#home').click();await nap(100);qa('.task')[0].click();await nap(100);btn('Choose a character').click();await nap(100);qa('#grid button').find(b=>b.textContent.startsWith('Mavuika')).click();await nap(100);
   await(qa('.slot:not(.empty)').length===4?ok:bad)('Best build suggests a full team');
   btn('Find the best build').click();await finish('the best build',110000);
   await(qa('#out .pieces>div').length===6&&/more team damage|already well built|Best build for/.test(q('#out h2').textContent)?ok:bad)('Best build: '+q('#out h2').textContent);
+  await alone('Best build');
   btn('Stygian Onslaught').click();await nap(100);btn('Proven clears').click();await until('the proven clears',()=>q('#main section.card'),20000);await ok('proven clears open inside Stygian Onslaught');
 
   await open();await load(await(await fetch('accounts/small.json')).json());btn('Stygian Onslaught').click();await nap(200);btn('Build three teams').click();await nap(500);

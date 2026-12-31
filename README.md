@@ -25,7 +25,7 @@ In Genshin Optimizer go to Settings, then Database, then Download. Drop that fil
 | Stygian Onslaught | Three teams with no shared characters, weapons or artifacts, each matched to a Dire boss, and recorded 7.3 clears you own the characters for |
 | Settings | Ping, energy and which effects count |
 
-Wherever you build or compare teams you choose the fight: general damage, your own enemy (level, resistance per element, number of enemies, length), or Stygian Onslaught, which adds boss times.
+Wherever you build or compare teams you choose the fight: general damage or your own enemy (level, resistance per element, number of enemies, length). Stygian Onslaught is a separate tab with its own boss times.
 
 Artifacts at level 16 and higher are used, or lower ones too if your account has few. Flower to circlet, main stats and substats all count. Off-field characters are tried with damage builds and support builds, and the highest simulated team DPS decides.
 

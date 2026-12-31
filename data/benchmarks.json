@@ -9,16 +9,16 @@
 "trust": {
 "Anastasya": ["checked", ""],
 "Sandrone": ["checked", ""],
-"Flins": ["rough", "Few clears to compare with. Real teams may be faster than shown."],
-"Columbina": ["rough", "Few clears to compare with. Real teams may be faster than shown."],
-"Mavuika": ["low", "Real players clear bosses with Mavuika about 2 to 3 times faster than the simulator says. The cause is not known yet."],
-"Mualani": ["low", "Real players clear bosses with Mualani about 3 to 5 times faster than the simulator says. Better rotations closed part of the gap, but not all of it."],
-"Varka": ["low", "Real players clear bosses with Varka about 2 to 3 times faster than the simulator says. Better rotations closed part of the gap, but not all of it."],
-"Varesa": ["rough", "Only 2 clears to compare with. Real teams may be faster than shown."],
-"YumemizukiMizuki": ["low", "Real players clear bosses with Mizuki about 2 times faster than the simulator says. Better rotations closed part of the gap, but not all of it."],
-"Zibai": ["rough", "Only 2 clears to compare with. Real teams may be faster than shown."],
-"Arlecchino": ["low", "Real players clear bosses with Arlecchino about 2 times faster than the simulator says. The cause is not known yet."],
-"Wriothesley": ["low", "Real players clear bosses with Wriothesley about 2 to 3 times faster than the simulator says. Better rotations closed part of the gap, but not all of it."]
+"Flins": ["rough", "Few real fights to compare with. Real teams may be stronger than shown."],
+"Columbina": ["rough", "Few real fights to compare with. Real teams may be stronger than shown."],
+"Mavuika": ["low", "Real players do about 2 to 3 times better with Mavuika than the simulator says. The cause is not known yet."],
+"Mualani": ["low", "Real players do about 3 to 5 times better with Mualani than the simulator says. Better rotations closed part of the gap, but not all of it."],
+"Varka": ["low", "Real players do about 2 to 3 times better with Varka than the simulator says. Better rotations closed part of the gap, but not all of it."],
+"Varesa": ["rough", "Only 2 real fights to compare with. Real teams may be stronger than shown."],
+"YumemizukiMizuki": ["low", "Real players do about 2 times better with Mizuki than the simulator says. Better rotations closed part of the gap, but not all of it."],
+"Zibai": ["rough", "Only 2 real fights to compare with. Real teams may be stronger than shown."],
+"Arlecchino": ["low", "Real players do about 2 times better with Arlecchino than the simulator says. The cause is not known yet."],
+"Wriothesley": ["low", "Real players do about 2 to 3 times better with Wriothesley than the simulator says. Better rotations closed part of the gap, but not all of it."]
 },
 "runs": [
 {
