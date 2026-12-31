@@ -129,6 +129,7 @@ Shellspinner is tight: with 10% less damage it needs a fourth damage window and 
 
 - New rotation: skill, supports, burst, then five normals and a sprint until the burst ends. Against the old one, team DPS rose 41 to 47% in two full tests with made-up gear.
 - `OPTIONAL` in `profiles.py` holds playstyles that are offered but never tried automatically: her held charged attack, and KQM's two charged hits and a dash (5 to 12% above the held one on three real teams). Dash cancels do not explain the gap to real clears.
+- Melts are not the cause (1 January 2027). In the logs Sunfell Slice melts 73 to 100% of the time with Citlali, Bennett and Xilonen, and bike hits 0 to 6%, because her Pyro overwrites Cryo that Citlali applies about every 2 seconds. The Iansan, Chevreuse and Ororon clear has no Cryo at all and shows the same gap.
 - She is still 2 to 3 times slower than three timed clears, with strong gear and any rotation tried. No game buff was found (wiki change history). Untested idea: players save her burst for the moments a boss is vulnerable, which the boss model does not count.
 - The gcsim fork was updated from `f9fe5f2` to `f5fcd806` the same day. Mavuika's bike normals now use the skill level (pull request 3322): +7.7% for a Mavuika with normal attack 6 and skill 10. Seven teams without her moved by about 0.5% or less.
 
