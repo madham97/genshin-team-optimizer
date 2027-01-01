@@ -18,6 +18,7 @@ const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
 
   const tabs=qa('#tabs button').map(b=>b.textContent.trim());
   for(const t of tabs){btn(t).click();await nap(150);if(!q('#main').textContent.trim())await bad('the tab '+t+' is empty');if(raw())await bad(`the tab ${t} shows "${raw()[0]}"`);if(t!=='Stygian Onslaught')await alone('the tab '+t)}
+  {const full=[];for(const t of tabs){btn(t).click();await nap(60);if(q('#main .slot:not(.empty)')||qa('#main .chips .chip').some(b=>b.textContent.endsWith(' ×')))full.push(t)}await(full.length?bad:ok)('no tab starts with a team filled in'+(full.length?', except '+full.join(', '):''))}
   q('#rosterBtn').click();await nap(150);await ok('all '+tabs.length+' tabs open');
 
   localStorage.teams=JSON.stringify([{name:'Test',gear:'equipped',members:TEAM.map(key=>({key,carry:key==='Mavuika'}))}]);
@@ -31,7 +32,7 @@ const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
   await alone('a comparison');
 
   q('#home').click();await nap(100);qa('.task')[0].click();await nap(100);btn('Choose a character').click();await nap(100);qa('#grid button').find(b=>b.textContent.startsWith('Mavuika')).click();await nap(100);
-  await(qa('.slot:not(.empty)').length===4?ok:bad)('Best build suggests a full team');
+  await(qa('.slot:not(.empty)').length===1?ok:bad)('Best build starts with only the character');qa('#main button').find(b=>b.textContent.startsWith('Use a team real players')).click();await nap(100);await(qa('.slot:not(.empty)').length===4?ok:bad)('a recorded team can be filled in');
   btn('Find the best build').click();await finish('the best build',110000);
   await(qa('#out .pieces>div').length===6&&/more team damage|already well built|Best build for/.test(q('#out h2').textContent)?ok:bad)('Best build: '+q('#out h2').textContent);
   await alone('Best build');
@@ -42,16 +43,16 @@ const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
   btn('Energy').click();await nap(100);qa('#main .chips .chip').find(b=>b.title).click();await nap(100);btn('Check energy').click();await finish('the energy check',170000);
   await(qa('#out .ers>div').length===4&&qa('#out .lane').length===4&&qa('#out .lane .on').length>8&&qa('#out .turns li').length>8&&/Energy Recharge|burst/.test(q('#out h2').textContent)?ok:bad)('Energy: '+q('#out h2').textContent+' '+qa('#out .ers .tag').map(x=>x.textContent).join(', '));await alone('Energy');
   btn('Artifacts').click();await nap(100);btn('What I can use up').click();await nap(100);btn('Check my pieces').click();await finish('the pieces to use up',60000);await(/five-star pieces/.test(q('#out h2').textContent)?ok:bad)('Artifacts: '+q('#out h2').textContent);await alone('the pieces to use up');
-  btn('Plan teams').click();await nap(100);await(qa('#main .chips .chip').filter(b=>b.textContent.endsWith(' ×')).length===2?ok:bad)('Plan teams starts with an on-field character for each team');
-  btn('4 teams').click();await nap(100);await(btn('Build 4 teams')?ok:bad)('the number of teams can be changed');btn('2 teams').click();await nap(100);btn('Build 2 teams').click();await finish('two teams',170000);
-  {const who=qa('#out .team .mem .name').map(x=>x.textContent);await(qa('#out .team').length===2&&who.length===8&&new Set(who).size===8?ok:bad)('Plan teams: '+who.join(', '))}await alone('Plan teams');
+  btn('Plan teams').click();await nap(100);await(q('#main').textContent.includes('Leave this empty')&&!btn('Build 2 teams').disabled?ok:bad)('Plan teams does not ask for on-field characters');
+  btn('4 teams').click();await nap(100);await(btn('Build 4 teams')?ok:bad)('the number of teams can be changed');btn('1 team').click();await nap(100);btn('Build the team').click();await finish('a team with nobody chosen',230000);
+  {const who=qa('#out .team .mem .name').map(x=>x.textContent);await(qa('#out .team').length===1&&who.length===4&&new Set(who).size===4?ok:bad)('Plan teams: '+who.join(', '))}await alone('Plan teams');
   btn('Before you pull').click();await nap(100);await(qa('#main .slot').length===4&&btn('Try it').disabled?ok:bad)('Before you pull waits for a choice');
   btn('Choose').click();await nap(100);{const g=qa('#grid button');await(g.length>3&&!g.some(b=>/Level /.test(b.textContent))?ok:bad)('only characters this account does not own are offered');g[0].click()}await nap(100);
   btn('A weapon').click();await nap(100);{const c=qa('#main .chips .chip').filter(b=>b.title);c[0].click()}await nap(100);{const s=q('#main select');s.value=[...s.options].find(o=>o.parentNode.label==='Claymore').value;s.dispatchEvent(new(W().Event)('change'))}await nap(100);btn('Try it').click();await finish('a weapon to pull',110000);
   await(/ on .+: /.test(q('#out h2').textContent)&&/not owned yet/.test(q('#out').textContent)?ok:bad)('Before you pull: '+q('#out h2').textContent);await alone('Before you pull');
   btn('Stygian Onslaught').click();await nap(100);btn('Proven clears').click();await until('the proven clears',()=>q('#main section.card'),20000);await ok('proven clears open inside Stygian Onslaught');
 
-  await open();await load(await(await fetch('accounts/small.json')).json());btn('Stygian Onslaught').click();await nap(200);btn('Build three teams').click();await nap(500);
+  await open();await load(await(await fetch('accounts/small.json')).json());W().eval('three.carries=[...S.roster.picks]');btn('Stygian Onslaught').click();await nap(200);btn('Build three teams').click();await nap(500);
   await until('three teams',()=>q('#job').hidden&&(q('#out .mem')||q('#out .error')),170000);
   if(q('#out .error'))throw Error('building three teams failed: '+q('#out .error').textContent);
   if(raw())await bad(`the plan shows "${raw()[0]}"`);

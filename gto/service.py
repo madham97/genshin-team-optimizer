@@ -73,7 +73,7 @@ class Service:
         return {k: v[3] for k, v in out.items()}
 
     def suggestions(self):
-        """Starting choices that fit this account: who to put on the field, example teams, and the lowest level to use."""
+        """Starting choices that fit this account: who is worth trying on the field, and the lowest level to use."""
         r = self.roster
         ready = lambda lv: [k for k, c in r.chars.items() if c['level'] >= lv and GAME['chars'][k]['sim']]
         level = next((lv for lv in (80, 70, 60, 50, 40, 20) if len(ready(lv)) >= 16), 1)
@@ -95,11 +95,7 @@ class Service:
         picks = sorted(worth, key=lambda k: -worth[k])
         picks = [k for i, k in enumerate(picks) if not (k.startswith('Traveler') and any(x.startswith('Traveler') for x in picks[:i]))][:8]
         order, picks = picks, picks[:3]
-        starters = []
-        for k in picks:
-            team = next((t for t in clears if t[0] == k and all(x in r.chars and GAME['chars'][x]['sim'] for x in t)), [k])
-            starters.append(dict(name=GAME['chars'][k]['name'], members=team))
-        return dict(picks=picks, order=order, starters=starters, minLevel=level)
+        return dict(picks=picks, order=order, minLevel=level)
 
     # ----- jobs
     def start(self, kind, p):
@@ -230,8 +226,8 @@ class Service:
         return dict(teams=out)
 
     async def do_suggest(self, o, p):
-        r = await o.suggest(p['carry'], p.get('must', []), p.get('exclude', []), int(p.get('minLevel', 80)), bool(p.get('sustain', True)), int(clamp(p.get('top', 5), 1, 10)), bool(p.get('weapons')),
-                            [t[1:] for _, t in self.known() if t[0] == p['carry']])
+        r = await o.suggest(p.get('carry'), p.get('must', []), p.get('exclude', []), int(p.get('minLevel', 80)), bool(p.get('sustain', True)), int(clamp(p.get('top', 5), 1, 10)), bool(p.get('weapons')),
+                            [t[1:] for _, t in self.known() if t[0] == p['carry']] if p.get('carry') else [t for _, t in self.known()])
         for i, t in enumerate(r['teams']):
             t['name'], t['bossCheck'] = f'Option {i + 1}', await o.bosses(t['spec']) if self.stygian else None
         return r
@@ -350,7 +346,7 @@ class Service:
         if p.get('mode') == 'proven':
             r = await o.proven_split(p.get('exclude', []), bool(p.get('weapons')))
         else:
-            r = await o.split(p['carries'], p.get('exclude', []), int(p.get('minLevel', 80)), bool(p.get('sustain', True)), p.get('goal', 'weakest'), bool(p.get('weapons')))
+            r = await o.split([k for k in p.get('carries') or [] if k in self.roster.chars], p.get('exclude', []), int(p.get('minLevel', 80)), bool(p.get('sustain', True)), p.get('goal', 'weakest'), bool(p.get('weapons')))
         for t in r['teams']:
             t['name'], t['bossCheck'] = t['boss']['name'], [t['boss']]
         return r

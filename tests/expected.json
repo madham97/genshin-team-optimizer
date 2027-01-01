@@ -1992,6 +1992,829 @@
    }
   ]
  },
+ "small account, two teams with nobody chosen": {
+  "search": "6bb64f61482a780d",
+  "teams": [
+   {
+    "name": "Team 1, Razor",
+    "chars": [
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "2",
+       "33",
+       "38",
+       "56",
+       "80"
+      ]
+     },
+     {
+      "key": "Collei",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "Hamayumi",
+      "artifacts": [
+       "0",
+       "31",
+       "36",
+       "55",
+       "72"
+      ]
+     },
+     {
+      "key": "Kaeya",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Flute of Ezpitzal",
+      "artifacts": [
+       "25",
+       "52",
+       "58",
+       "75",
+       "9"
+      ]
+     },
+     {
+      "key": "Razor",
+      "carry": true,
+      "rotation": "E | Q | ! N4 N4",
+      "weapon": "Fruitful Hook",
+      "artifacts": [
+       "11",
+       "35",
+       "47",
+       "68",
+       "78"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Team 2, Noelle",
+    "chars": [
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "1",
+       "23",
+       "46",
+       "59",
+       "89"
+      ]
+     },
+     {
+      "key": "Chongyun",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "Forest Regalia",
+      "artifacts": [
+       "18",
+       "37",
+       "5",
+       "57",
+       "77"
+      ]
+     },
+     {
+      "key": "TravelerAnemo",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "29",
+       "4",
+       "48",
+       "61",
+       "87"
+      ]
+     },
+     {
+      "key": "Noelle",
+      "carry": true,
+      "rotation": "E | Q | ! N4 N4 N4",
+      "weapon": "Portable Power Saw",
+      "artifacts": [
+       "12",
+       "24",
+       "43",
+       "60",
+       "82"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "newer characters, three teams with one chosen": {
+  "search": "e1e15633a5960a04",
+  "teams": [
+   {
+    "name": "Team 1, Sucrose",
+    "chars": [
+     {
+      "key": "Fischl",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "The Daybreak Chronicles",
+      "artifacts": [
+       "145",
+       "197",
+       "37",
+       "59",
+       "98"
+      ]
+     },
+     {
+      "key": "Chevreuse",
+      "carry": false,
+      "rotation": "Eh N1 | Q",
+      "weapon": "Footprint of the Rainbow",
+      "artifacts": [
+       "139",
+       "171",
+       "5",
+       "62",
+       "82"
+      ]
+     },
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E | Q",
+      "weapon": "Athame Artis",
+      "artifacts": [
+       "106",
+       "13",
+       "138",
+       "174",
+       "50"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": true,
+      "rotation": "E | Q | ! N4",
+      "weapon": "Blackcliff Agate",
+      "artifacts": [
+       "118",
+       "134",
+       "190",
+       "21",
+       "76"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Team 2, Mavuika",
+    "chars": [
+     {
+      "key": "Citlali",
+      "carry": false,
+      "rotation": "E | Q",
+      "weapon": "Dawning Frost",
+      "artifacts": [
+       "136",
+       "199",
+       "22",
+       "40",
+       "83"
+      ]
+     },
+     {
+      "key": "Iansan",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Lumidouce Elegy",
+      "artifacts": [
+       "155",
+       "169",
+       "47",
+       "7",
+       "87"
+      ]
+     },
+     {
+      "key": "Furina",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "New Bough",
+      "artifacts": [
+       "101",
+       "137",
+       "195",
+       "26",
+       "41"
+      ]
+     },
+     {
+      "key": "Mavuika",
+      "carry": true,
+      "rotation": "E >> Q `while .{k}.status.mavuika-burst { {k} attack:5; if .{k}.status.mavuika-burst { {k} dash; } }`",
+      "weapon": "Luxurious Sea-Lord",
+      "artifacts": [
+       "116",
+       "143",
+       "183",
+       "30",
+       "71"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Team 3, Varka",
+    "chars": [
+     {
+      "key": "Rosaria",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "Primordial Jade Winged-Spear",
+      "artifacts": [
+       "104",
+       "156",
+       "180",
+       "36",
+       "70"
+      ]
+     },
+     {
+      "key": "Xilonen",
+      "carry": false,
+      "rotation": "E N2",
+      "weapon": "Blackcliff Longsword",
+      "artifacts": [
+       "146",
+       "188",
+       "19",
+       "78",
+       "94"
+      ]
+     },
+     {
+      "key": "Diona",
+      "carry": false,
+      "rotation": "Eh",
+      "weapon": "The First Great Magic",
+      "artifacts": [
+       "142",
+       "175",
+       "4",
+       "77",
+       "89"
+      ]
+     },
+     {
+      "key": "Varka",
+      "carry": true,
+      "rotation": "E `{k} attack:2; if .{k}.cons == 0 { {k} charge; } else { {k} skill; } {k} attack:2, charge; {k} attack:2;  if .{k}.skill.ready { {k} skill; }  {k} attack:2, charge; {k} attack:2;  if .{k}.skill.ready { {k} skill; }  {k} attack, charge;`",
+      "weapon": "A Thousand Blazing Suns",
+      "artifacts": [
+       "115",
+       "133",
+       "168",
+       "3",
+       "48"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "small account, three teams with nobody chosen": {
+  "search": "d675d140db7f3249",
+  "teams": [
+   {
+    "name": "Guardian Blade",
+    "chars": [
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "26",
+       "48",
+       "54",
+       "6",
+       "86"
+      ]
+     },
+     {
+      "key": "Kaeya",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Flute of Ezpitzal",
+      "artifacts": [
+       "22",
+       "44",
+       "5",
+       "69",
+       "77"
+      ]
+     },
+     {
+      "key": "Fischl",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "Jade Vista",
+      "artifacts": [
+       "14",
+       "34",
+       "40",
+       "64",
+       "74"
+      ]
+     },
+     {
+      "key": "Razor",
+      "carry": true,
+      "rotation": "E | Q | ! N4 N4",
+      "weapon": "Fruitful Hook",
+      "artifacts": [
+       "1",
+       "18",
+       "43",
+       "55",
+       "79"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chimeric Shellspinner",
+    "chars": [
+     {
+      "key": "Chongyun",
+      "carry": false,
+      "rotation": "E | Q",
+      "weapon": "Forest Regalia",
+      "artifacts": [
+       "2",
+       "23",
+       "52",
+       "66",
+       "78"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "12",
+       "33",
+       "46",
+       "56",
+       "75"
+      ]
+     },
+     {
+      "key": "Collei",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "Hamayumi",
+      "artifacts": [
+       "25",
+       "37",
+       "68",
+       "82",
+       "9"
+      ]
+     },
+     {
+      "key": "Noelle",
+      "carry": true,
+      "rotation": "E | Q | ! N4 N4 N4",
+      "weapon": "Portable Power Saw",
+      "artifacts": [
+       "31",
+       "36",
+       "4",
+       "60",
+       "72"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Glacial Wolf",
+    "chars": [
+     {
+      "key": "Xiangling",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "Dialogues of the Desert Sages",
+      "artifacts": [
+       "10",
+       "19",
+       "39",
+       "65",
+       "83"
+      ]
+     },
+     {
+      "key": "Barbara",
+      "carry": false,
+      "rotation": "E N1",
+      "weapon": "Etherlight Spindlelute",
+      "artifacts": [
+       "29",
+       "38",
+       "59",
+       "8",
+       "89"
+      ]
+     },
+     {
+      "key": "TravelerAnemo",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "0",
+       "20",
+       "47",
+       "58",
+       "80"
+      ]
+     },
+     {
+      "key": "Diluc",
+      "carry": true,
+      "rotation": "E N1 E N1 E | Q | ! N3 N3 N3",
+      "weapon": "Wolf's Gravestone",
+      "artifacts": [
+       "17",
+       "35",
+       "51",
+       "61",
+       "87"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "newer characters, three teams with one chosen for the bosses": {
+  "search": "bfc248c7a96128a1",
+  "teams": [
+   {
+    "name": "Chimeric Shellspinner",
+    "chars": [
+     {
+      "key": "Citlali",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Dawning Frost",
+      "artifacts": [
+       "118",
+       "133",
+       "199",
+       "27",
+       "52"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E | Q",
+      "weapon": "Blackcliff Agate",
+      "artifacts": [
+       "136",
+       "175",
+       "21",
+       "40",
+       "81"
+      ]
+     },
+     {
+      "key": "Xiangling",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "\"The Catch\"",
+      "artifacts": [
+       "143",
+       "168",
+       "37",
+       "76",
+       "82"
+      ]
+     },
+     {
+      "key": "Mavuika",
+      "carry": true,
+      "rotation": "E >> Q `while .{k}.status.mavuika-burst { {k} attack:5; if .{k}.status.mavuika-burst { {k} dash; } }`",
+      "weapon": "Luxurious Sea-Lord",
+      "artifacts": [
+       "105",
+       "159",
+       "183",
+       "6",
+       "69"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Glacial Wolf",
+    "chars": [
+     {
+      "key": "Iansan",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Lumidouce Elegy",
+      "artifacts": [
+       "145",
+       "180",
+       "50",
+       "7",
+       "89"
+      ]
+     },
+     {
+      "key": "Xilonen",
+      "carry": false,
+      "rotation": "E N2",
+      "weapon": "Blackcliff Longsword",
+      "artifacts": [
+       "146",
+       "171",
+       "19",
+       "53",
+       "94"
+      ]
+     },
+     {
+      "key": "Rosaria",
+      "carry": false,
+      "rotation": "E | Q",
+      "weapon": "Primordial Jade Winged-Spear",
+      "artifacts": [
+       "104",
+       "156",
+       "185",
+       "26",
+       "70"
+      ]
+     },
+     {
+      "key": "Varka",
+      "carry": true,
+      "rotation": "E `{k} attack:2; if .{k}.cons == 0 { {k} charge; } else { {k} skill; } {k} attack:2, charge; {k} attack:2;  if .{k}.skill.ready { {k} skill; }  {k} attack:2, charge; {k} attack:2;  if .{k}.skill.ready { {k} skill; }  {k} attack, charge;`",
+      "weapon": "A Thousand Blazing Suns",
+      "artifacts": [
+       "158",
+       "169",
+       "45",
+       "5",
+       "83"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Guardian Blade",
+    "chars": [
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "Athame Artis",
+      "artifacts": [
+       "111",
+       "138",
+       "195",
+       "68",
+       "9"
+      ]
+     },
+     {
+      "key": "Fischl",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "The Daybreak Chronicles",
+      "artifacts": [
+       "135",
+       "17",
+       "188",
+       "46",
+       "97"
+      ]
+     },
+     {
+      "key": "Chevreuse",
+      "carry": false,
+      "rotation": "Eh",
+      "weapon": "Footprint of the Rainbow",
+      "artifacts": [
+       "142",
+       "186",
+       "4",
+       "48",
+       "87"
+      ]
+     },
+     {
+      "key": "Mualani",
+      "carry": true,
+      "rotation": "E `let b = 0; while .{k}.nightsoul.state && b < 3 { if .{k}.momentum < 3 { {k} walk[f=1]; } else { {k} attack; b = b + 1; } }` `{k} skill;` | Q",
+      "weapon": "Nightweaver's Looking Glass",
+      "artifacts": [
+       "109",
+       "128",
+       "184",
+       "3",
+       "44"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "newer characters, best team with nobody chosen": {
+  "search": "2c17adff1e586c4b",
+  "teams": [
+   {
+    "name": "Option 1",
+    "chars": [
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E | Q",
+      "weapon": "Athame Artis",
+      "artifacts": [
+       "106",
+       "146",
+       "175",
+       "26",
+       "79"
+      ]
+     },
+     {
+      "key": "Citlali",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "Dawning Frost",
+      "artifacts": [
+       "118",
+       "156",
+       "183",
+       "19",
+       "50"
+      ]
+     },
+     {
+      "key": "Rosaria",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Primordial Jade Winged-Spear",
+      "artifacts": [
+       "104",
+       "155",
+       "168",
+       "36",
+       "47"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": true,
+      "rotation": "E | Q | ! N4",
+      "weapon": "Blackcliff Agate",
+      "artifacts": [
+       "136",
+       "199",
+       "20",
+       "40",
+       "83"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Option 2",
+    "chars": [
+     {
+      "key": "Citlali",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Dawning Frost",
+      "artifacts": [
+       "118",
+       "156",
+       "197",
+       "27",
+       "50"
+      ]
+     },
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Athame Artis",
+      "artifacts": [
+       "146",
+       "175",
+       "34",
+       "60",
+       "87"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "Blackcliff Agate",
+      "artifacts": [
+       "136",
+       "199",
+       "21",
+       "40",
+       "83"
+      ]
+     },
+     {
+      "key": "Varka",
+      "carry": true,
+      "rotation": "E `{k} attack:2; if .{k}.cons == 0 { {k} charge; } else { {k} skill; } {k} attack:2, charge; {k} attack:2;  if .{k}.skill.ready { {k} skill; }  {k} attack:2, charge; {k} attack:2;  if .{k}.skill.ready { {k} skill; }  {k} attack, charge;`",
+      "weapon": "A Thousand Blazing Suns",
+      "artifacts": [
+       "158",
+       "169",
+       "5",
+       "55",
+       "99"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Option 3",
+    "chars": [
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Athame Artis",
+      "artifacts": [
+       "146",
+       "175",
+       "37",
+       "60",
+       "87"
+      ]
+     },
+     {
+      "key": "Citlali",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Dawning Frost",
+      "artifacts": [
+       "118",
+       "136",
+       "19",
+       "199",
+       "40"
+      ]
+     },
+     {
+      "key": "Rosaria",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Primordial Jade Winged-Spear",
+      "artifacts": [
+       "104",
+       "11",
+       "147",
+       "180",
+       "70"
+      ]
+     },
+     {
+      "key": "Mavuika",
+      "carry": true,
+      "rotation": "E >> Q `while .{k}.status.mavuika-burst { {k} attack:5; if .{k}.status.mavuika-burst { {k} dash; } }`",
+      "weapon": "Luxurious Sea-Lord",
+      "artifacts": [
+       "112",
+       "12",
+       "159",
+       "183",
+       "69"
+      ]
+     }
+    ]
+   }
+  ]
+ },
  "odd export, find teammates": {
   "search": "6ec660b4822062a6",
   "teams": [

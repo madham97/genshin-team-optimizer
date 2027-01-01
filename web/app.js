@@ -56,7 +56,7 @@ const field=(n,...k)=>el('label',{class:'field'},n,...k);
 function vHome(){const go=(k,t,d)=>el('button',{class:'card task',onclick:()=>{tab=k;draw();scrollTo(0,0)}},el('h3',{},t),el('p',{class:'dim'},d));
   main.append(el('h2',{class:'ask'},'What do you want to do?'),el('div',{class:'tasks'},
     go('build','Best build','Find the best weapon and artifacts you own for one character.'),
-    go('suggest','Best team','Find the strongest teams for one character from everyone you have.'),
+    go('suggest','Best team','Find the strongest teams from everyone you have, or for one character.'),
     go('plan','Plan teams','Build up to four teams at once that share no characters or gear.'),
     go('compare','Compare teams','Put teams side by side, with your own choices for gear and rotation.'),
     go('upgrade','Upgrades','See which level, talent, weapon or constellation adds the most damage to a team.'),
@@ -78,12 +78,16 @@ function vRoster(){
    el('div',{class:'card'},el('h3',{},'How to get the file'),el('ol',{},el('li',{},'Open ',el('a',{href:'https://frzyc.github.io/genshin-optimizer/',target:'_blank',rel:'noopener'},'Genshin Optimizer'),' in the browser that has your data.'),el('li',{},'Go to Settings.'),el('li',{},'Under Database, press Download on your active database.')),el('p',{class:'dim'},'Any scanner that saves the GOOD format works too. Export again whenever your gear changes.'+(window.browserApi?'':' Your previous roster is kept as data/roster.previous.json.'))));
   if(S.roster){const no=S.roster.chars.filter(c=>!c.sim).map(c=>c.name);main.append(el('div',{class:'card'},el('p',{},`${S.roster.chars.length} characters, ${S.roster.weapons} weapons, ${S.roster.artifacts} of ${S.roster.total} artifacts at level ${S.roster.artifactLevel} or higher.${S.roster.artifactLevel<16?' Lower levels are included because you have few at 16 or higher.':''}`),no.length?el('p',{class:'dim'},'No simulator model yet: '+no.join(', ')+'.'):null,window.browserApi?el('button',{style:'margin-top:10px',onclick:async()=>{await window.forgetRoster();location.reload()}},'Remove my roster from this browser'):null))}
 }
-function firstTeams(){teams=S.roster.starters.map(t=>({name:t.name,gear:'best',members:t.members.map((k,i)=>({key:k,carry:i===0}))}));if(!teams.length)teams=[{name:'Team 1',gear:'best',members:[]}]}
+const firstTeams=()=>{teams=[1,2].map(n=>({name:'Team '+n,gear:'best',members:[]}))};
+// Until January 2027 the tabs filled in teams by themselves. Take out the ones nobody changed, once.
+function dropOldDefaults(){if(load('blank',false))return;keep('blank',true);const r=S.roster,is=(a,b)=>a.length&&String([...a].sort())===String([...b].sort());
+  if(teams)teams=teams.filter(t=>!(t.gear!=='equipped'&&t.name===C(t.members[0]?.key)?.name&&t.members.every((m,i)=>Object.keys(m).every(k=>k==='key'||k==='carry')&&!!m.carry===(i===0))));
+  if(is(three.carries,r.picks))three.carries=[];if(is(pln.carries,r.order.slice(0,pln.count)))pln.carries=[];
+  if(bld.key&&is(bld.members.map(m=>m.key),C(bld.key)?.usual||[])&&bld.members.every(m=>Object.keys(m).length<3))bld.members=[{key:bld.key,carry:true}]}
 // A newer export of the same account keeps every choice. Another account starts fresh instead of asking for characters it does not have.
 function fitRoster(before=[]){const own=k=>C(k)?.sim,r=S.roster;
   if(before.some(k=>!C(k))||!three.carries.every(own)){three.carries=[];three.exclude=[];Object.assign(sug,{carry:null,must:[],exclude:[]});teams=null;lim={chars:{},never:[]};opts.minLevel=r.minLevel;Object.assign(bld,{key:null,members:[]});upg.members=[];gear.members=[];nrg.members=[];Object.assign(pln,{carries:[],exclude:[]});Object.assign(pul,{char:null,weapon:'',members:[]});results={};keep('results',results)}
-  if(!teams?.length)firstTeams();
-  if(!three.carries.length||three.carries.length<3&&r.picks.length>2)three.carries=[...r.picks];
+  dropOldDefaults();if(!teams?.length)firstTeams();
   if(r.chars.filter(c=>c.sim&&c.level>=opts.minLevel).length<16)opts.minLevel=Math.min(opts.minLevel,r.minLevel)}
 const trustTag=c=>c?.trust==='low'?el('span',{class:'tag bad',title:c.trustNote},'Undervalued'):c?.trust==='rough'?el('span',{class:'tag mid',title:c.trustNote},'Rough'):c?.trust==='checked'?el('span',{class:'tag good',title:'Compared with many real fights'},'Checked'):c?.trust?el('span',{class:'tag',title:'Not compared with real fights yet'},'Not checked'):null;
 
@@ -132,14 +136,15 @@ function vCompare(){
   show('compare')}
 
 // ---- best build
-function chooseBuild(k){const c=C(k),u=c.usual?.every(x=>C(x)?.sim)?c.usual:[k];bld.key=k;bld.members=u.map((x,i)=>({key:x,carry:i===0}));draw()}
+function chooseBuild(k){bld.key=k;bld.members=[{key:k,carry:true}];draw()}
 function vBuild(){
   head('Best build','Pick a character and the team they play in. You get the weapon and artifacts that give the whole team the most damage.');
   const c=bld.key&&C(bld.key);if(bld.key&&!c)Object.assign(bld,{key:null,members:[]});
-  const few=c&&bld.members.length<4;
+  const few=c&&bld.members.length<4,used=c?.usual?.every(x=>C(x)?.sim)&&bld.members.length<2?c.usual:null;
   main.append(el('section',{class:'card form'},el('div',{class:'row'},el('h3',{},'Who are you building?'),el('button',{class:'chip',onclick:()=>pick(chooseBuild)},c?dot(c.ele):null,c?c.name:'Choose a character')),
     c?el('div',{},el('h3',{},'In which team?'),el('p',{class:'dim small'},c.usual&&String(bld.members.map(m=>m.key))===String(c.usual)?'Real players have used these four together. Change anyone you like.':'The best build depends on the team, so use the one you really play.'),
       el('div',{class:'slots'},[0,1,2,3].map(i=>slot(bld,i,bld.key))),few?el('div',{class:'row',style:'margin-top:10px'},el('span',{class:'small'},el('strong',{},'This team has '+(bld.members.length===1?'only one character':bld.members.length+' characters')+'. '),'With fewer than four, the result can be far from what you would see in a real team.'),
+        used?el('button',{class:'small',onclick:()=>{bld.members=used.map((x,i)=>({key:x,carry:i===0}));draw()}},'Use a team real players have used: '+used.map(x=>C(x).name).join(', ')):null,
         c.carry?el('button',{class:'small',onclick:()=>{sug.carry=c.key;sug.must=[];tab='suggest';draw();scrollTo(0,0)}},'Find teammates first'):null):null):null,
     c?el('label',{class:'check'},el('input',{type:'checkbox',checked:bld.worn,onchange:e=>{bld.worn=e.target.checked;saveAll()}}),'Teammates keep what they wear now'):null,
     c?fightBar():null,c?limitNote(bld.members.map(m=>m.key)):null,
@@ -302,25 +307,24 @@ function showUpgrade(o,r){const t=r.teams[0],SMALL=.005,gain=x=>'+'+(x*100).toFi
 const chips=(list,o,k)=>el('div',{class:'chips'},list.map(x=>el('button',{class:'chip','aria-label':'Remove '+C(x)?.name,onclick:()=>{o[k]=o[k].filter(y=>y!==x);draw()}},dot(C(x)?.ele),C(x)?.name||x,' ×')),el('button',{class:'chip',onclick:()=>pick(c=>{o[k]=[...new Set([...o[k],c])];draw()},c=>!o[k].includes(c.key)&&(k!=='carries'||c.carry))},'Add'));
 function limits(){return el('div',{class:'row'},el('label',{class:'check'},'Lowest level to use',el('input',{type:'number',min:1,max:90,value:opts.minLevel,style:'width:76px',onchange:e=>{opts.minLevel=+e.target.value;saveAll()}})),toggle('Needs a healer or shield','sustain'),toggle('Also try my other weapons','weapons'))}
 function vSuggest(){
-  head('Best team','Pick who stays on the field. Every pairing of your characters is simulated, then the best teams get their artifacts optimised.');
+  head('Best team','Find the strongest teams from everyone you have. Many line-ups are simulated, then the best ones get their artifacts optimised.');
   const c=sug.carry&&C(sug.carry);
-  main.append(el('section',{class:'card',style:'display:grid;gap:14px'},el('div',{class:'row'},el('strong',{},'On-field character'),el('button',{class:'chip',onclick:()=>pick(k=>{sug.carry=k;sug.must=sug.must.filter(x=>x!==k);draw()},x=>x.carry)},c?dot(c.ele):null,c?c.name:'Choose')),c?carryNotes([c.key]):null,
+  main.append(el('section',{class:'card',style:'display:grid;gap:14px'},el('div',{class:'row'},el('strong',{},'On-field character'),el('button',{class:'chip',onclick:()=>pick(k=>{sug.carry=k;sug.must=sug.must.filter(x=>x!==k);draw()},x=>x.carry)},c?dot(c.ele):null,c?c.name:'Anyone'),c?el('button',{class:'quiet small',onclick:()=>{sug.carry=null;draw()}},'Clear'):el('span',{class:'dim small'},'Leave it on Anyone and the best ones are found for you.')),c?carryNotes([c.key]):null,
     el('div',{class:'row'},el('strong',{},'Must include'),chips(sug.must,sug,'must')),el('div',{class:'row'},el('strong',{},'Leave out'),chips(sug.exclude,sug,'exclude')),limits(),fightBar(),limitNote(Object.keys(lim.chars)),
-    el('div',{},el('button',{class:'main',disabled:!!jobId||!c,onclick:()=>sug.must.length>3?fail('Pick at most three characters to include.'):run('suggest',{...sug,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons})},'Find teams'),el('span',{class:'dim small',style:'margin-left:12px'},'Takes about four minutes. Keep this tab in front.'))),el('div',{id:'out'}));
+    el('div',{},el('button',{class:'main',disabled:!!jobId,onclick:()=>sug.must.length>3?fail('Pick at most three characters to include.'):run('suggest',{...sug,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons})},'Find teams'),el('span',{class:'dim small',style:'margin-left:12px'},'Takes about four minutes. Keep this tab in front.'))),el('div',{id:'out'}));
   show('suggest')}
 
 // ---- several teams
 const GOALS={even:['All teams strong','Nobody gives up a lot so that another team gains a little.'],weakest:['The weakest team as strong as possible','For content where every team has to hold its own.'],total:['The most damage added up','One team may end up much weaker.']};
 function vPlan(){
-  const order=S.roster.order,n=pln.count,fill=k=>{pln.count=k;pln.carries=pln.carries.filter(C);for(const c of order)if(pln.carries.length<k&&!pln.carries.includes(c)&&!pln.exclude.includes(c))pln.carries.push(c);pln.carries=pln.carries.slice(0,k)};
-  pln.carries=pln.carries.filter(C);pln.exclude=pln.exclude.filter(k=>C(k)&&!pln.carries.includes(k));if(!pln.carries.length)fill(n);
+  const n=pln.count;pln.carries=pln.carries.filter(C);pln.exclude=pln.exclude.filter(k=>C(k)&&!pln.carries.includes(k));
   head('Plan teams','Up to four teams that can be used side by side. No character, weapon or artifact is used twice.');
-  const got=pln.carries.length,short=got<n?`Pick ${n-got} more.`:got>6?'Pick at most six.':got>n?`The best ${n} of these ${got} are chosen for you.`:'';
-  main.append(el('section',{class:'card form'},el('div',{},el('h3',{},'How many teams?'),el('div',{class:'chips',style:'margin-top:8px'},[1,2,3,4].map(k=>el('button',{class:'chip','aria-pressed':String(n===k),onclick:()=>{fill(k);draw()}},k===1?'1 team':k+' teams')))),
-    el('div',{},el('h3',{},'Who stays on the field?'),el('p',{class:'dim small',style:'margin-bottom:8px'},'One main damage dealer per team. The supports are found for you. ',short?el('strong',{},short):null),chips(pln.carries,pln,'carries'),carryNotes(pln.carries)),
+  const got=pln.carries.length,short=!got?'Leave this empty and the best ones are found for you.':got<n?`The other ${n-got===1?'one is':n-got+' are'} found for you.`:got>6?'Pick at most six.':got>n?`The best ${n} of these ${got} are chosen for you.`:'';
+  main.append(el('section',{class:'card form'},el('div',{},el('h3',{},'How many teams?'),el('div',{class:'chips',style:'margin-top:8px'},[1,2,3,4].map(k=>el('button',{class:'chip','aria-pressed':String(n===k),onclick:()=>{pln.count=k;draw()}},k===1?'1 team':k+' teams')))),
+    el('div',{},el('h3',{},'Who stays on the field?'),el('p',{class:'dim small',style:'margin-bottom:8px'},'You can choose the main damage dealers yourself. Supports are always found for you. ',short?el('strong',{},short):null),chips(pln.carries,pln,'carries'),carryNotes(pln.carries)),
     n>1?el('div',{},el('h3',{},'What matters most?'),el('div',{class:'chips',style:'margin:8px 0'},Object.entries(GOALS).map(([k,[t]])=>el('button',{class:'chip','aria-pressed':String(pln.goal===k),onclick:()=>{pln.goal=k;draw()}},t))),el('p',{class:'dim small'},GOALS[pln.goal][1])):null,
     el('div',{class:'row'},el('strong',{},'Leave out'),chips(pln.exclude,pln,'exclude')),limits(),fightBar(),limitNote(Object.keys(lim.chars)),
-    el('div',{class:'row'},el('button',{class:'main big',disabled:!!jobId||got<n||got>6,onclick:()=>run('several',{...pln,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons},'plan')},n===1?'Build the team':`Build ${n} teams`),el('span',{class:'dim small'},'Takes a few minutes, longer with more teams. Keep this tab in front.'))),el('div',{id:'out'}));
+    el('div',{class:'row'},el('button',{class:'main big',disabled:!!jobId||got>6,onclick:()=>run('several',{...pln,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons},'plan')},n===1?'Build the team':`Build ${n} teams`),el('span',{class:'dim small'},'Takes a few minutes, longer with more teams. Keep this tab in front.'))),el('div',{id:'out'}));
   show('plan')}
 
 // ---- what if, playstyle
@@ -389,13 +393,13 @@ function vThree(){stygianNav();const sim=three.mode==='sim',done=results.three&&
   const extra=[three.exclude.length?'leaving out '+names(three.exclude):'',sim&&three.goal!=='bosses'?goals[three.goal].toLowerCase():'',sim?`level ${opts.minLevel} and up`:'',sim&&!opts.sustain?'no healer or shield needed':'',opts.weapons?'trying other weapons':''].filter(Boolean).join(', ');
   const go=el('button',{class:'main big',disabled:!!jobId,onclick:()=>run('split',{...three,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons},'three')},done?'Build them again':'Build three teams');
   const form=el('div',{class:'form'},el('div',{class:'choices'},mode('sim','Best plan from my whole roster','Makes the hardest fight as comfortable as possible.'),mode('proven','Only teams others have cleared with','Fits your artifacts to line-ups recorded this season.')),
-    sim?el('div',{},el('h3',{},'Who stays on the field?'),el('p',{class:'dim small',style:'margin-bottom:8px'},'One main damage dealer per team. The supports are found for you.'),el('div',{class:'row'},chips(three.carries,three,'carries'),S.roster.picks.length&&String(three.carries)!==String(S.roster.picks)?el('button',{class:'quiet small',onclick:()=>{three.carries=[...S.roster.picks];draw()}},'Suggest from my account'):null),carryNotes(three.carries)):null,
+    sim?el('div',{},el('h3',{},'Who stays on the field?'),el('p',{class:'dim small',style:'margin-bottom:8px'},three.carries.length<3?'Leave this empty and the best ones are found for you, or choose the main damage dealers yourself.':'One main damage dealer per team. The supports are found for you.'),el('div',{class:'row'},chips(three.carries,three,'carries')),carryNotes(three.carries)):null,
     el('details',{class:'extra',open:three.open,ontoggle:e=>{three.open=e.target.open;keep('three',three)}},el('summary',{},'More options',extra?el('span',{class:'dim'},': '+extra):null),el('div',{class:'form'},
       el('div',{class:'row'},el('strong',{},'Leave out'),chips(three.exclude,three,'exclude')),
       sim?el('div',{class:'row'},el('strong',{},'Aim for'),el('select',{'aria-label':'Aim for',onchange:e=>{three.goal=e.target.value;saveAll()}},Object.entries(goals).map(([v,n])=>el('option',{value:v,selected:three.goal===v},n)))):null,
       sim?limits():toggle('Also try my other weapons','weapons'))),
     limitNote(Object.keys(lim.chars)),el('div',{class:'row'},go,el('span',{class:'dim small'},'Takes a few minutes, longer on a slower computer. Keep this tab in front.')));
-  main.append(done?el('details',{class:'card edit'},el('summary',{},el('strong',{},'Change the plan'),el('span',{class:'dim'},sim?' On the field: '+names(three.carries):' Only teams others have cleared with')),form):el('section',{class:'card'},form),el('div',{id:'out'}),
+  main.append(done?el('details',{class:'card edit'},el('summary',{},el('strong',{},'Change the plan'),el('span',{class:'dim'},sim?three.carries.length?' On the field: '+names(three.carries):' On-field characters found for you':' Only teams others have cleared with')),form):el('section',{class:'card'},form),el('div',{id:'out'}),
     el('details',{class:'card'},el('summary',{},'How far to trust the boss times'),el('ul',{},el('li',{},'They are rough. For Tsaritsa and Sandrone they were compared with many real clears.'),el('li',{},'Do not use them for characters marked Undervalued.'),el('li',{},'Boss fights always begin with no energy, whatever you chose under Settings.'),el('li',{},'Boss numbers can be edited in data/bosses.json.'))));
   show('three')}
 
@@ -450,7 +454,7 @@ const saveSetup=(name,data)=>{setups=[{...data,name,saved:new Date().toISOString
 function useSetup(raw,shared){const x=cleanSetup(raw,!shared),own=k=>C(k)?.sim;saveSetup('Before loading \u201c'+x.name.replace(/^Before loading /,'').replace(/[\u201c\u201d]/g,'')+'\u201d',setupNow(''));
   if(shared){for(const[k,v]of Object.entries(lim.chars)){const mine=Object.fromEntries(['weapon','locks'].filter(y=>v[y]).map(y=>[y,v[y]]));if(Object.keys(mine).length)x.lim.chars[k]={...x.lim.chars[k],...mine}}x.lim.never=lim.never}
   teams=unpackTeams(x.teams);lim=x.lim;Object.assign(opts,{res:{}},x.opts,{noSets:x.noSets});three={...three,...x.three,carries:x.three.carries.filter(own),exclude:x.three.exclude.filter(own)};if(!shared)sug={carry:own(x.sug.carry)?x.sug.carry:null,must:x.sug.must.filter(own),exclude:x.sug.exclude.filter(own)};
-  fitFight(x.opts.fight?opts:Object.assign(opts,{fight:null}));results={};keep('results',results);if(!teams.length)firstTeams();if(!three.carries.length)three.carries=[...S.roster.picks];tab='compare';draw()}
+  fitFight(x.opts.fight?opts:Object.assign(opts,{fight:null}));results={};keep('results',results);if(!teams.length)firstTeams();tab='compare';draw()}
 const code=x=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(x)))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const decode=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))));
 const linkFor=x=>(window.browserApi?location.origin+location.pathname:'https://madham97.github.io/genshin-team-optimizer/web/')+'#setup='+code(forOthers(x));

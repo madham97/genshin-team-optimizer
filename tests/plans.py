@@ -96,13 +96,18 @@ CASES = {
     'small account, two teams': ('small', 'several', lambda s: dict(count=2, carries=s.state()['roster']['order'][:2], minLevel=s.state()['roster']['minLevel'], settings=dict(fight='general'))),
     'newer characters, four teams': ('newer', 'several', lambda s: dict(count=4, carries=s.state()['roster']['order'][:5], goal='total', weapons=True, minLevel=s.state()['roster']['minLevel'], settings=dict(fight='general'))),
     'newer characters, two teams with build limits': ('newer', 'several', lambda s: dict(count=2, carries=s.state()['roster']['order'][:2], goal='weakest', limits=limited(s)['limits'], minLevel=s.state()['roster']['minLevel'], settings=dict(fight='general'))),
+    'small account, two teams with nobody chosen': ('small', 'several', lambda s: dict(count=2, minLevel=s.state()['roster']['minLevel'], settings=dict(fight='general'))),
+    'newer characters, three teams with one chosen': ('newer', 'several', lambda s: dict(count=3, carries=s.state()['roster']['order'][3:4], goal='weakest', minLevel=s.state()['roster']['minLevel'], settings=dict(fight='general'))),
+    'small account, three teams with nobody chosen': ('small', 'split', lambda s: plan(s, carries=[])),
+    'newer characters, three teams with one chosen for the bosses': ('newer', 'split', lambda s: plan(s, carries=s.state()['roster']['picks'][2:3])),
+    'newer characters, best team with nobody chosen': ('newer', 'suggest', lambda s: dict(must=['Bennett'], minLevel=s.state()['roster']['minLevel'], top=3)),
     'odd export, find teammates': ('odd', 'suggest', dict(carry='Ganyu', minLevel=80, top=3)),
     'odd export, compare': ('odd', 'compare', dict(teams=[dict(name='A', gear='best', members=[dict(key='Ganyu', carry=True), dict(key='Mona'), dict(key='Venti'), dict(key='Diona')]),
                                                           dict(name='B', gear='equipped', members=[dict(key='Keqing', carry=True), dict(key='Fischl')])])),
 }
 MUST_FAIL = {
     'more teams than characters': ('small', 'several', lambda s: dict(count=4, carries=s.state()['roster']['order'][:4], minLevel=89)),
-    'fewer on-field characters than teams': ('newer', 'several', lambda s: dict(count=3, carries=s.state()['roster']['order'][:2])),
+    'too many on-field characters': ('newer', 'several', lambda s: dict(count=3, carries=list(s.roster.chars)[:7])),
     'a new weapon nobody in the team can use': ('small', 'pull', dict(weapon='AquaSimulacra', members=[dict(key='Diluc', carry=True), dict(key='Bennett')])),
     'a new character who cannot stay on the field': ('small', 'pull', dict(char='Nicole', mode='new')),
     'no team for the energy check': ('small', 'energy', dict(members=[])),
@@ -167,6 +172,8 @@ def one(name):
         bad += [f"{c['name']} should keep what they wear" for c in teams[0]['chars'] if c['key'] != p['key'] and len(s.roster.equipped(c['key'])) == 5 and {a['id'] for a in c['artifacts']} != set(s.roster.equipped(c['key']))]
     if kind == 'several' and len(teams) != p['count']:
         bad.append(f"{len(teams)} teams instead of {p['count']}")
+    if kind in ('split', 'several') and len(p.get('carries') or []) < len(teams) and not set(p.get('carries') or []) <= {c['key'] for t in teams for c in t['chars'] if c['carry']}:
+        bad.append('a chosen on-field character is not on the field')
     if kind == 'split':
         if len(teams) != 3:
             bad.append(f'{len(teams)} teams instead of 3')

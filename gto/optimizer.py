@@ -556,9 +556,100 @@ class Optimizer:
         rest = [(fit[c] * by_order * .95 if fit.get(c) else d * by_set * by_order * .95, list(c)) for d, c in first if c not in top]
         return sorted([(d, list(c)) for c, d in top.items()] + rest, key=lambda x: -x[0])
 
+    async def scout(self, exclude=(), min_level=80, sustain=True, known=(), lo=0.0, hi=1.0, must=(), also=()):
+        """A quick look at everyone who can stay on the field: {character: [(dps, [three supports])]}, best first. Only good enough to
+        decide who deserves the thorough search in rank(). known: recorded teams as [on-field character, others]."""
+        free = self.pool(exclude, min_level)
+        cars = [k for k, c in self.r.chars.items() if GAME['chars'][k]['sim'] and PROFILES[k]['carry'] and (k in also or c['level'] >= min_level and k not in exclude)]
+        text, at = f'Looking who should stay on the field: {len(cars)} characters', lambda f: lo + (hi - lo) * f
+        self.say('Preparing builds', lo)
+        for k in {*free, *must}:
+            self.quick_build(k, False)
+            if self.stop():
+                raise Stopped()
+        team = lambda c, ks: [self.quick[k, False] for k in ks] + [self.quick_build(c, True)]
+        mates = {c: [k for k in free if k != c and k not in must and not trav({k}, {c, *must})] for c in cars}
+        ask = [(c, ks) for c in cars for ks in [(), *((k,) for k in mates[c])]]
+        duo = {a: 0 if x.get('err') else x['dps'] for a, x in zip(ask, await self.sims([config(team(c, ks), self.st, 6) for c, ks in ask], text, at(0), at(.25)))}
+        need, guess, tries = [k for k in must], {}, []
+        for c in cars:
+            solo, got = max(duo[c, ()], 1), [k for k in need if k != c]
+            add = {k: duo[c, (k,)] / solo for k in mates[c]}
+            order = sorted(add, key=lambda k: -add[k])
+            short = order[:18] + [k for k in order[18:] if PROFILES[k]['sustain']][:3]
+            every = [(*got, *x) for x in itertools.combinations(short, max(0, 3 - len(got))) if sum(k.startswith('Traveler') for k in (*x, c)) < 2]
+            if sustain:
+                every = [x for x in every if any(PROFILES[k]['sustain'] for k in (*x, c))] or every
+            guess[c] = {frozenset(x): math.prod(add.get(k, 1) for k in x) for x in every}
+            real = [tuple(t[1:]) for t in known if t[0] == c and set(got) <= set(t[1:]) <= {*free, *must}]
+            tries += [(c, x) for x in dict.fromkeys([*sorted(every, key=lambda x: -guess[c][frozenset(x)])[:50], *real])]
+        full = {}
+        for a, x in zip(tries, await self.sims([config(team(c, ks), self.st, 6) for c, ks in tries], text, at(.25), at(.5))):
+            if not x.get('err'):
+                full[a] = x['dps']
+        # The set an on-field character wears by default can be wrong for the team, and two supports can be worth much more together
+        # than each alone. So the best trios choose the set, then every teammate of the best one is swapped for everybody else.
+        fit, wear = {}, {}
+        async def dress(n, f, t):
+            again = [a for c in cars for a in sorted((a for a in full if a[0] == c), key=lambda a: -fit.get(a, full[a]))[:n] if a not in fit]
+            ms = [[*team(c, ks)[:-1], copy.copy(self.quick[c, True])] for c, ks in again]
+            for (c, ks), m, d in zip(again, ms, await self.fit_carries([(m, self.carry_sets(m[-1]), self.st) for m in ms], text, at(f), at(t))):
+                fit[c, ks] = d
+                if d >= max(v for a, v in fit.items() if a[0] == c):
+                    wear[c] = m[-1]
+        await dress(5, .5, .6)
+        cars = [c for c in cars if c in wear]
+        for f in (.6, .8):
+            tries, seen = [], {(a[0], frozenset(a[1])) for a in full}
+            for c in cars:
+                ks = max((a for a in fit if a[0] == c), key=fit.get)[1]
+                for out_k in ks:
+                    for k in mates[c] if out_k not in must else ():
+                        new = tuple(k if x == out_k else x for x in ks)
+                        if k in ks or (c, frozenset(new)) in seen or sum(x.startswith('Traveler') for x in (*new, c)) > 1 or sustain and not any(PROFILES[x]['sustain'] for x in (*new, c)):
+                            continue
+                        seen.add((c, frozenset(new)))
+                        tries.append((c, new))
+            for (c, ks), x in zip(tries, await self.sims([config([*team(c, ks)[:-1], wear[c]], self.st, 6) for c, ks in tries], text, at(f), at(f + .15))):
+                if not x.get('err'):
+                    full[c, ks] = x['dps']
+            await dress(4, f + .15, f + .2)
+            cars = sorted(cars, key=lambda c: -max(v for a, v in fit.items() if a[0] == c))[:16]
+        out = {}
+        for c in dict.fromkeys(a[0] for a in fit):
+            mine = {a[1]: full[a] for a in full if a[0] == c}
+            if not mine:
+                continue
+            up = typical(d / full[a] for a, d in fit.items() if a[0] == c and full[a])
+            rate = typical(d / guess[c][frozenset(k)] for k, d in mine.items() if guess[c].get(frozenset(k)))
+            rows = {frozenset(k): (d * up, list(k)) for k, d in mine.items()}
+            rows.update({frozenset(a[1]): (d, list(a[1])) for a, d in fit.items() if a[0] == c})
+            for k, g in guess[c].items():       # the rest are only guesses, for plans where the favourites are taken
+                rows.setdefault(k, (g * rate * up * .9, list(k)))
+            out[c] = sorted(rows.values(), key=lambda x: -x[0])
+        return out
+
+    def leads(self, seen, groups, fixed, most):
+        """Who to search thoroughly: the on-field characters of the best quick plans. groups(candidates) gives [(value, [characters])]."""
+        fixed, out = [k for k in fixed if k in seen], list(fixed)
+        # Strong characters often want the same supports, so also ask who is best once the favourite teams are taken.
+        gone, cands = set(), list(fixed)
+        for size in (4, 7, 9, 11):
+            best = sorted(((d * carry_factor(c, [*k, c]), c, k) for c in seen for d, k in next(([x] for x in seen[c] if not gone & {c, *x[1]}), [])), key=lambda x: -x[0])
+            cands += [c for _, c, _ in best if c not in cands][:max(0, size - len(cands))]
+            if best:
+                gone |= {best[0][1], *best[0][2]}
+        for _, who in sorted(groups(cands), key=lambda x: -x[0]):
+            new = [c for c in who if c not in out]
+            if set(fixed) <= set(who) and len(out) + len(new) <= most:
+                out += new
+        return out
+
     async def suggest(self, carry, must=(), exclude=(), min_level=80, sustain=True, top=5, weapons=False, known=()):
         """The strongest teams for one carry. known holds teams real players recorded: the first quick rounds can miss a good one,
-        so the best two that respect the player's choices are always built and shown."""
+        so the best two that respect the player's choices are always built and shown. Without a carry, the best few are found first."""
+        if not carry:
+            return await self.suggest_any(must, exclude, min_level, sustain, top, weapons, known)
         pool = set(self.pool(exclude, min_level))
         self.check([carry, *must, *pool])
         known = [tuple(t) for t in known if set(must) <= set(t) and set(t) <= pool | set(must) and (not sustain or any(PROFILES[k]['sustain'] for k in (*t, carry)))]
@@ -576,6 +667,29 @@ class Optimizer:
             out.append(await self.optimise(spec, weapons=weapons, lo=.5 + .5 * i / top, hi=.5 + .5 * (i + 1) / top, label=f'Team {i + 1} of {top}: '))
             out[-1]['known'] = any(set(ks) == set(t) for t in known)
         return dict(teams=sorted(out, key=lambda x: -x['dps']), compared=len(ranked))
+
+    async def suggest_any(self, must, exclude, min_level, sustain, top, weapons, known):
+        """The strongest teams whoever stays on the field. Here known teams are [on-field character, others]."""
+        self.check([*must, *self.pool(exclude, min_level)])
+        seen = await self.scout(exclude, min_level, sustain, known, 0, .2, must)
+        cars = self.leads({c: x for c, x in seen.items() if x}, lambda cands: [(max(d * carry_factor(c, [*k, c]) for d, k in seen[c][:20]), [c]) for c in cands], [], 3)
+        if not cars:
+            raise UserError('No team fits these limits. Lower the minimum level or remove an exclusion.')
+        rows = {}
+        for i, c in enumerate(cars):
+            others, free = [k for k in must if k != c], {*self.pool(exclude, min_level), *must}
+            extra = [tuple(t[1:]) for t in known if t[0] == c and set(others) <= set(t[1:]) <= free]
+            for d, ks in await self.rank(c, others, exclude, min_level, sustain, .2 + .1 * i, .3 + .1 * i, extra=extra):
+                four, d = frozenset((c, *ks)), d * carry_factor(c, [*ks, c])
+                if d > rows.get(four, (0,))[0]:
+                    rows[four] = (d, c, ks)
+        best, out, real = sorted(rows.values(), key=lambda x: -x[0]), [], {frozenset(t) for t in known}
+        first = [next(x for x in best if x[1] == c) for c in cars if any(x[1] == c for x in best)][:top]       # everyone's best team is worth seeing
+        best = sorted(first + [x for x in best if x not in first][:top - len(first)], key=lambda x: -x[0])
+        for i, (_, c, ks) in enumerate(best):
+            out.append(await self.optimise([dict(key=k) for k in ks] + [dict(key=c, carry=True)], weapons=weapons, lo=.5 + .5 * i / len(best), hi=.5 + .5 * (i + 1) / len(best), label=f'Team {i + 1} of {len(best)}: '))
+            out[-1]['known'] = frozenset((c, *ks)) in real
+        return dict(teams=sorted(out, key=lambda x: -x['dps']), compared=len(rows))
 
     async def best_build(self, spec, key, worn=True):
         """The best weapon and artifacts for one character, judged by the damage of their whole team.
@@ -773,34 +887,48 @@ class Optimizer:
         ready = [k for k in {*self.pool(exclude, min_level), *carries} if k not in exclude]
         if len(ready) < 12:
             raise UserError(f'Three teams need 12 different characters, but only {len(ready)} of yours can be used at level {min_level} or higher. ' + ('Lower the level, or use' if min_level > 1 else 'Use') + ' Best team for a single team.')
-        if len(carries) < 3:
-            raise UserError('Pick at least three on-field characters.')
         self.check(ready)
-        ranks, n = {}, len(carries)
         known = [r for rs in self.proven()['bosses'].values() for r in rs]
+        done, data = self.known_teams(), load_bosses()
+
+        fixed, lo = carries if len(carries) < 3 else [], 0
+
+        def trios(ranks, carries, most=900, wide=140):
+            found = []
+            for trio in itertools.combinations(carries, 3):
+                if not set(fixed) <= set(trio):
+                    continue
+                lists = [[(d, frozenset(k), k) for d, k in ranks[c] if not set(k) & set(trio)][:most] for c in trio]
+                for bosses in itertools.permutations(range(3)):
+                    scored = []
+                    for c, bi, rows in zip(trio, bosses, lists):
+                        b = data['bosses'][bi]
+                        res = b.get('res', {}).get(GAME['chars'][c]['ele'], b['resist'])
+                        gain = (1 - res if res >= 0 else 1 - res / 2) / .9
+                        if goal != 'bosses':
+                            scored.append([(d, f, k) for d, f, k in rows])
+                        else:
+                            scored.append(sorted(((boss_room(b, d * gain, [*k, c], c, data) + cleared(b['name'], [*k, c], done), f, k) for d, f, k in rows), key=lambda x: -x[0]))
+                    found += [(v, [dict(boss=bi, carry=c, keys=x[2]) for c, bi, x in zip(trio, bosses, abc)]) for v, abc in disjoint(scored, goal, wide)]
+                    if goal != 'bosses':
+                        break
+            return found
+
+        if len(carries) < 3:
+            seen = await self.scout(exclude, min_level, sustain, [[r['carry'], *(x['key'] for x in r['team'] if x['key'] != r['carry'])] for r in known], 0, lo := .15, also=fixed)
+            for most, wide in ((150, 25), (900, 140)):       # the second only for small accounts, where good teams share a lot
+                carries = self.leads(seen, lambda cands: [(v, [p['carry'] for p in plan]) for v, plan in trios(seen, cands, most, wide)], fixed, 5)
+                if len(carries) > 2:
+                    break
+            if len(carries) < 3:
+                raise UserError('Could not make three teams without sharing characters. Lower the minimum level.')
+        ranks, n = {}, len(carries)
         for i, c in enumerate(carries):
             extra = [[x['key'] for x in r['team'] if x['key'] != c] for r in known if any(x['key'] == c for x in r['team'])]
             extra = [k for k in extra if not set(k) & set(exclude)]
-            ranks[c] = (await self.rank(c, (), set(exclude), min_level, sustain, .4 * i / n, .4 * (i + 1) / n, 20, extra=extra))[:900]
+            ranks[c] = (await self.rank(c, (), set(exclude), min_level, sustain, lo + (.4 - lo) * i / n, lo + (.4 - lo) * (i + 1) / n, 20, extra=extra))[:900]
         self.say('Sharing supports between the three teams', .4)
-        done = self.known_teams()
-        data = load_bosses()
-        found = []
-        for trio in itertools.combinations(carries, 3):
-            lists = [[(d, frozenset(k), k) for d, k in ranks[c] if not set(k) & set(trio)] for c in trio]
-            for bosses in itertools.permutations(range(3)):
-                scored = []
-                for c, bi, rows in zip(trio, bosses, lists):
-                    b = data['bosses'][bi]
-                    res = b.get('res', {}).get(GAME['chars'][c]['ele'], b['resist'])
-                    gain = (1 - res if res >= 0 else 1 - res / 2) / .9
-                    if goal != 'bosses':
-                        scored.append([(d, f, k) for d, f, k in rows])
-                    else:
-                        scored.append(sorted(((boss_room(b, d * gain, [*k, c], c, data) + cleared(b['name'], [*k, c], done), f, k) for d, f, k in rows), key=lambda x: -x[0]))
-                found += [(v, [dict(boss=bi, carry=c, keys=x[2]) for c, bi, x in zip(trio, bosses, abc)]) for v, abc in disjoint(scored, goal)]
-                if goal != 'bosses':
-                    break
+        found = trios(ranks, carries)
         if not found:
             raise UserError('Could not make three teams without sharing characters. Add more on-field picks or lower the minimum level.')
         found.sort(key=lambda x: -x[0])
@@ -991,23 +1119,32 @@ class Optimizer:
         """One to four teams for any content, with nobody and nothing used twice. known: recorded teams as [on-field character, others]."""
         carries = list(dict.fromkeys(carries))
         ready = [k for k in {*self.pool(exclude, min_level), *carries} if k not in exclude]
-        if len(carries) < count:
-            raise UserError(f'Pick at least {count} on-field character{"s" * (count > 1)}, one for each team.')
         if len(carries) > 6:
             raise UserError('Pick at most six on-field characters.')
         if len(ready) < count * 4:
             raise UserError(f'{count} teams need {count * 4} different characters, but only {len(ready)} of yours can be used at level {min_level} or higher. Choose fewer teams' + (' or lower the level.' if min_level > 1 else '.'))
         self.check(ready)
+        fixed, lo = carries if len(carries) < count else [], 0
+        if fixed or not carries:
+            seen = await self.scout(exclude, min_level, sustain, known, 0, lo := .2, also=fixed)
+
+            def groups(cands):
+                for g in itertools.combinations(cands, count):
+                    lists = [[(d * carry_factor(c, [*k, c]), frozenset(k) | {c}) for d, k in seen[c] if not set(k) & set(g)][:300] for c in g]
+                    yield from ((v, g) for v, _ in share(lists, goal, want=1, effort=40, wide=20))
+            carries = self.leads(seen, groups, fixed, min(6, count + 1))
+            if len(carries) < count:
+                raise UserError('Could not make these teams without sharing characters. Choose fewer teams or a lower level.')
         ranks, n, free = {}, len(carries), set(self.pool(exclude, min_level))
         real = {frozenset(t) for t in known}
         like = lambda c, ks: 1.03 if frozenset((c, *ks)) in real else 1
         for i, c in enumerate(carries):
             extra = [tuple(t[1:]) for t in known if t[0] == c and set(t[1:]) <= free]
-            ranks[c] = (await self.rank(c, (), set(exclude), min_level, sustain, .5 * i / n, .5 * (i + 1) / n, 20, extra=extra))[:900]
+            ranks[c] = (await self.rank(c, (), set(exclude), min_level, sustain, lo + (.5 - lo) * i / n, lo + (.5 - lo) * (i + 1) / n, 20, extra=extra))[:900]
             # nearly as good counts as better when real players have cleared with these four
             ranks[c] = sorted(((d * like(c, k), k) for d, k in ranks[c]), key=lambda x: -x[0])
         self.say('Sharing supports between the teams', .5)
-        found, groups = [], list(itertools.combinations(carries, count))      # at most 20
+        found, groups = [], [g for g in itertools.combinations(carries, count) if set(fixed) <= set(g)]      # at most 20
         for group in groups:
             lists = [[(d, frozenset(k) | {c}, k) for d, k in ranks[c] if not set(k) & set(group)] for c in group]
             found += [(v, [dict(boss=None, carry=c, keys=x[2]) for c, x in zip(group, got)]) for v, got in share(lists, goal, effort=1000 // len(groups), wide=max(60, 500 // len(groups)))]
