@@ -37,6 +37,10 @@ const TEAM=['Mavuika','Citlali','Bennett','Xilonen'];
   await alone('Best build');
   btn('Upgrades').click();await nap(100);qa('#main .chips .chip')[0].click();await nap(100);btn('Find the best upgrades').click();await finish('the upgrades',110000);
   await(qa('#out .rank').length>3&&/^Next: |^Nothing/.test(q('#out h2').textContent)?ok:bad)('Upgrades: '+q('#out h2').textContent);await alone('Upgrades');
+  btn('Before you pull').click();await nap(100);await(qa('#main .slot').length===4&&btn('Try it').disabled?ok:bad)('Before you pull waits for a choice');
+  btn('Choose').click();await nap(100);{const g=qa('#grid button');await(g.length>3&&!g.some(b=>/Level /.test(b.textContent))?ok:bad)('only characters this account does not own are offered');g[0].click()}await nap(100);
+  btn('A weapon').click();await nap(100);{const c=qa('#main .chips .chip').filter(b=>b.title);c[0].click()}await nap(100);{const s=q('#main select');s.value=[...s.options].find(o=>o.parentNode.label==='Claymore').value;s.dispatchEvent(new(W().Event)('change'))}await nap(100);btn('Try it').click();await finish('a weapon to pull',110000);
+  await(/ on .+: /.test(q('#out h2').textContent)&&/not owned yet/.test(q('#out').textContent)?ok:bad)('Before you pull: '+q('#out h2').textContent);await alone('Before you pull');
   btn('Stygian Onslaught').click();await nap(100);btn('Proven clears').click();await until('the proven clears',()=>q('#main section.card'),20000);await ok('proven clears open inside Stygian Onslaught');
 
   await open();await load(await(await fetch('accounts/small.json')).json());btn('Stygian Onslaught').click();await nap(200);btn('Build three teams').click();await nap(500);

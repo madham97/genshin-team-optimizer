@@ -1,5 +1,5 @@
 """What both versions of the app share: roster state and the four kinds of job."""
-import json, os, time, traceback, uuid
+import copy, itertools, json, os, time, traceback, uuid
 from . import build, profiles
 from .optimizer import BENCH, TRUST, Optimizer, Stopped, UserError, load_bosses, load_clears
 from .roster import GAME, HERE, Roster
@@ -29,11 +29,33 @@ class Service:
                               rotCarry=p and p['carry'], rotSupport=p and p['support'], talent={t: c['talent'].get(t, 1) for t in ('auto', 'skill', 'burst')},
                               styles={w: [n for n, _ in v] for w, v in profiles.playstyles(k, p).items()} if p else dict(field=[], off=[]), sets=p['sets'] if p else [], usual=mates.get(k), weapon=c['weapon'], equipped=len(r.equipped(k)),
                               weapons=[dict(id=w['id'], label=f"{GAME['weapons'][w['key']]['name']} R{w.get('refinement', 1)}, level {w.get('level', 1)}") for w in r.usable_weapons(k, 1)]))
-        return dict(base, roster=dict(chars=sorted(chars, key=lambda c: (-c['level'], -c['rarity'], c['name'])), artifacts=len(r.artifacts), total=r.total_artifacts, weapons=len(r.weapons), unknown=r.unknown, pieces=[a.show() for a in r.artifacts.values()], artifactLevel=r.artifact_level, **self.suggestions()))
+        return dict(base, pulls=self.pulls(), roster=dict(chars=sorted(chars, key=lambda c: (-c['level'], -c['rarity'], c['name'])), artifacts=len(r.artifacts), total=r.total_artifacts, weapons=len(r.weapons), unknown=r.unknown, pieces=[a.show() for a in r.artifacts.values()], artifactLevel=r.artifact_level, **self.suggestions()))
 
-    def known(self):
+    def pulls(self):
+        """What this account could still get: characters and weapons it does not own."""
+        own, arms = self.roster.chars, {w['key'] for w in self.roster.weapons}
+        return dict(chars=[dict(key=k, name=g['name'], ele=g['ele'], type=g['weapon'], rarity=g['rarity'], carry=bool(build.PROFILES[k]['carry']), support=bool(build.PROFILES[k]['support']),
+                                sustain=bool(build.PROFILES[k]['sustain']), sim=True, trust=TRUST.get(k, ['unchecked'])[0], trustNote=TRUST.get(k, ['', ''])[1])
+                           for k, g in GAME['chars'].items() if g['sim'] and k not in own and not k.startswith('Traveler')],
+                    weapons=[dict(key=k, name=w['name'], type=w['type'], rarity=w['rarity']) for k, w in sorted(GAME['weapons'].items(), key=lambda x: (-x[1]['rarity'], x[1]['name'])) if w['sim'] and k not in arms and w['rarity'] >= 4])
+
+    def borrow(self, char=None, weapon=None, cons=0, talent=9, refine=1):
+        """This account with one more character, weapon or both. Returns (roster, id of the new weapon)."""
+        r, i = copy.copy(self.roster), None
+        if weapon:
+            if weapon not in GAME['weapons'] or not GAME['weapons'][weapon]['sim']:
+                raise UserError('This weapon has no simulator model yet.')
+            i = max([w['id'] for w in r.weapons], default=-1) + 1
+            r.weapons = [*r.weapons, dict(key=weapon, level=90, ascension=6, refinement=refine, location='', id=i)]
+        if char:
+            if char not in GAME['chars'] or not GAME['chars'][char]['sim']:
+                raise UserError('This character has no simulator model yet.')
+            r.chars = {**r.chars, char: dict(key=char, level=90, cap=90, cons=cons, talent=dict(auto=talent, skill=talent, burst=talent), weapon=i)}
+        return r, i
+
+    def known(self, r=None):
         """Recorded teams this account can field: [(times recorded, [on-field character, others])]."""
-        r, seen = self.roster, {}
+        r, seen = r or self.roster, {}
         for t in [[x['key'] for x in c['team']] for rows in load_clears()['bosses'].values() for c in rows] + [b['team'] for b in BENCH['runs']]:
             if len(t) == 4 and all(k in r.chars and GAME['chars'][k]['sim'] for k in t):
                 lead = next((k for k in ('Anastasya', 'Sandrone', *t) if k in t and build.PROFILES[k]['carry']), t[0])
@@ -80,7 +102,7 @@ class Service:
 
     # ----- jobs
     def start(self, kind, p):
-        if kind not in ('compare', 'suggest', 'split', 'build', 'upgrade'):
+        if kind not in ('compare', 'suggest', 'split', 'build', 'upgrade', 'pull'):
             raise UserError('Unknown job')
         if not self.roster:
             raise UserError('Load your roster first.')
@@ -229,6 +251,72 @@ class Service:
         r = await o.upgrades(spec, bool(p.get('swap', True)))
         r['teams'][0]['name'], r['teams'][0]['bossCheck'] = 'Your team now', None
         return r
+
+    async def do_pull(self, o, p):
+        """A character or weapon the player does not own, tried in one of their teams. Both sides get the best artifacts the
+        player has, or the newcomer would win only because their gear was chosen and the team's was not."""
+        char, weapon, name = p.get('char') or None, p.get('weapon') or None, lambda k: GAME['chars'][k]['name']
+        if not char and not weapon:
+            raise UserError('Choose a character or weapon first.')
+        r, wid = self.borrow(char, weapon, int(clamp(p.get('cons', 0), 0, 6)), int(clamp(p.get('talent', 9), 1, 10)), int(clamp(p.get('refine', 1), 1, 5)))
+        new = Optimizer(r, o.e, o.st, o.say, o.stop, o.limits, o.never)
+        team = [m for m in p.get('members') or [] if m['key'] in self.roster.chars]
+        if char and p.get('mode') == 'new':
+            if not build.PROFILES[char]['carry']:
+                raise UserError(f'{name(char)} only plays as a support here. Add them to one of your teams instead.')
+            x = await new.suggest(char, top=3, min_level=int(p.get('minLevel', 80)), known=[t[1:] for _, t in self.known(r) if t[0] == char])
+            for n, t in enumerate(x['teams']):
+                t['name'], t['bossCheck'] = f'Option {n + 1}', None
+                for c in t['chars']:
+                    if c['weapon'] and c['weapon']['id'] == wid:
+                        c['weapon']['new'] = True
+            return dict(x, now=None)
+        if not team:
+            raise UserError('Choose one of your teams first.')
+        team = [dict({k: v for k, v in m.items() if k in ('key', 'carry', 'rotation', 'sets')}, asif=self.what_if(m.get('asif')), weapon=m.get('weapon') if m.get('weapon') is not None else self.roster.chars[m['key']]['weapon']) for m in team]
+        if not any(m.get('carry') for m in team):
+            team[0]['carry'] = True
+        tries = []
+        if char:
+            can = build.PROFILES[char]
+            tries = [[dict(key=char, carry=True, weapon=wid) if x is m and m.get('carry') else dict(key=char, weapon=wid) if x is m else x for x in team] for m in team if (can['carry'] if m.get('carry') else can['support'])]
+            if len(team) < 4 and can['support']:
+                tries.append([*team, dict(key=char, weapon=wid)])
+            if len(tries) > 2:       # a quick look at who should make room, then the best two properly
+                cfgs, at = [], []
+                for n, t in enumerate(tries):
+                    sup, car = [new.quick_build(m['key'], False) for m in t if not m.get('carry')], next(new.quick_build(m['key'], True) for m in t if m.get('carry'))
+                    for perm in itertools.permutations(sup):
+                        cfgs.append(build.config([*perm, car], new.st, 40))
+                        at.append(n)
+                top = {}
+                for n, x in zip(at, await new.sims(cfgs, 'Looking who should make room', 0, .1)):
+                    top[n] = max(top.get(n, 0), 0 if x.get('err') else x['dps'])
+                tries = [tries[n] for n in sorted(top, key=lambda n: -top[n])[:2]]
+        else:
+            tries = [m['key'] for m in team if GAME['chars'][m['key']]['weapon'] == GAME['weapons'][weapon]['type']]
+            # what counts is the gain over the best weapon they own, not over whatever they happen to hold
+            team = [{k: v for k, v in m.items() if k != 'weapon'} if m['key'] in tries else m for m in team]
+        if not tries:
+            raise UserError(f"Nobody in this team can use a {GAME['weapons'][weapon]['type']}." if weapon and not char else f'{name(char)} does not fit this team.')
+        part = .9 / (len(tries) + 1)
+        now = await o.optimise(team, weapons=not char, lo=.1, hi=.1 + part, label='Your team now: ')
+        now['name'], now['bossCheck'], out = 'Your team now, with your best artifacts' + ('' if char else ' and weapons'), None, []
+        if not char:
+            have = {c['key']: c['weapon'] and c['weapon']['id'] for c in now['chars']}
+            team = [dict(m, weapon=have[m['key']]) for m in team]
+            tries = [[dict(x, weapon=wid) if x['key'] == k else x for x in team] for k in tries]
+        for n, t in enumerate(tries):
+            x = await new.optimise(t, weapons=bool(char) and not weapon, lo=.1 + part * (n + 1), hi=.1 + part * (n + 2), label=f'Try {n + 1} of {len(tries)}: ')
+            gone = next((m['key'] for m in team if m['key'] not in {y['key'] for y in t}), None)
+            user = next((a['key'] for a, b in zip(t, team) if not char and a['weapon'] != b['weapon']), None)
+            x.update(name=f"{name(char)} instead of {name(gone)}" if gone else f'{name(char)} added' if char else f"{GAME['weapons'][weapon]['name']} on {name(user)}", bossCheck=None, gain=x['dps'] / now['dps'] - 1, unsafe=now['sustain'] and not x['sustain'])
+            for c in x['chars']:
+                if c['weapon'] and c['weapon']['id'] == wid:
+                    c['weapon']['new'] = True
+            out.append(x)
+        out.sort(key=lambda x: -x['dps'])
+        return dict(teams=out, now=now)
 
     async def do_split(self, o, p):
         if p.get('mode') == 'proven':

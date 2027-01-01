@@ -934,6 +934,363 @@
    }
   ]
  },
+ "small account, a character to pull": {
+  "search": "df041651fd0c50df",
+  "teams": [
+   {
+    "name": "Nicole instead of Bennett",
+    "chars": [
+     {
+      "key": "Xingqiu",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Toukabou Shigure",
+      "artifacts": [
+       "12",
+       "21",
+       "36",
+       "71",
+       "72"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "0",
+       "33",
+       "46",
+       "56",
+       "78"
+      ]
+     },
+     {
+      "key": "Nicole",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "Flowing Purity",
+      "artifacts": [
+       "31",
+       "44",
+       "68",
+       "75",
+       "9"
+      ]
+     },
+     {
+      "key": "Diluc",
+      "carry": true,
+      "rotation": "E N1 E N1 E | Q | ! N3 N3 N3",
+      "weapon": "Wolf's Gravestone",
+      "artifacts": [
+       "2",
+       "35",
+       "52",
+       "69",
+       "87"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Nicole instead of Xingqiu",
+    "chars": [
+     {
+      "key": "Nicole",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Flowing Purity",
+      "artifacts": [
+       "31",
+       "44",
+       "68",
+       "75",
+       "9"
+      ]
+     },
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "20",
+       "36",
+       "56",
+       "78",
+       "8"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "12",
+       "29",
+       "46",
+       "58",
+       "72"
+      ]
+     },
+     {
+      "key": "Diluc",
+      "carry": true,
+      "rotation": "E N1 E N1 E | Q | ! N3 N3 N3",
+      "weapon": "Wolf's Gravestone",
+      "artifacts": [
+       "2",
+       "35",
+       "52",
+       "69",
+       "87"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "small account, a weapon to pull": {
+  "search": "42574312edf0ef7b",
+  "teams": [
+   {
+    "name": "Wolf's Gravestone on Diluc",
+    "chars": [
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "18",
+       "38",
+       "56",
+       "75",
+       "8"
+      ]
+     },
+     {
+      "key": "Xingqiu",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "Toukabou Shigure",
+      "artifacts": [
+       "0",
+       "31",
+       "44",
+       "68",
+       "78"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "33",
+       "46",
+       "58",
+       "72",
+       "9"
+      ]
+     },
+     {
+      "key": "Diluc",
+      "carry": true,
+      "rotation": "E N1 E N1 E | Q | ! N3 N3 N3",
+      "weapon": "Wolf's Gravestone",
+      "artifacts": [
+       "2",
+       "35",
+       "52",
+       "69",
+       "87"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "small account, a team around a new character": {
+  "search": "e1050c5ad3e27064",
+  "teams": [
+   {
+    "name": "Option 1",
+    "chars": [
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "12",
+       "29",
+       "46",
+       "58",
+       "72"
+      ]
+     },
+     {
+      "key": "Kaeya",
+      "carry": false,
+      "rotation": "E N1 | Q",
+      "weapon": "Flute of Ezpitzal",
+      "artifacts": [
+       "31",
+       "37",
+       "68",
+       "89",
+       "9"
+      ]
+     },
+     {
+      "key": "Barbara",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Etherlight Spindlelute",
+      "artifacts": [
+       "10",
+       "33",
+       "48",
+       "56",
+       "80"
+      ]
+     },
+     {
+      "key": "Mualani",
+      "carry": true,
+      "rotation": "E `let b = 0; while .{k}.nightsoul.state && b < 3 { if .{k}.momentum < 3 { {k} walk[f=1]; } else { {k} attack; b = b + 1; } }` `{k} skill;` | Q",
+      "weapon": "Flowing Purity",
+      "artifacts": [
+       "2",
+       "35",
+       "52",
+       "71",
+       "78"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Option 2",
+    "chars": [
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "31",
+       "52",
+       "58",
+       "78",
+       "9"
+      ]
+     },
+     {
+      "key": "Barbara",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Etherlight Spindlelute",
+      "artifacts": [
+       "34",
+       "48",
+       "56",
+       "8",
+       "80"
+      ]
+     },
+     {
+      "key": "TravelerAnemo",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "12",
+       "29",
+       "46",
+       "59",
+       "72"
+      ]
+     },
+     {
+      "key": "Mualani",
+      "carry": true,
+      "rotation": "E `let b = 0; while .{k}.nightsoul.state && b < 3 { if .{k}.momentum < 3 { {k} walk[f=1]; } else { {k} attack; b = b + 1; } }` `{k} skill;` | Q",
+      "weapon": "Flowing Purity",
+      "artifacts": [
+       "18",
+       "2",
+       "47",
+       "71",
+       "88"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Option 3",
+    "chars": [
+     {
+      "key": "TravelerAnemo",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "33",
+       "52",
+       "59",
+       "75",
+       "9"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "12",
+       "29",
+       "46",
+       "58",
+       "72"
+      ]
+     },
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "2",
+       "23",
+       "36",
+       "56",
+       "80"
+      ]
+     },
+     {
+      "key": "Mualani",
+      "carry": true,
+      "rotation": "E `let b = 0; while .{k}.nightsoul.state && b < 3 { if .{k}.momentum < 3 { {k} walk[f=1]; } else { {k} attack; b = b + 1; } }` `{k} skill;` | Q",
+      "weapon": "Flowing Purity",
+      "artifacts": [
+       "18",
+       "47",
+       "71",
+       "78",
+       "8"
+      ]
+     }
+    ]
+   }
+  ]
+ },
  "odd export, find teammates": {
   "search": "6ec660b4822062a6",
   "teams": [

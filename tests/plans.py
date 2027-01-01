@@ -81,11 +81,17 @@ CASES = {
     'newer characters, best build for a support': ('newer', 'build', dict(key='Citlali', worn=False, members=[dict(key='Mavuika', carry=True), dict(key='Citlali'), dict(key='Bennett'), dict(key='Xilonen')], limits=dict(chars=dict(Citlali=dict(er=130))),
                                                                           settings=dict(fight='own', level=95, targets=2, res=dict(cryo=-.2, pyro=.5)))),
     'small account, upgrades': ('small', 'upgrade', dict(members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
+    'small account, a character to pull': ('small', 'pull', dict(char='Nicole', members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
+    'small account, a weapon to pull': ('small', 'pull', dict(weapon='WolfsGravestone', refine=2, members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
+    'small account, a team around a new character': ('small', 'pull', dict(char='Mualani', mode='new', minLevel=60, settings=dict(fight='general'))),
     'odd export, find teammates': ('odd', 'suggest', dict(carry='Ganyu', minLevel=80, top=3)),
     'odd export, compare': ('odd', 'compare', dict(teams=[dict(name='A', gear='best', members=[dict(key='Ganyu', carry=True), dict(key='Mona'), dict(key='Venti'), dict(key='Diona')]),
                                                           dict(name='B', gear='equipped', members=[dict(key='Keqing', carry=True), dict(key='Fischl')])])),
 }
 MUST_FAIL = {
+    'a new weapon nobody in the team can use': ('small', 'pull', dict(weapon='AquaSimulacra', members=[dict(key='Diluc', carry=True), dict(key='Bennett')])),
+    'a new character who cannot stay on the field': ('small', 'pull', dict(char='Nicole', mode='new')),
+    'nothing chosen to pull': ('small', 'pull', dict(members=[dict(key='Diluc', carry=True)])),
     'a rotation that cannot be read': ('small', 'split', lambda s: plan(s, limits=dict(chars={s.state()['roster']['picks'][0]: dict(play=dict(field='E | Zz9'))}))),
     'a playstyle that does not exist': ('small', 'split', lambda s: plan(s, limits=dict(chars={s.state()['roster']['picks'][0]: dict(play=dict(field='#99'))}))),
     'an impossible Energy Recharge': ('small', 'split', lambda s: plan(s, limits=dict(chars={s.state()['roster']['picks'][0]: dict(er=390)}))),
@@ -139,6 +145,8 @@ def one(name):
     teams = j['result']['teams']
     if kind in ('split', 'build', 'upgrade'):
         bad += rules(s, p, teams)
+    if kind == 'pull':      # options, so each has to be right on its own
+        bad += [x for t in teams + [j['result']['now']] if t for x in rules(s, p, [t])]
     if kind == 'build' and p.get('worn', True):
         bad += [f"{c['name']} should keep what they wear" for c in teams[0]['chars'] if c['key'] != p['key'] and len(s.roster.equipped(c['key'])) == 5 and {a['id'] for a in c['artifacts']} != set(s.roster.equipped(c['key']))]
     if kind == 'split':

@@ -13,8 +13,9 @@ let sug=load('sug',{carry:null,must:[],exclude:[]}), three=Object.assign({mode:'
 let bld=Object.assign({key:null,name:'Build',gear:'best',worn:true,members:[]},load('bld',{}));      // best build: who, and the team they play in
 let lim=Object.assign({chars:{},never:[]},load('lim',{}));      // build limits: {character: {er, cr, sets, mains, weapon, locks}} and pieces nobody may use
 let upg=Object.assign({members:[]},load('upg',{}));      // what to upgrade next: which team
-const saveAll=()=>{keep('bld',bld);keep('upg',upg);keep('lim',lim);keep('teams',teams);keep('opts',opts);keep('sug',sug);keep('three',three)};
-const C=k=>S.roster.chars.find(c=>c.key===k);
+let pul=Object.assign({what:'char',char:null,weapon:'',cons:0,talent:9,refine:1,mode:'team',members:[]},load('pul',{}));      // before you pull
+const saveAll=()=>{keep('bld',bld);keep('pul',pul);keep('upg',upg);keep('lim',lim);keep('teams',teams);keep('opts',opts);keep('sug',sug);keep('three',three)};
+const C=k=>S.roster.chars.find(c=>c.key===k),G=k=>C(k)||S.pulls.chars.find(c=>c.key===k);      // G also knows characters this account does not own
 async function api(p,b){if(window.browserApi)return window.browserApi(p,b);const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw Error(j.error||'Something went wrong');return j}
 
 // ---- the fight: general damage unless the player says otherwise. Stygian Onslaught has its own tab and never shows up in the others.
@@ -29,9 +30,9 @@ function fightBar(){const f=opts.fight;return el('div',{class:'fight'},el('h3',{
     el('details',{open:Object.keys(opts.res).length>0},el('summary',{},'Different resistance to some elements'),el('div',{class:'row'},ELES.map(e=>numberBox(e[0].toUpperCase()+e.slice(1),opts.res,e,-100,300,{placeholder:opts.resist,style:'width:84px'}))))):
   el('p',{class:'dim small'},fightText(f)))}
 
-const TABS=[['build','Best build','Build'],['suggest','Best team','Team'],['compare','Compare teams','Compare'],['upgrade','Upgrades','Upgrades'],['three','Stygian Onslaught','Stygian']],
+const TABS=[['build','Best build','Build'],['suggest','Best team','Team'],['compare','Compare teams','Compare'],['upgrade','Upgrades','Upgrades'],['pull','Before you pull','Pull'],['three','Stygian Onslaught','Stygian']],
   MORE=[['limits','Build limits','Limits'],['setups','Saved setups','Setups'],['settings','Settings']];
-const wide=matchMedia('(min-width:1100px)'),phone=matchMedia('(max-width:760px)');for(const m of[wide,phone])m.addEventListener('change',()=>draw());
+const wide=matchMedia('(min-width:1340px)'),phone=matchMedia('(max-width:760px)');for(const m of[wide,phone])m.addEventListener('change',()=>draw());
 function nav(){const b=([k,n,short])=>el('button',{role:'tab','aria-label':n,'aria-selected':String(tab===k||k==='three'&&tab==='proven'),onclick:()=>{tab=k;draw();scrollTo(0,0)}},phone.matches&&short||n),here=MORE.find(([k])=>k===tab);
   return[...TABS.map(b),...(wide.matches?[el('span',{class:'gap'}),...MORE.map(b)]:[el('details',{class:'more'},el('summary',{class:here?'on':''},here?phone.matches&&here[2]||here[1]:'More'),el('div',{},MORE.map(([k,n])=>b([k,n]))))])]}
 let setups=load('setups',[]),incoming=null;
@@ -41,7 +42,7 @@ function draw(){
   $('#rosterBtn').onclick=()=>{tab='roster';draw()};
   $('#home').onclick=()=>{tab='home';draw();scrollTo(0,0)};
   main.replaceChildren(...(incoming?[offer()]:[]));
-  ({home:vHome,build:vBuild,upgrade:vUpgrade,three:vThree,compare:vCompare,suggest:vSuggest,limits:vLimits,setups:vSetups,proven:vProven,settings:vSettings,roster:vRoster})[S.roster?tab:'roster']();
+  ({home:vHome,build:vBuild,upgrade:vUpgrade,pull:vPull,three:vThree,compare:vCompare,suggest:vSuggest,limits:vLimits,setups:vSetups,proven:vProven,settings:vSettings,roster:vRoster})[S.roster?tab:'roster']();
   saveAll();
 }
 const head=(t,p)=>main.append(el('h2',{},t),el('p',{class:'lead'},p));
@@ -55,6 +56,7 @@ function vHome(){const go=(k,t,d)=>el('button',{class:'card task',onclick:()=>{t
     go('suggest','Best team','Find the strongest teams for one character from everyone you have.'),
     go('compare','Compare teams','Put teams side by side, with your own choices for gear and rotation.'),
     go('upgrade','Upgrades','See which level, talent, weapon or constellation adds the most damage to a team.'),
+    go('pull','Before you pull','Try a character or weapon you don\u2019t own in your teams, with your artifacts.'),
     go('three','Stygian Onslaught','Plan three teams for this season\u2019s bosses, or see what others cleared with.')))}
 // Stygian Onslaught has two screens
 const stygianNav=()=>main.append(el('div',{class:'chips sub'},[['three','Three teams'],['proven','Proven clears']].map(([k,n])=>el('button',{class:'chip','aria-pressed':String(tab===k),onclick:()=>{tab=k;draw()}},n))));
@@ -73,7 +75,7 @@ function vRoster(){
 function firstTeams(){teams=S.roster.starters.map(t=>({name:t.name,gear:'best',members:t.members.map((k,i)=>({key:k,carry:i===0}))}));if(!teams.length)teams=[{name:'Team 1',gear:'best',members:[]}]}
 // A newer export of the same account keeps every choice. Another account starts fresh instead of asking for characters it does not have.
 function fitRoster(before=[]){const own=k=>C(k)?.sim,r=S.roster;
-  if(before.some(k=>!C(k))||!three.carries.every(own)){three.carries=[];three.exclude=[];Object.assign(sug,{carry:null,must:[],exclude:[]});teams=null;lim={chars:{},never:[]};opts.minLevel=r.minLevel;Object.assign(bld,{key:null,members:[]});upg.members=[];results={};keep('results',results)}
+  if(before.some(k=>!C(k))||!three.carries.every(own)){three.carries=[];three.exclude=[];Object.assign(sug,{carry:null,must:[],exclude:[]});teams=null;lim={chars:{},never:[]};opts.minLevel=r.minLevel;Object.assign(bld,{key:null,members:[]});upg.members=[];Object.assign(pul,{char:null,weapon:'',members:[]});results={};keep('results',results)}
   if(!teams?.length)firstTeams();
   if(!three.carries.length||three.carries.length<3&&r.picks.length>2)three.carries=[...r.picks];
   if(r.chars.filter(c=>c.sim&&c.level>=opts.minLevel).length<16)opts.minLevel=Math.min(opts.minLevel,r.minLevel)}
@@ -91,10 +93,11 @@ const howTo=c=>c.rotation.includes('`')?c.rotationName||'Your own script':c.carr
 
 // ---- character picker
 let pickCb=null,pickFilter=null,pickEle='';
-function pick(cb,filter){pickCb=cb;pickFilter=filter;pickEle='';$('#q').value='';drawPick();$('#picker').showModal();$('#q').focus()}
+let pickFrom=null;
+function pick(cb,filter,from=null){pickFrom=from;pickCb=cb;pickFilter=filter;pickEle='';$('#q').value='';drawPick();$('#picker').showModal();$('#q').focus()}
 function drawPick(){const q=$('#q').value.toLowerCase();
   $('#eles').replaceChildren(el('div',{class:'chips'},['','pyro','hydro','cryo','electro','anemo','geo','dendro'].map(e=>el('button',{class:'chip','aria-pressed':String(pickEle===e),onclick:()=>{pickEle=e;drawPick()}},e?dot(e):null,e||'All'))));
-  $('#grid').replaceChildren(...S.roster.chars.filter(c=>c.sim&&(!pickFilter||pickFilter(c))&&(!pickEle||c.ele===pickEle)&&c.name.toLowerCase().includes(q)).map(c=>el('button',{onclick:()=>{$('#picker').close();pickCb(c.key)}},el('span',{class:'name'},dot(c.ele),el('span',{},c.name)),el('small',{},`Level ${c.level}, C${c.cons}`))))}
+  $('#grid').replaceChildren(...(pickFrom||S.roster.chars).filter(c=>c.sim&&(!pickFilter||pickFilter(c))&&(!pickEle||c.ele===pickEle)&&c.name.toLowerCase().includes(q)).map(c=>el('button',{onclick:()=>{$('#picker').close();pickCb(c.key)}},el('span',{class:'name'},dot(c.ele),el('span',{},c.name)),el('small',{},c.level?`Level ${c.level}, C${c.cons}`:`${c.rarity} stars`))))}
 $('#q').oninput=drawPick;$('#closePick').onclick=()=>$('#picker').close();
 $('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#grid button')?.click()}};
 
@@ -149,13 +152,40 @@ function showBuild(o,r){const t=r.teams[0],c=t.chars.find(x=>x.key===r.key),up=r
 const toUpgrade=t=>{upg.members=t.chars.map(c=>({key:c.key,carry:c.carry}));results.upgrade=null;tab='upgrade';draw();scrollTo(0,0)};
 function vUpgrade(){
   head('Upgrades','Pick a team you play. Every possible upgrade is simulated with the gear they wear now, so you can see which one adds the most damage.');
-  upg.members=upg.members.filter(m=>C(m.key));const none=!upg.members.length,mine=[...S.roster.chars].filter(c=>c.usual?.[0]===c.key&&c.usual.every(k=>C(k)?.level>=70)).sort((a,b)=>(S.roster.picks.includes(b.key)-S.roster.picks.includes(a.key))||({checked:2,rough:1}[b.trust]||0)-({checked:2,rough:1}[a.trust]||0)).slice(0,6);
-  main.append(el('section',{class:'card form'},el('div',{},el('h3',{},'Which team?'),
-      mine.length?el('div',{class:'chips',style:'margin:8px 0 12px'},mine.map(c=>el('button',{class:'chip','aria-pressed':String(!none&&String(upg.members.map(m=>m.key))===String(c.usual)),title:c.usual.map(k=>C(k).name).join(', '),onclick:()=>{upg.members=c.usual.map((k,i)=>({key:k,carry:i===0}));draw()}},dot(c.ele),c.name))):null,
-      el('div',{class:'slots'},[0,1,2,3].map(i=>slot(upg,i))),!none&&upg.members.length<4?el('p',{class:'small',style:'margin-top:10px'},'With fewer than four characters, the result can be far from what you would see in a real team.'):null),
+  upg.members=upg.members.filter(m=>C(m.key));const none=!upg.members.length;
+  main.append(el('section',{class:'card form'},needTeam(upg),
     fightBar(),limitNote(upg.members.map(m=>m.key)),
     el('div',{class:'row'},el('button',{class:'main big',disabled:!!jobId||none,onclick:()=>run('upgrade',{members:upg.members})},'Find the best upgrades'),el('span',{class:'dim small'},'Takes about a minute.'))),el('div',{id:'out'}));
   show('upgrade')}
+const chipTeams=o=>[...S.roster.chars].filter(c=>c.usual?.[0]===c.key&&c.usual.every(k=>C(k)?.level>=70)).sort((a,b)=>(S.roster.picks.includes(b.key)-S.roster.picks.includes(a.key))||({checked:2,rough:1}[b.trust]||0)-({checked:2,rough:1}[a.trust]||0)).slice(0,6).map(c=>el('button',{class:'chip','aria-pressed':String(String(o.members.map(m=>m.key))===String(c.usual)),title:c.usual.map(k=>C(k).name).join(', '),onclick:()=>{o.members=c.usual.map((k,i)=>({key:k,carry:i===0}));draw()}},dot(c.ele),c.name));
+const needTeam=(o,mine=chipTeams(o))=>el('div',{},el('h3',{},'Which team?'),mine.length?el('div',{class:'chips',style:'margin:8px 0 12px'},mine):null,
+  el('div',{class:'slots'},[0,1,2,3].map(i=>slot(o,i))),o.members.length&&o.members.length<4?el('p',{class:'small',style:'margin-top:10px'},'With fewer than four characters, the result can be far from what you would see in a real team.'):null);
+
+// ---- before you pull
+function vPull(){
+  head('Before you pull','Try a character or weapon you don\u2019t own. It joins one of your teams with artifacts from your own bag, and both versions are simulated.');
+  pul.members=pul.members.filter(m=>C(m.key));
+  const P=S.pulls,one=pul.what==='char',c=one?P.chars.find(x=>x.key===pul.char):null;if(!c)pul.char=null;
+  const arms=P.weapons.filter(w=>!one||w.type===c?.type);if(!arms.some(w=>w.key===pul.weapon))pul.weapon='';if(!c?.carry)pul.mode='team';
+  const set=(k,v)=>()=>{pul[k]=v;draw()},chip=(k,v,t)=>el('button',{class:'chip','aria-pressed':String(pul[k]===v),onclick:set(k,v)},t),kinds=[...new Set(arms.map(w=>w.type))].sort();
+  const arm=field(one?'Their weapon':'Weapon',el('select',{onchange:e=>{pul.weapon=e.target.value;draw()}},el('option',{value:''},one?'Best one I already own':'Choose a weapon'),kinds.map(k=>el('optgroup',{label:k[0].toUpperCase()+k.slice(1)},arms.filter(w=>w.type===k).map(w=>el('option',{value:w.key,selected:pul.weapon===w.key},`${w.name} (${w.rarity} stars)`))))));
+  const ready=(one?c:pul.weapon)&&(pul.mode==='new'||pul.members.length);
+  main.append(el('section',{class:'card form'},el('div',{},el('h3',{},'What are you thinking of getting?'),el('div',{class:'chips',style:'margin-top:8px'},chip('what','char','A character'),chip('what','weapon','A weapon'))),
+    el('div',{class:'row',style:'align-items:end'},one?field('Character',el('button',{class:'chip',onclick:()=>pick(k=>{pul.char=k;pul.weapon='';draw()},null,P.chars)},c?dot(c.ele):null,c?c.name:'Choose')):null,!one||c?arm:null,
+      one&&c?numberBox('Constellation',pul,'cons',0,6):null,one&&c?numberBox('Talent levels',pul,'talent',1,10):null,pul.weapon?numberBox('Refinement',pul,'refine',1,5):null),
+    c?carryNotes([c.key]):null,
+    one&&c?.carry?el('div',{},el('h3',{},'Where should they play?'),el('div',{class:'chips',style:'margin-top:8px'},chip('mode','team','In one of my teams'),chip('mode','new','In a new team built around them'))):null,
+    pul.mode==='team'||!one?needTeam(pul):null,fightBar(),pul.mode==='team'||!one?limitNote(pul.members.map(m=>m.key)):null,
+    el('div',{class:'row'},el('button',{class:'main big',disabled:!!jobId||!ready,onclick:()=>{const{what,...p}=pul;run('pull',{...p,char:one?pul.char:null,mode:one?pul.mode:'team',minLevel:opts.minLevel})}},'Try it'),el('span',{class:'dim small'},`Takes about ${pul.mode==='new'&&one?'two to four':'one to two'} minutes. Keep this tab in front.`))),el('div',{id:'out'}));
+  show('pull')}
+function showPull(o,r){const now=r.now,cards=(now?[...r.teams,now]:r.teams),SAME=.03,best=r.teams[0],pc=x=>`${x>0?'+':'\u2212'}${Math.abs(x*100).toFixed(0)}%`;
+  const word=x=>x>=SAME?`${pc(x)} damage`:x>-SAME?'About the same damage':`${pc(x)} damage`,top=Math.max(...cards.map(t=>t.dps));
+  o.append(el('section',{class:'card summary'},el('h2',{},now?`${best.name}: ${best.gain>=SAME?pc(best.gain)+' damage':best.gain>-SAME?'about the same damage as now':'less damage than now'}`:'The best teams around them'),
+    el('p',{class:'dim'},`${now?`Your team does ${num(now.dps)} DPS now with your best artifacts${r.now.name.includes('weapons')?' and weapons':''}. `:''}${r.fight||''}`),
+    el('div',{style:'margin-top:10px'},cards.map(t=>el('div',{class:'rank'},el('span',{},t.name,t===now||!now?null:el('span',{class:'dim small',style:'display:block'},word(t.gain)+(t.unsafe?'. Loses your only healer or shield':''))),el('div',{class:'track'},el('i',{style:`width:${t.dps/top*100}%;background:${t===now?'var(--dim)':'var(--go)'}`})),el('span',{class:'num'},num(t.dps))))),
+    el('p',{class:'dim small'},`New characters and weapons count as level 90. Gaps under 3% are too small to tell apart. This only measures damage, not comfort, healing or exploring. ${num(r.sims)} setups simulated in ${r.seconds} seconds.`)),
+    ...[now&&best.gain<SAME&&pul.char&&best.chars.some(c=>c.carry&&c.key===pul.char)?el('section',{class:'card'},el('p',{},`This team was built for ${now.chars.find(c=>c.carry).name}, so it may not suit ${best.chars.find(c=>c.carry).name}.`),el('button',{style:'margin-top:10px',onclick:()=>{pul.mode='new';results.pull=null;draw();scrollTo(0,0)}},'Try a new team built around them')):null].filter(Boolean),
+    ...cards.map(t=>card(t,'pull')))}
 const TALENT={auto:'normal attacks',skill:'skill',burst:'burst'};
 function upName(x,to=x.to){const n=x.name;return x.kind==='level'?`${n} to level ${to}`:x.kind==='weapon'?`${x.what} on ${n} to level ${to}`:x.kind==='refine'?`${x.what} on ${n} to R${to}`:x.kind==='cons'?`${n} to C${to}`:x.kind==='artifacts'?`${n}: level ${x.what} artifact${x.what>1?'s':''} to the maximum`:`${n}\u2019s ${TALENT[x.kind]} to ${to}`}
 function upCost(x){const m=n=>n>=1e6?(n/1e6).toFixed(1)+' million':num(n);
@@ -242,7 +272,7 @@ function pieceButtons(c,a){const p=S.roster.pieces.find(x=>x.id===a.id&&x.set===
   return el('span',{class:'row',style:'gap:6px;margin-top:4px'},el('button',{class:'quiet small','aria-pressed':String(mine),onclick:e=>{mine?unlock(p):lock(c.key,p);redo(e)}},mine?'Unlock':'Lock to '+c.name),el('button',{class:'quiet small','aria-pressed':String(no),onclick:e=>{if(no)lim.never=lim.never.filter(x=>!same(x,p));else{unlock(p);lim.never.push(snap(p))}redo(e)}},no?'Allow again':'Never use'))}
 
 // ---- three teams
-function carryNotes(ks){const by={};for(const c of ks.map(C))if(c&&c.trust!=='checked')(by[c.trustNote||'Nobody has compared these numbers with real boss clears yet.']??=[]).push(c);
+function carryNotes(ks){const by={};for(const c of ks.map(G))if(c&&c.trust!=='checked')(by[c.trustNote||'Nobody has compared these numbers with real boss clears yet.']??=[]).push(c);
   return Object.keys(by).length?el('div',{class:'small notes'},Object.entries(by).map(([n,cs])=>el('p',{},trustTag(cs[0]),' ',el('strong',{},cs.map(c=>c.name).join(', ')),' ',el('span',{class:'dim'},n)))):null}
 function vThree(){stygianNav();const sim=three.mode==='sim',done=results.three&&!results.three.fail,names=l=>l.map(k=>C(k)?.name||k).join(', ');
   head('Three teams','One team per Dire boss of this season. No character and no artifact is used twice.');
@@ -337,7 +367,7 @@ function vSetups(){
 // ---- results
 const COL=['#4f7be0','#d98032','#3f9c74','#a765c4'];
 let moved=load('moved',{});
-const lowTrust=t=>C(t.chars.find(c=>c.carry)?.key)?.trust==='low';
+const lowTrust=t=>G(t.chars.find(c=>c.carry)?.key)?.trust==='low';
 const verdict=(b,low)=>low&&b.verdict!=='clears'?['','Cannot judge']:({clears:['good','Should clear'],close:['mid','Close']})[b.verdict]||['bad','Too slow'];
 // The fight clock: how much of the time limit the kill takes. The mark is the limit, the end of the track is 1.5 times the limit.
 function clock(b,low,tip=true,name=true){const[c,w]=verdict(b,low),part=Math.min(b.time/b.limit/1.5,1)*100,time=b.time>600?'over 10 minutes':`about ${Math.round(b.time)} s of ${b.limit} s`;
@@ -349,13 +379,14 @@ function planSummary(ts){const v=ts.map(t=>verdict(t.bossCheck[0],lowTrust(t))),
 function show(k){const o=$('#out');if(!o)return;const r=results[k];o.replaceChildren();if(!r)return;if(r.fail){o.append(el('div',{class:'card error',role:'alert'},r.fail));return}
   if(k==='build')return showBuild(o,r);
   if(k==='upgrade')return showUpgrade(o,r);
+  if(k==='pull')return showPull(o,r);
   const plan=k==='three'&&r.teams.every(t=>t.bossCheck?.length),ts=k==='three'?r.teams:[...r.teams].sort((a,b)=>b.dps-a.dps),top=Math.max(...ts.map(t=>t.dps)),took=r.seconds?`${num(r.sims)} setups simulated in ${r.seconds} seconds. ${r.fight||''}`:'';
   if(plan){const[a,b]=planSummary(ts);o.append(el('section',{class:'card summary'},el('h2',{},a),b?el('p',{class:'dim'},b):null,el('div',{class:'bosses'},ts.map((t,i)=>{const x=clock(t.bossCheck[0],lowTrust(t),false);x.append(el('button',{class:'quiet small who',onclick:()=>$('#team'+i).scrollIntoView({block:'start'})},t.chars.map(c=>c.name).join(', ')));return x})),el('p',{class:'dim small'},`The mark on each bar is the time limit. Times are rough. ${took}`)))}
   else{o.append(el('h2',{},'Results'),el('p',{class:'lead'},took));
     if(ts.length>1)o.append(el('section',{class:'card'},ts.map(t=>el('div',{class:'rank'},el('span',{},t.name),el('div',{class:'track',role:'img','aria-label':t.chars.map(c=>c.name+' '+num(c.dps)).join(', ')},[...t.chars].sort((a,b)=>b.dps-a.dps).map((c,i)=>el('i',{style:`width:${c.dps/top*100}%;background:${COL[i]}`,title:`${c.name}: ${num(c.dps)}`}))),el('strong',{class:'num'},num(t.dps))))))}
   ts.forEach((t,i)=>{const c=card(t,k,plan);c.id='team'+i;o.append(c)})}
 // What has to change hands before the fight, as a list to tick off in the game
-function toEquip(t){const rows=t.chars.map(c=>{const mine=C(c.key),w=c.weapon&&mine&&c.weapon.id!==mine.weapon?[{id:'w'+c.weapon.id,what:'Weapon',text:`${c.weapon.name} R${c.weapon.refine}`,from:S.roster.chars.find(x=>x.weapon===c.weapon.id)?.name}]:[];
+function toEquip(t){const rows=t.chars.map(c=>{const mine=G(c.key),w=c.weapon&&!c.weapon.new&&mine&&c.weapon.id!==mine.weapon?[{id:'w'+c.weapon.id,what:'Weapon',text:`${c.weapon.name} R${c.weapon.refine}`,from:S.roster.chars.find(x=>x.weapon===c.weapon.id)?.name}]:[];
     return[c,w.concat([...c.artifacts].sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot)).filter(a=>a.location!==c.key).map(a=>({id:a.id,what:SLOT[a.slot],text:`${a.setName}, ${stat(a.main)}`,more:`level ${a.level}: ${a.subs.map(([s,v])=>`${stat(s)} ${v}`).join(', ')}`,from:a.location&&(C(a.location)?.name||a.location)})))]}).filter(([,l])=>l.length);
   const n=rows.reduce((a,[,l])=>a+l.length,0);if(!n)return el('p',{class:'small dim'},'Everything is already equipped.');
   const left=()=>n-rows.reduce((a,[c,l])=>a+l.filter(x=>moved[x.id+'>'+c.key]).length,0),count=el('strong',{},''),tell=()=>{const l=left();count.textContent=l?`What to equip: ${l} ${l>1?'pieces':'piece'} to move`:'What to equip: all done'};tell();
@@ -366,18 +397,18 @@ function playOrder(t){const main=t.chars.find(c=>c.carry),sup=t.chars.filter(c=>
       main?el('li',{title:main.rotation.includes('`')?null:main.rotation},el('strong',{},main.name),' ',first?howTo(main).replace(/^.*supports, (then )?/i,'').replace(/^./,x=>x.toUpperCase()):howTo(main),el('span',{class:'dim'},' (stays on the field)')):null),el('p',{class:'dim small'},'Then start again from the top. Skip a skill or burst that is not ready.'))}
 function card(t,k,plan){const rk=[...t.chars].sort((a,b)=>b.dps-a.dps),low=lowTrust(t),carry=t.chars.find(c=>c.carry);
   return el('section',{class:'card team'},el('div',{class:'row between'},el('h3',{},t.name),k==='suggest'&&t.known?el('span',{class:'tag'},'Used by real players'):null,k==='suggest'?el('button',{class:'small',style:'margin-left:auto',onclick:()=>{bld.key=carry.key;bld.members=t.chars.map(c=>({key:c.key,carry:c.carry}));tab='build';draw();scrollTo(0,0)}},'Use in Best build'):null,
-    ['compare','suggest'].includes(k)?el('button',{class:'small',onclick:()=>toUpgrade(t)},'What to upgrade'):null,k==='compare'?null:el('button',{class:'small',onclick:()=>{teams.push({name:t.name,gear:'best',members:t.chars.map(c=>({key:c.key,carry:c.carry,weapon:c.weapon?.id,...(t.spec?.find(m=>m.key===c.key)?.asif&&Object.keys(t.spec.find(m=>m.key===c.key).asif).length?{asif:t.spec.find(m=>m.key===c.key).asif}:{})}))});tab='compare';draw();scrollTo(0,0)}},'Add to compare')),
+    ['compare','suggest'].includes(k)?el('button',{class:'small',onclick:()=>toUpgrade(t)},'What to upgrade'):null,k==='compare'||t.chars.some(c=>c.weapon?.new||!C(c.key))?null:el('button',{class:'small',onclick:()=>{teams.push({name:t.name,gear:'best',members:t.chars.map(c=>({key:c.key,carry:c.carry,weapon:c.weapon?.id,...(t.spec?.find(m=>m.key===c.key)?.asif&&Object.keys(t.spec.find(m=>m.key===c.key).asif).length?{asif:t.spec.find(m=>m.key===c.key).asif}:{})}))});tab='compare';draw();scrollTo(0,0)}},'Add to compare')),
    plan&&t.bossCheck?el('div',{class:'bosses'},t.bossCheck.map(b=>clock(b,low,true,b.name!==t.name))):null,
-   low?el('p',{class:'small'},el('strong',{},k==='three'?'Do not judge this team by its times. ':'This team is probably stronger than shown. '),C(carry.key).trustNote):null,
-   el('div',{class:'row dpsline'},el('span',{},el('span',{class:'dps'},num(t.dps)),el('span',{class:'dim'},' team DPS')),t.low?el('span',{class:'dim small',title:'The lowest of three simulated timings, from quick to slow play'},`at least ${num(t.low)} with slower timing`):null,t.estimate?el('span',{class:'tag mid',title:'Uses characters or gear that gcsim does not have yet'},'Estimate'):null,t.sustain?null:el('span',{class:'tag bad'},'No healer or shield'),trustTag(C(carry?.key)),t.chars.some(c=>c.whatIf)?el('span',{class:'tag mid',title:t.chars.filter(c=>c.whatIf).map(c=>`${c.name}: ${c.whatIf}`).join('. ')},'What if'):null),
+   low?el('p',{class:'small'},el('strong',{},k==='three'?'Do not judge this team by its times. ':'This team is probably stronger than shown. '),G(carry.key).trustNote):null,
+   el('div',{class:'row dpsline'},el('span',{},el('span',{class:'dps'},num(t.dps)),el('span',{class:'dim'},' team DPS')),t.low?el('span',{class:'dim small',title:'The lowest of three simulated timings, from quick to slow play'},`at least ${num(t.low)} with slower timing`):null,t.estimate?el('span',{class:'tag mid',title:'Uses characters or gear that gcsim does not have yet'},'Estimate'):null,t.sustain?null:el('span',{class:'tag bad'},'No healer or shield'),trustTag(G(carry?.key)),t.chars.some(c=>c.whatIf)?el('span',{class:'tag mid',title:t.chars.filter(c=>c.whatIf).map(c=>`${c.name}: ${c.whatIf}`).join('. ')},'What if'):null),
    el('div',{class:'members'},t.chars.map(c=>el('div',{class:'mem',style:`border-color:${COL[rk.indexOf(c)]}`},el('div',{class:'row between',style:'flex-wrap:nowrap'},el('span',{class:'name'},dot(c.ele),el('span',{title:c.name},c.name)),el('span',{class:'num',title:'DPS'},num(c.dps))),
-     el('p',{class:'dim small'},c.carry?'Stays on the field':'Support'),c.whatIf?el('p',{class:'small'},el('strong',{},'What if: '),c.whatIf):null,el('p',{class:'small'},c.weapon?`${c.weapon.name} R${c.weapon.refine}`:'No weapon'),el('p',{class:'small'},c.sets),
+     el('p',{class:'dim small'},(C(c.key)?'':'Not owned yet. ')+(c.carry?'Stays on the field':'Support')),c.whatIf?el('p',{class:'small'},el('strong',{},'What if: '),c.whatIf):null,el('p',{class:'small'},c.weapon?`${c.weapon.name} R${c.weapon.refine}${c.weapon.new?' (not owned yet)':''}`:'No weapon'),el('p',{class:'small'},c.sets),
      el('p',{class:'dim small'},`CRIT ${pct(c.stats.critRate_)} / ${pct(c.stats.critDMG_)}, ER ${pct(c.stats.enerRech_)}`+(c.stats.eleMas>40?`, EM ${num(c.stats.eleMas)}`:'')),c.limits?el('p',{class:'small'},el('span',{class:'tag good',title:c.limits},'Limits met')):null,
      el('details',{},el('summary',{},'Artifacts and damage'),el('ul',{},[...c.artifacts].sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot)).map(a=>el('li',{},el('strong',{},`${SLOT[a.slot]}: ${stat(a.main)}`),el('br'),a.setName,el('br'),el('span',{class:'dim'},a.subs.map(([k,v])=>`${stat(k)} ${v}`).join(', ')),a.location&&a.location!==c.key?el('span',{class:'dim'},el('br'),'Now on '+(C(a.location)?.name||a.location)):null,pieceButtons(c,a))),
        c.abils.map(([n,d])=>el('li',{class:'row between'},el('span',{},n),el('span',{class:'num'},num(d))))))))),
    playOrder(t),toEquip(t),
    t.gaps?.length?el('p',{class:'small'},'Compared to the recorded clear: '+t.gaps.join('. ')+'.'):null,
-   k==='suggest'&&carry&&carry.dps<t.dps/3?el('p',{class:'small'},el('strong',{},`Only ${Math.round(carry.dps/t.dps*100)}% of this damage is from ${carry.name}. `),`Most comes from ${[...t.chars].filter(c=>c!==carry).sort((a,b)=>b.dps-a.dps).slice(0,2).map(c=>c.name).join(' and ')}.`):null,
+   (k==='suggest'||k==='pull'&&!C(carry?.key))&&carry&&carry.dps<t.dps/3?el('p',{class:'small'},el('strong',{},`Only ${Math.round(carry.dps/t.dps*100)}% of this damage is from ${carry.name}. `),`Most comes from ${[...t.chars].filter(c=>c!==carry).sort((a,b)=>b.dps-a.dps).slice(0,2).map(c=>c.name).join(' and ')}.`):null,
    t.recorded?.length?el('p',{class:'small dim'},'Recorded runs with these four: ',t.recorded.map(x=>`${num(x.dps)} (${x.cons})`).slice(0,3).join('; ')+'. Strong players reach about 1.3 to 1.5 times the simulated number.'):null)}
 const fail=m=>{const k=tab;results[k]={fail:m};show(k)};
 async function run(kind,p,key){key=key||kind;results[key]=null;saveAll();
