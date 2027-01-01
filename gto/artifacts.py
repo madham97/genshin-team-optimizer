@@ -86,6 +86,18 @@ def dressed(m, pieces):
     return n
 
 
+def steady(m, pieces):
+    """The same, but Energy Recharge beyond what the character has now does nothing. The rotation was chosen for their present
+    Energy Recharge, and with more of it bursts come at other moments, which can look like a loss. A player would keep the old timing."""
+    n = dressed(m, pieces)
+    extra = sheet(n, n.artifacts)['enerRech_'] - sheet(m, m.artifacts)['enerRech_']
+    if extra > .005:
+        a = copy.copy(pieces[0])
+        a.stats = {**a.stats, 'enerRech_': a.stats.get('enerRech_', 0) - extra}
+        n = dressed(m, [a, *pieces[1:]])
+    return n
+
+
 class Worth:
     """What stats and sets are worth to the team on one character, measured around the gear they have."""
     KEYS = ('hp_', 'atk_', 'def_', 'eleMas', 'enerRech_', 'dmg', 'critRate_', 'critDMG_')
@@ -303,7 +315,8 @@ async def advise(o, spec, weeks=30, luck=150):
     found.sort(key=lambda x: -x['mean'])
     seen, level = set(), []
     for x in found:
-        if x['a'].id not in seen and x['mean'] > .0005:
+        same = sum(y['w'] is x['w'] and y['a'].slot == x['a'].slot for y in level)       # a few to choose from is enough
+        if x['a'].id not in seen and x['mean'] > .0005 and same < 3:
             seen.add(x['a'].id)
             level.append(x)
     level = level[:12]
@@ -347,10 +360,11 @@ async def advise(o, spec, weeks=30, luck=150):
 
     # ----- the simulator has the last word on the best answers
     after = {w: w.zero2[1] for w in ws}
-    swap = lambda put: config([dressed(w.m, put[w]) if w in put else w.m for w in ws], o.st, 1200)
-    cfgs = [swap({x['w']: x['good'][1]}) for x in level] + [swap(after)] + [swap({**after, **{w: p for _, w, p in y[1]}}) for x in farm for y in x['lucky']]
-    rs = await o.sims(cfgs, 'Checking the best answers in the simulator', .9, 1)
-    gain = [0 if x.get('err') else x['dps'] / base - 1 for x in rs]
+    at = {w.m.key: w for w in ws}
+    swap = lambda put: [config([wear(m, put[at[m.key]]) if at.get(m.key) in put else m for m in ms], o.st, 1200) for wear in (dressed, steady)]
+    puts = [{x['w']: x['good'][1]} for x in level] + [after] + [{**after, **{w: p for _, w, p in y[1]}} for x in farm for y in x['lucky']]
+    rs = await o.sims([c for p in puts for c in swap(p)], 'Checking the best answers in the simulator', .9, 1)
+    gain = [max(0 if x.get('err') else x['dps'] for x in rs[2 * i:2 * i + 2]) / base - 1 for i in range(len(puts))]
     n = len(level)
     out = [dict(key=x['w'].m.key, name=x['w'].m.g['name'], ele=x['w'].m.g['ele'], piece=x['a'].show(), chance=x['chance'], mean=x['mean'], good=g, model=x['good'][0], sets=build.describe(dressed(x['w'].m, x['good'][1]).roster, [a.id for a in x['good'][1]]),
                 worn=next((p.show() for p in x['w'].now if p.slot == x['a'].slot), None)) for x, g in zip(level, gain)]
