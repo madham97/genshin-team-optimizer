@@ -1,5 +1,5 @@
 """Team-level work: optimise a team, suggest teammates, split a roster into three teams, check bosses."""
-import copy, itertools, json, math, os, re
+import copy, heapq, itertools, json, math, os, re
 from . import profiles
 from .average import average
 from .build import PROFILES, TEAM_SETS, Member, Settings, Scorer, allowed_mains, as_if, candidates, changes, config, describe, meets, sheet, styles, why_not
@@ -982,6 +982,93 @@ class Optimizer:
     def guess_carry(self, keys):
         return next((k for k in ('Anastasya', 'Sandrone', *keys) if k in keys and PROFILES[k]['carry']), keys[0])
 
+    async def several(self, carries, count, exclude=(), min_level=80, sustain=True, goal='even', weapons=False, known=()):
+        """One to four teams for any content, with nobody and nothing used twice. known: recorded teams as [on-field character, others]."""
+        carries = list(dict.fromkeys(carries))
+        ready = [k for k in {*self.pool(exclude, min_level), *carries} if k not in exclude]
+        if len(carries) < count:
+            raise UserError(f'Pick at least {count} on-field character{"s" * (count > 1)}, one for each team.')
+        if len(carries) > 6:
+            raise UserError('Pick at most six on-field characters.')
+        if len(ready) < count * 4:
+            raise UserError(f'{count} teams need {count * 4} different characters, but only {len(ready)} of yours can be used at level {min_level} or higher. Choose fewer teams' + (' or lower the level.' if min_level > 1 else '.'))
+        self.check(ready)
+        ranks, n, free = {}, len(carries), set(self.pool(exclude, min_level))
+        real = {frozenset(t) for t in known}
+        like = lambda c, ks: 1.03 if frozenset((c, *ks)) in real else 1
+        for i, c in enumerate(carries):
+            extra = [tuple(t[1:]) for t in known if t[0] == c and set(t[1:]) <= free]
+            ranks[c] = (await self.rank(c, (), set(exclude), min_level, sustain, .5 * i / n, .5 * (i + 1) / n, 20, extra=extra))[:900]
+            # nearly as good counts as better when real players have cleared with these four
+            ranks[c] = sorted(((d * like(c, k), k) for d, k in ranks[c]), key=lambda x: -x[0])
+        self.say('Sharing supports between the teams', .5)
+        found, groups = [], list(itertools.combinations(carries, count))      # at most 20
+        for group in groups:
+            lists = [[(d, frozenset(k) | {c}, k) for d, k in ranks[c] if not set(k) & set(group)] for c in group]
+            found += [(v, [dict(boss=None, carry=c, keys=x[2]) for c, x in zip(group, got)]) for v, got in share(lists, goal, effort=1000 // len(groups), wide=max(60, 500 // len(groups)))]
+        if not found:
+            raise UserError('Could not make these teams without sharing characters. Choose fewer teams, other on-field characters or a lower level.')
+        plans, teams, error = [], [], None
+        for _, plan in varied(sorted(found, key=lambda x: -x[0]), 24):
+            used, trial = set(), [self.members([dict(key=k) for k in p['keys']] + [dict(key=p['carry'], carry=True)]) for p in plan]
+            try:
+                for only_limited in (True, False):
+                    for ms in reversed(trial) if len(plans) % 2 else trial:
+                        self.first_builds(ms, used, only_limited)
+            except Limit as e:
+                error = e
+                continue
+            plans.append(plan)
+            teams.append(trial)
+        if not plans:
+            raise error
+        fit = []
+        for trial in teams:
+            used = {a for ms in trial for m in ms for a in m.artifacts}
+            fit += [(ms, self.carry_sets(ms[-1], used), self.st) for ms in trial]
+        await self.fit_carries(fit, 'Testing sets in whole plans', .52, .56)
+        cfgs, where, top = [], [], {}
+        for i, trial in enumerate(teams):
+            for j, ms in enumerate(trial):
+                for perm in itertools.permutations(ms[:-1]):
+                    cfgs.append(config([*perm, ms[-1]], self.st, 15))
+                    where.append((i, j))
+        for w, r in zip(where, await self.sims(cfgs, 'Comparing whole plans', .56, .6)):
+            if not r.get('err'):
+                top[w] = max(top.get(w, 0), r['dps'])
+        quick = [[top.get((i, j), 1) * like(plans[i][j]['carry'], plans[i][j]['keys']) for j in range(count)] for i in range(len(plans))]
+        # the two looks disagree at times, so the favourite of each is built completely, plus the runner-up of the second
+        best, jobs = None, list(dict.fromkeys([0, *sorted(range(len(plans)), key=lambda i: -worth(quick[i], goal))]))[:3]
+        for n, i in enumerate(jobs):
+            order = sorted(range(count), key=lambda j: quick[i][j], reverse=goal == 'total')
+            try:
+                out = await self.build_teams(plans[i], order, weapons, .6 + .4 * n / len(jobs), .4 / len(jobs), f'Plan {n + 1} of {len(jobs)}, ')
+            except Limit as e:
+                error = e
+                continue
+            v = worth([t['dps'] * like(p['carry'], p['keys']) for p, t in zip(plans[i], out)], goal)
+            if best is None or v > best[0]:
+                best = (v, out)
+        if best is None:
+            raise error
+        for t in best[1]:
+            t['known'] = frozenset(c['key'] for c in t['chars']) in real
+        return dict(teams=best[1], plans=len(plans))
+
+    async def build_teams(self, plan, order, weapons, lo, span, label):
+        """Fully optimise these teams in this order without using anything twice."""
+        used, usedw, out = set(), set(), [None] * len(plan)
+        spec = lambda p: [dict(key=k) for k in p['keys']] + [dict(key=p['carry'], carry=True)]
+        for m, j in enumerate(order):
+            later = set(used)
+            for x in order[m + 1:]:          # pieces that later characters with limits cannot do without
+                self.first_builds(self.members(spec(plan[x])), later, True)
+            args = dict(weapons=weapons, lo=lo + span * m / len(plan), hi=lo + span * (m + 1) / len(plan), label=f'{label}team {m + 1} of {len(plan)}: ', thorough=False)
+            t = out[j] = await self.optimise(spec(plan[j]), later, usedw, **args)
+            used |= {a['id'] for c in t['chars'] for a in c['artifacts']}
+            usedw |= set(t['usedWeapons'])
+        return out
+
     async def proven_split(self, exclude=(), weapons=False):
         """Three verified teams, one per boss, with nobody used twice. Prefers teams you match exactly, then the best simulated margin."""
         rows, skip = self.proven()['bosses'], set(exclude)
@@ -1114,6 +1201,56 @@ def disjoint(lists, goal, wide=140):
                     if hits == 3:
                         break
     return sorted(out, key=lambda x: -x[0])[:400]
+
+
+def worth(dps, goal):
+    """What a set of teams is worth. 'even' compares in percentages: 10% more for one team counts the same whichever team gets it,
+    so a character the simulator undervalues neither loses all supports nor takes them all."""
+    if goal == 'total':
+        return sum(dps) / 1e5
+    if goal == 'weakest':
+        return sum(d * w for d, w in zip(sorted(dps), (10, 2, .5, .1))) / 1e5
+    return sum(math.log(max(d, 1)) for d in dps)
+
+
+def share(lists, goal, want=400, effort=1000, wide=500):
+    """Like disjoint, for any number of teams and without bosses. lists: rows of (dps, characters, ...), best first.
+    First always continues with the beginning that could still become the best plan: what comes out is certainly the best, in
+    order. With four teams that can take forever, so after that it keeps only the most promising beginnings at every step."""
+    bits = {}
+    mask = lambda ks: sum({bits.setdefault('Traveler' if k.startswith('Traveler') else k, 1 << len(bits)) for k in ks})
+    rows = [[(x[0], mask(x[1]), x) for x in xs] for xs in lists]
+    count = itertools.count(1)
+
+    def grow(used, got):
+        i, hits = len(got), 0
+        for r in rows[i]:
+            if r[1] & used:
+                continue
+            u = used | r[1]
+            rest = [next((x[0] for x in later if not x[1] & u), None) for later in rows[i + 1:]]
+            if None not in rest:
+                yield -worth([x[0] for x in got] + [r[0], *rest], goal), next(count), u, (*got, r)
+            hits += 1
+            if hits == (3 if i == len(rows) - 1 else 400):
+                break
+    out, heap = [], [(0, 0, 0, ())]
+    while heap and len(out) < want and effort:
+        x = heapq.heappop(heap)
+        if len(x[3]) == len(rows):
+            out.append(x)
+            continue
+        effort -= 1
+        for y in grow(*x[2:]):
+            heapq.heappush(heap, y)
+    if heap and len(out) < want:
+        beam = heap
+        for i in range(len(rows)):
+            level = [x for x in beam if len(x[3]) > i]
+            beam = heapq.nsmallest(wide, [x for x in beam if len(x[3]) == i])
+            beam = level + [y for x in beam for y in grow(*x[2:])]
+        out += heapq.nsmallest(want - len(out), beam)
+    return [(-v, tuple(x for _, _, x in got)) for v, _, _, got in out]
 
 
 def varied(found, n):

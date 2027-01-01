@@ -84,11 +84,16 @@ CASES = {
     'small account, a character to pull': ('small', 'pull', dict(char='Nicole', members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
     'small account, a weapon to pull': ('small', 'pull', dict(weapon='WolfsGravestone', refine=2, members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
     'small account, a team around a new character': ('small', 'pull', dict(char='Mualani', mode='new', minLevel=60, settings=dict(fight='general'))),
+    'small account, two teams': ('small', 'several', lambda s: dict(count=2, carries=s.state()['roster']['order'][:2], minLevel=s.state()['roster']['minLevel'], settings=dict(fight='general'))),
+    'newer characters, four teams': ('newer', 'several', lambda s: dict(count=4, carries=s.state()['roster']['order'][:5], goal='total', weapons=True, minLevel=s.state()['roster']['minLevel'], settings=dict(fight='general'))),
+    'newer characters, two teams with build limits': ('newer', 'several', lambda s: dict(count=2, carries=s.state()['roster']['order'][:2], goal='weakest', limits=limited(s)['limits'], minLevel=s.state()['roster']['minLevel'], settings=dict(fight='general'))),
     'odd export, find teammates': ('odd', 'suggest', dict(carry='Ganyu', minLevel=80, top=3)),
     'odd export, compare': ('odd', 'compare', dict(teams=[dict(name='A', gear='best', members=[dict(key='Ganyu', carry=True), dict(key='Mona'), dict(key='Venti'), dict(key='Diona')]),
                                                           dict(name='B', gear='equipped', members=[dict(key='Keqing', carry=True), dict(key='Fischl')])])),
 }
 MUST_FAIL = {
+    'more teams than characters': ('small', 'several', lambda s: dict(count=4, carries=s.state()['roster']['order'][:4], minLevel=89)),
+    'fewer on-field characters than teams': ('newer', 'several', lambda s: dict(count=3, carries=s.state()['roster']['order'][:2])),
     'a new weapon nobody in the team can use': ('small', 'pull', dict(weapon='AquaSimulacra', members=[dict(key='Diluc', carry=True), dict(key='Bennett')])),
     'a new character who cannot stay on the field': ('small', 'pull', dict(char='Nicole', mode='new')),
     'nothing chosen to pull': ('small', 'pull', dict(members=[dict(key='Diluc', carry=True)])),
@@ -143,12 +148,14 @@ def one(name):
     if j['error']:
         return name, None, bad + [j['error']], ''
     teams = j['result']['teams']
-    if kind in ('split', 'build', 'upgrade'):
+    if kind in ('split', 'build', 'upgrade', 'several'):
         bad += rules(s, p, teams)
     if kind == 'pull':      # options, so each has to be right on its own
         bad += [x for t in teams + [j['result']['now']] if t for x in rules(s, p, [t])]
     if kind == 'build' and p.get('worn', True):
         bad += [f"{c['name']} should keep what they wear" for c in teams[0]['chars'] if c['key'] != p['key'] and len(s.roster.equipped(c['key'])) == 5 and {a['id'] for a in c['artifacts']} != set(s.roster.equipped(c['key']))]
+    if kind == 'several' and len(teams) != p['count']:
+        bad.append(f"{len(teams)} teams instead of {p['count']}")
     if kind == 'split':
         if len(teams) != 3:
             bad.append(f'{len(teams)} teams instead of 3')

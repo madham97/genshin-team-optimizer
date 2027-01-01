@@ -21,6 +21,7 @@ In Genshin Optimizer go to Settings, then Database, then Download. Drop that fil
 |---|---|
 | Best build | The best weapon and artifacts you own for one character in their team, next to what they wear now and your other weapons and sets |
 | Best team | Picking an on-field character and letting it test your roster for the best partners |
+| Plan teams | One to four teams at once that share no characters, weapons or artifacts |
 | Compare teams | Building your own teams and ranking them. Choose best artifacts or equipped ones, and change weapon, set or rotation per character |
 | Before you pull | How much a character or weapon you do not own would add to one of your teams, or the best team around a new character |
 | Upgrades | Which level, talent, weapon level, artifact level, constellation or refinement adds the most damage to a team, and what it costs |

@@ -62,7 +62,7 @@ def main():
     b = subprocess.Popen([exe, '--headless=new', '--user-data-dir=' + prof, '--no-first-run', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
                           '--window-size=1400,1100', f'http://127.0.0.1:{srv.server_port}/tests/browser.html'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        if not done.wait(270):
+        if not done.wait(400):
             notes.append(dict(bad='the page gave no answer within 4.5 minutes'))
     finally:
         if platform.system() == 'Windows':

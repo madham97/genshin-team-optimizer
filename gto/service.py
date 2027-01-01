@@ -93,16 +93,17 @@ class Service:
             v *= (1.3 if k in season else 1) * (.5 if p['support'] and trust != 'checked' else 1)      # better kept as a teammate
             worth[k] = v * {'checked': 1.25, 'rough': 1.15, 'low': .75}.get(trust, 1)
         picks = sorted(worth, key=lambda k: -worth[k])
-        picks = [k for i, k in enumerate(picks) if not (k.startswith('Traveler') and any(x.startswith('Traveler') for x in picks[:i]))][:3]
+        picks = [k for i, k in enumerate(picks) if not (k.startswith('Traveler') and any(x.startswith('Traveler') for x in picks[:i]))][:8]
+        order, picks = picks, picks[:3]
         starters = []
         for k in picks:
             team = next((t for t in clears if t[0] == k and all(x in r.chars and GAME['chars'][x]['sim'] for x in t)), [k])
             starters.append(dict(name=GAME['chars'][k]['name'], members=team))
-        return dict(picks=picks, starters=starters, minLevel=level)
+        return dict(picks=picks, order=order, starters=starters, minLevel=level)
 
     # ----- jobs
     def start(self, kind, p):
-        if kind not in ('compare', 'suggest', 'split', 'build', 'upgrade', 'pull'):
+        if kind not in ('compare', 'suggest', 'split', 'build', 'upgrade', 'pull', 'several'):
             raise UserError('Unknown job')
         if not self.roster:
             raise UserError('Load your roster first.')
@@ -317,6 +318,13 @@ class Service:
             out.append(x)
         out.sort(key=lambda x: -x['dps'])
         return dict(teams=out, now=now)
+
+    async def do_several(self, o, p):
+        r = await o.several([k for k in p.get('carries') or [] if k in self.roster.chars], int(clamp(p.get('count', 2), 1, 4)), p.get('exclude', []), int(p.get('minLevel', 80)),
+                            bool(p.get('sustain', True)), p.get('goal', 'even'), bool(p.get('weapons')), [t for _, t in self.known()])
+        for i, t in enumerate(r['teams']):
+            t['name'], t['bossCheck'] = f"Team {i + 1}, {next(c['name'] for c in t['chars'] if c['carry'])}", None
+        return r
 
     async def do_split(self, o, p):
         if p.get('mode') == 'proven':
