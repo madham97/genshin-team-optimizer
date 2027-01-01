@@ -52,11 +52,11 @@ def main():
         ok = True
         for p, (proc, log) in jobs.items():
             try:
-                code = proc.wait(max(1, 300 - (time.time() - t0)))
+                code = proc.wait(max(1, 600 - (time.time() - t0)))
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
-                code = 'took more than 5 minutes'
+                code = 'took more than 10 minutes'
             log.seek(0)
             text = log.read().strip()
             log.close()

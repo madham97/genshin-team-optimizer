@@ -13,9 +13,10 @@ let sug=load('sug',{carry:null,must:[],exclude:[]}), three=Object.assign({mode:'
 let bld=Object.assign({key:null,name:'Build',gear:'best',worn:true,members:[]},load('bld',{}));      // best build: who, and the team they play in
 let lim=Object.assign({chars:{},never:[]},load('lim',{}));      // build limits: {character: {er, cr, sets, mains, weapon, locks}} and pieces nobody may use
 let upg=Object.assign({members:[]},load('upg',{}));      // what to upgrade next: which team
+let gear=Object.assign({what:'team',members:[]},load('gear',{}));      // artifact advice: what to find out, and for which team
 let pul=Object.assign({what:'char',char:null,weapon:'',cons:0,talent:9,refine:1,mode:'team',members:[]},load('pul',{}));      // before you pull
 let pln=Object.assign({count:2,carries:[],exclude:[],goal:'even'},load('pln',{}));      // several teams at once
-const saveAll=()=>{keep('bld',bld);keep('pln',pln);keep('pul',pul);keep('upg',upg);keep('lim',lim);keep('teams',teams);keep('opts',opts);keep('sug',sug);keep('three',three)};
+const saveAll=()=>{keep('bld',bld);keep('pln',pln);keep('pul',pul);keep('upg',upg);keep('gear',gear);keep('lim',lim);keep('teams',teams);keep('opts',opts);keep('sug',sug);keep('three',three)};
 const C=k=>S.roster.chars.find(c=>c.key===k),G=k=>C(k)||S.pulls.chars.find(c=>c.key===k);      // G also knows characters this account does not own
 async function api(p,b){if(window.browserApi)return window.browserApi(p,b);const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw Error(j.error||'Something went wrong');return j}
 
@@ -31,9 +32,9 @@ function fightBar(){const f=opts.fight;return el('div',{class:'fight'},el('h3',{
     el('details',{open:Object.keys(opts.res).length>0},el('summary',{},'Different resistance to some elements'),el('div',{class:'row'},ELES.map(e=>numberBox(e[0].toUpperCase()+e.slice(1),opts.res,e,-100,300,{placeholder:opts.resist,style:'width:84px'}))))):
   el('p',{class:'dim small'},fightText(f)))}
 
-const TABS=[['build','Best build','Build'],['suggest','Best team','Team'],['plan','Plan teams','Plan'],['compare','Compare teams','Compare'],['upgrade','Upgrades','Upgrades'],['pull','Before you pull','Pull'],['three','Stygian Onslaught','Stygian']],
+const TABS=[['build','Best build','Build'],['suggest','Best team','Team'],['plan','Plan teams','Plan'],['compare','Compare teams','Compare'],['upgrade','Upgrades','Upgrades'],['gear','Artifacts','Gear'],['pull','Before you pull','Pull'],['three','Stygian Onslaught','Stygian']],
   MORE=[['limits','Build limits','Limits'],['setups','Saved setups','Setups'],['settings','Settings']];
-const wide=matchMedia('(min-width:1460px)'),phone=matchMedia('(max-width:760px)');for(const m of[wide,phone])m.addEventListener('change',()=>draw());
+const wide=matchMedia('(min-width:1560px)'),phone=matchMedia('(max-width:760px)');for(const m of[wide,phone])m.addEventListener('change',()=>draw());
 function nav(){const b=([k,n,short])=>el('button',{role:'tab','aria-label':n,'aria-selected':String(tab===k||k==='three'&&tab==='proven'),onclick:()=>{tab=k;draw();scrollTo(0,0)}},phone.matches&&short||n),here=MORE.find(([k])=>k===tab);
   return[...TABS.map(b),...(wide.matches?[el('span',{class:'gap'}),...MORE.map(b)]:[el('details',{class:'more'},el('summary',{class:here?'on':''},here?phone.matches&&here[2]||here[1]:'More'),el('div',{},MORE.map(([k,n])=>b([k,n]))))])]}
 let setups=load('setups',[]),incoming=null;
@@ -43,7 +44,7 @@ function draw(){
   $('#rosterBtn').onclick=()=>{tab='roster';draw()};
   $('#home').onclick=()=>{tab='home';draw();scrollTo(0,0)};
   main.replaceChildren(...(incoming?[offer()]:[]));
-  ({home:vHome,build:vBuild,upgrade:vUpgrade,pull:vPull,three:vThree,compare:vCompare,suggest:vSuggest,plan:vPlan,limits:vLimits,setups:vSetups,proven:vProven,settings:vSettings,roster:vRoster})[S.roster?tab:'roster']();
+  ({home:vHome,build:vBuild,upgrade:vUpgrade,gear:vGear,pull:vPull,three:vThree,compare:vCompare,suggest:vSuggest,plan:vPlan,limits:vLimits,setups:vSetups,proven:vProven,settings:vSettings,roster:vRoster})[S.roster?tab:'roster']();
   saveAll();
 }
 const head=(t,p)=>main.append(el('h2',{},t),el('p',{class:'lead'},p));
@@ -58,6 +59,7 @@ function vHome(){const go=(k,t,d)=>el('button',{class:'card task',onclick:()=>{t
     go('plan','Plan teams','Build up to four teams at once that share no characters or gear.'),
     go('compare','Compare teams','Put teams side by side, with your own choices for gear and rotation.'),
     go('upgrade','Upgrades','See which level, talent, weapon or constellation adds the most damage to a team.'),
+    go('gear','Artifacts','Which pieces to level, which domain to farm, and which pieces you can use up.'),
     go('pull','Before you pull','Try a character or weapon you don\u2019t own in your teams, with your artifacts.'),
     go('three','Stygian Onslaught','Plan three teams for this season\u2019s bosses, or see what others cleared with.')))}
 // Stygian Onslaught has two screens
@@ -77,7 +79,7 @@ function vRoster(){
 function firstTeams(){teams=S.roster.starters.map(t=>({name:t.name,gear:'best',members:t.members.map((k,i)=>({key:k,carry:i===0}))}));if(!teams.length)teams=[{name:'Team 1',gear:'best',members:[]}]}
 // A newer export of the same account keeps every choice. Another account starts fresh instead of asking for characters it does not have.
 function fitRoster(before=[]){const own=k=>C(k)?.sim,r=S.roster;
-  if(before.some(k=>!C(k))||!three.carries.every(own)){three.carries=[];three.exclude=[];Object.assign(sug,{carry:null,must:[],exclude:[]});teams=null;lim={chars:{},never:[]};opts.minLevel=r.minLevel;Object.assign(bld,{key:null,members:[]});upg.members=[];Object.assign(pln,{carries:[],exclude:[]});Object.assign(pul,{char:null,weapon:'',members:[]});results={};keep('results',results)}
+  if(before.some(k=>!C(k))||!three.carries.every(own)){three.carries=[];three.exclude=[];Object.assign(sug,{carry:null,must:[],exclude:[]});teams=null;lim={chars:{},never:[]};opts.minLevel=r.minLevel;Object.assign(bld,{key:null,members:[]});upg.members=[];gear.members=[];Object.assign(pln,{carries:[],exclude:[]});Object.assign(pul,{char:null,weapon:'',members:[]});results={};keep('results',results)}
   if(!teams?.length)firstTeams();
   if(!three.carries.length||three.carries.length<3&&r.picks.length>2)three.carries=[...r.picks];
   if(r.chars.filter(c=>c.sim&&c.level>=opts.minLevel).length<16)opts.minLevel=Math.min(opts.minLevel,r.minLevel)}
@@ -150,6 +152,48 @@ function showBuild(o,r){const t=r.teams[0],c=t.chars.find(x=>x.key===r.key),up=r
     rank('Other weapons you own','Change in team damage, each with its own best artifacts. Gaps under about 3% are too small to matter.',r.weapons.map(w=>({...w,name:`${w.name} R${w.refine}`,more:[w.level<90?`level ${w.level}`:'',w.owner?'on '+w.owner:''].filter(Boolean).join(', ')}))),
     rank('Other sets','With the best weapon. These are not fine-tuned piece by piece, so they can do slightly better than shown.',r.sets),card(t,'build')].filter(Boolean))}
 
+// ---- artifact advice
+const gearName=a=>`${S.sets[a.set]||a.setName} ${SLOT[a.slot].toLowerCase()}`;
+const gearText=a=>`${stat(a.main)}, level ${a.level}${a.subs.length?': '+a.subs.map(([k,v])=>stat(k)+' '+v).join(', '):''}`;
+function vGear(){
+  head('Artifacts','Find out which pieces to level, which domain to farm, and which pieces you can use up.');
+  gear.members=gear.members.filter(m=>C(m.key));const none=!gear.members.length,team=gear.what==='team';
+  main.append(el('section',{class:'card form'},
+    el('div',{},el('h3',{style:'margin-bottom:8px'},'What do you want to know?'),el('div',{class:'chips'},[['team','What to level and farm'],['clean','What I can use up']].map(([k,n])=>el('button',{class:'chip','aria-pressed':String(gear.what===k),onclick:()=>{gear.what=k;draw()}},n)))),
+    team?needTeam(gear):null,team?fightBar():el('p',{class:'dim'},'Compares every 5-star piece with what each of your characters needs, in any team.'),limitNote(team?gear.members.map(m=>m.key):[]),
+    el('div',{class:'row'},team?el('button',{class:'main big',disabled:!!jobId||none,onclick:()=>run('advice',{members:gear.members})},'Get advice'):el('button',{class:'main big',disabled:!!jobId,onclick:()=>run('clean',{})},'Check my pieces'),
+      el('span',{class:'dim small'},team?'Takes one to three minutes. Keep this tab in front.':'Takes a few seconds.'))),el('div',{id:'out'}));
+  show(team?'advice':'clean')}
+function showAdvice(o,r){const t=r.teams[0],up=x=>x<.0095?'under 1%':'+'+(x*100).toFixed(x<.1?1:0)+'%',l=r.level,d=r.domains,half=x=>x.sets.map(s=>s.name).join(' and ');
+  const level=l.length?(top=>l.map(x=>el('div',{class:'rank wide'},el('span',{},el('strong',{},gearName(x.piece)),` for ${x.name}`,el('span',{class:'dim small',style:'display:block'},gearText(x.piece)),
+      el('span',{class:'dim small',style:'display:block'},`Replaces: ${x.worn?gearName(x.worn)+', '+gearText(x.worn):'nothing'}`)),
+    el('div',{class:'track'},el('i',{style:`width:${x.expect/top*100}%;background:var(--go)`})),el('span',{class:'num'},'+'+(x.expect*100).toFixed(1)+'%',el('span',{class:'dim small',style:'display:block'},x.chance>.985?'almost certain':`${Math.round(x.chance*100)}% chance`)))))(Math.max(...l.map(x=>x.expect))):null;
+  const farm=d.length?(top=>d.map(x=>el('div',{class:'rank wide'},el('span',{},el('strong',{},x.name),el('span',{class:'dim small',style:'display:block'},half(x)),el('span',{class:'dim small',style:'display:block'},`Helps ${x.who.map(w=>w.name).join(', ')||t.chars.find(c=>c.carry).name}${x.sets.some(s=>s.used)?'':', mostly with loose pieces'}`)),
+    el('div',{class:'track'},el('i',{style:`width:${x.month/top*100}%;background:var(--go)`})),el('span',{class:'num'},up(x.month),el('span',{class:'dim small',style:'display:block'},`first week: ${up(x.week)}`)))))(Math.max(...d.map(x=>x.month))):null;
+  const close=d.length>1&&d[1].month>d[0].month*.8;
+  o.append(...[el('section',{class:'card summary'},el('h2',{},l.length?l[0].expect<.01&&!(d[0]?.month>=.03)?'Only small gains left from artifacts':`Level your ${gearName(l[0].piece)} first`:d.length?`Farm ${d[0].name}`:'This team\u2019s artifacts are as good as they get for now'),
+      el('p',{class:'dim'},`Your team does ${num(t.dps)} DPS with the best pieces you have at level. ${r.fight||''}`),
+      l.length?null:el('p',{},r.unlevelled?`None of your ${num(r.unlevelled)} lower-level pieces has a real chance to beat what this team can already wear.`:'You have no lower-level pieces to try.'),
+      d.length&&d[0].month>=.03?null:el('p',{},'A month of farming adds very little here, so talents, weapons and levels are likely the better use of your resin. '),
+      d.length&&d[0].month>=.03?null:el('div',{style:'margin:10px 0'},el('button',{onclick:()=>{upg.members=gear.members.map(m=>({...m}));tab='upgrade';draw();scrollTo(0,0)}},'See upgrades for this team')),
+      el('p',{class:'dim small'},`${num(r.sims)} setups simulated in ${r.seconds} seconds.`)),
+    level?el('section',{class:'card'},el('h3',{},'Pieces to level'),el('p',{class:'dim small',style:'margin-bottom:8px'},'The bar is the average gain in team damage, counting the times it turns out badly. The chance is how often the piece ends up better than the one it replaces. Gains for the same slot do not add up.'),level):null,
+    farm?el('section',{class:'card'},el('h3',{},'Where to farm'),el('p',{class:'dim small',style:'margin-bottom:8px'},`Average gain in team damage after four weeks of spending all your resin there (${r.runs} runs a week)${l.length?', on top of the pieces above':''}. It assumes you level every promising piece. Luck varies a lot.`),farm,close?el('p',{class:'small'},`${d[0].name} and ${d[1].name} are too close to call. Pick the one whose sets your other characters can use too.`):null):null,
+    el('details',{class:'card'},el('summary',{},'Which substats are worth the most'),el('p',{class:'dim small',style:'margin:8px 0'},'How much one average roll adds to the whole team\u2019s damage, with the gear each of them has now.'),
+      el('div',{class:'slots'},r.stats.map(c=>el('div',{},el('div',{class:'name'},dot(c.ele),el('span',{},c.name)),c.worth.length?el('ul',{class:'small'},c.worth.slice(0,5).map(w=>el('li',{},`${stat(w.stat)}: +${(w.gain*100).toFixed(1)}%`))):el('p',{class:'dim small'},'No substat changes the team\u2019s damage noticeably.'))))),
+    el('p',{class:'dim small'},'Drop chances come from community data. Gains are simulated, and nobody has checked them in the game.'),
+    lowTrust(t)?el('section',{class:'card'},el('p',{class:'small'},C(t.chars.find(c=>c.carry).key).trustNote,' Their own pieces may be worth more than shown.')):null,card(t,'advice')].filter(Boolean))}
+function showClean(o,r){const g=r.go,low=g.filter(a=>a.level<20),full=g.length-low.length,locked=g.filter(a=>a.lock).length;let all=false,sl='',set='';
+  const box=el('div',{}),sets=[...new Set(g.map(a=>a.set))].sort((a,b)=>(S.sets[a]||a).localeCompare(S.sets[b]||b));
+  const list=()=>{const x=g.filter(a=>(!sl||a.slot===sl)&&(!set||a.set===set)),n=all?x.length:40;box.replaceChildren(el('p',{class:'dim small',style:'margin:10px 0'},`${num(x.length)} pieces`),...x.slice(0,n).map(a=>el('div',{class:'row between',style:'padding:6px 0;border-top:1px solid var(--line)'},el('span',{},el('strong',{},gearName(a)),el('span',{class:'dim small',style:'display:block'},gearText(a))),a.lock?el('span',{class:'tag'},'Locked in game'):null)),x.length>n?el('button',{style:'margin-top:10px',onclick:()=>{all=true;list()}},`Show all ${num(x.length)}`):'')};
+  o.append(el('section',{class:'card summary'},el('h2',{},g.length?`You can use up ${num(g.length)} of ${num(r.total)} five-star pieces`:'Keep all your five-star pieces'),
+      el('p',{},g.length?'Nobody you own needs these. They all have better pieces, or better ones waiting to be levelled, even if levelling one of these went very well.':'Every piece could still be useful to somebody you own.'),
+      full||locked?el('p',{class:'dim'},[full?`${num(full)} of them ${full>1?'are':'is'} already level 20.`:'',locked?`${num(locked)} ${locked>1?'are':'is'} locked in the game, so look at ${locked>1?'those':'it'} again before you unlock ${locked>1?'them':'it'}.`:''].filter(Boolean).join(' ')):null,
+      el('p',{class:'dim small'},`This is an estimate from stats, not a simulation, and it only knows the characters you own. Keep a piece if you plan to pull someone who wants it. Pieces somebody wears are never listed.${r.other?` ${num(r.other)} pieces from sets the simulator cannot judge yet are left out.`:''}`)),
+    g.length?el('section',{class:'card'},el('h3',{},'Pieces you can use up'),el('div',{class:'row',style:'margin-top:10px'},
+      el('select',{'aria-label':'Slot',onchange:e=>{sl=e.target.value;list()}},el('option',{value:''},'Every slot'),ORDER.map(s=>el('option',{value:s},SLOT[s]))),
+      el('select',{'aria-label':'Set',onchange:e=>{set=e.target.value;list()}},el('option',{value:''},'Every set'),sets.map(s=>el('option',{value:s},S.sets[s]||s)))),box):'');
+  if(g.length)list()}
 // ---- upgrades
 const toUpgrade=t=>{upg.members=t.chars.map(c=>({key:c.key,carry:c.carry}));results.upgrade=null;tab='upgrade';draw();scrollTo(0,0)};
 function vUpgrade(){
@@ -395,6 +439,8 @@ function planSummary(ts){const v=ts.map(t=>verdict(t.bossCheck[0],lowTrust(t))),
 function show(k){const o=$('#out');if(!o)return;const r=results[k];o.replaceChildren();if(!r)return;if(r.fail){o.append(el('div',{class:'card error',role:'alert'},r.fail));return}
   if(k==='build')return showBuild(o,r);
   if(k==='upgrade')return showUpgrade(o,r);
+  if(k==='advice')return showAdvice(o,r);
+  if(k==='clean')return showClean(o,r);
   if(k==='pull')return showPull(o,r);
   const plan=k==='three'&&r.teams.every(t=>t.bossCheck?.length),ts=k==='three'||k==='plan'?r.teams:[...r.teams].sort((a,b)=>b.dps-a.dps),top=Math.max(...ts.map(t=>t.dps)),took=r.seconds?`${num(r.sims)} setups simulated in ${r.seconds} seconds. ${r.fight||''}`:'';
   if(plan){const[a,b]=planSummary(ts);o.append(el('section',{class:'card summary'},el('h2',{},a),b?el('p',{class:'dim'},b):null,el('div',{class:'bosses'},ts.map((t,i)=>{const x=clock(t.bossCheck[0],lowTrust(t),false);x.append(el('button',{class:'quiet small who',onclick:()=>$('#team'+i).scrollIntoView({block:'start'})},t.chars.map(c=>c.name).join(', ')));return x})),el('p',{class:'dim small'},`The mark on each bar is the time limit. Times are rough. ${took}`)))}

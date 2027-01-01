@@ -26,15 +26,19 @@ def main_value(key, rarity, level):
 
 
 class Artifact:
-    __slots__ = ('id', 'set', 'slot', 'main', 'level', 'rarity', 'location', 'subs', 'stats')
+    __slots__ = ('id', 'set', 'slot', 'main', 'level', 'rarity', 'location', 'subs', 'stats', 'next', 'lock')
 
     def __init__(self, i, a):
         self.id, self.set, self.slot, self.main = i, a['setKey'], a['slotKey'], a['mainStatKey']
         self.level, self.rarity, self.location = a.get('level', 0), a.get('rarity', 5), a.get('location', '')
         self.subs = [(s['key'], s['value']) for s in a.get('substats', []) if s.get('key')]
+        more = [(s['key'], s['value']) for s in a.get('unactivatedSubstats') or [] if s.get('key') in ROLL]
+        self.next, self.lock = more[0] if more else None, bool(a.get('lock'))       # the substat that appears at level 4, if the export tells
         self.stats = {self.main: main_value(self.main, self.rarity, self.level)}
         for k, v in self.subs:
             self.stats[k] = self.stats.get(k, 0) + (v / 100 if k in PCT else v)
+        if self.next:
+            self.next = self.next[0], self.next[1] / 100 if self.next[0] in PCT else self.next[1]
 
     def levelled(self):
         """The same piece at its highest level, with average luck: one roll for every four levels, spread evenly over its substats."""
@@ -42,10 +46,14 @@ class Artifact:
         rolls = top // 4 - self.level // 4
         new.level, new.stats = top, dict(self.stats)
         new.stats[self.main] += main_value(self.main, self.rarity, top) - main_value(self.main, self.rarity, self.level)
-        if len(self.subs) < 4:
-            rolls -= 1           # the first roll adds a new substat nobody can predict
-        for k, _ in self.subs:
-            new.stats[k] = new.stats.get(k, 0) + ROLL.get(k, 0) * (1 if self.rarity >= 5 else .8) * rolls / len(self.subs)
+        subs = [k for k, _ in self.subs]
+        if len(subs) < 4:
+            rolls -= 1           # the first roll adds a new substat, which not every export tells
+            if self.next:
+                subs.append(self.next[0])
+                new.stats[subs[-1]] = new.stats.get(subs[-1], 0) + self.next[1]
+        for k in subs:
+            new.stats[k] = new.stats.get(k, 0) + ROLL.get(k, 0) * (1 if self.rarity >= 5 else .8) * rolls / len(subs)
         return new
 
     def show(self):
@@ -76,6 +84,7 @@ class Roster:
         enough = lambda lv: all(sum(a['slotKey'] == s and a.get('level', 0) >= lv for _, a in good_ones) >= 12 for s in SLOTS)
         self.artifact_level = min_level if min_level is not None else next((lv for lv in (16, 12, 8, 4) if enough(lv)), 0)
         self.artifacts = {i: Artifact(i, a) for i, a in good_ones if a.get('level', 0) >= self.artifact_level}
+        self.every = {i: Artifact(i, a) for i, a in good_ones if a['rarity'] >= 5}       # all 5-star pieces, whatever their level
         self.total_artifacts = len(good['artifacts'])
 
     def equipped(self, char):

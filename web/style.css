@@ -27,6 +27,7 @@ label.check{display:flex;gap:7px;align-items:center;cursor:pointer}
 details summary{cursor:pointer;color:var(--dim);font-size:13px}details[open] summary{margin-bottom:8px}
 .dps{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
 .rank{display:grid;grid-template-columns:minmax(120px,240px) 1fr 110px;gap:12px;align-items:center;margin:6px 0}
+.rank.wide{grid-template-columns:minmax(200px,520px) 1fr 110px;padding:6px 0;border-top:1px solid var(--line);margin:0}
 .track{height:18px;background:var(--bg);border-radius:4px;overflow:hidden;display:flex}.track i{display:block;height:100%;border-right:2px solid var(--card)}
 .num{font-variant-numeric:tabular-nums;text-align:right}
 .tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--dim);white-space:nowrap}

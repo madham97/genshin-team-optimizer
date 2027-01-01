@@ -934,6 +934,130 @@
    }
   ]
  },
+ "small account, artifact advice": {
+  "search": "6fc3a2fef1447538",
+  "teams": [
+   {
+    "name": "Your team with the best pieces you have at level",
+    "chars": [
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "2",
+       "26",
+       "48",
+       "56",
+       "78"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "0",
+       "33",
+       "46",
+       "58",
+       "72"
+      ]
+     },
+     {
+      "key": "Xingqiu",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Toukabou Shigure",
+      "artifacts": [
+       "31",
+       "52",
+       "71",
+       "75",
+       "9"
+      ]
+     },
+     {
+      "key": "Diluc",
+      "carry": true,
+      "rotation": "E N1 E N1 E | Q | ! N3 N3 N3",
+      "weapon": "Wolf's Gravestone",
+      "artifacts": [
+       "12",
+       "19",
+       "39",
+       "68",
+       "83"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Level 47, 30, 25, 20. Farm Spire of Solitary Enlightenment, Moonchild's Treasures, Frostladen Machinery, City of Gold, Slumbering Court, Momiji-Dyed Court",
+    "chars": []
+   }
+  ]
+ },
+ "newer account, artifact advice within limits": {
+  "search": "32fd96ae8b1d2508",
+  "teams": [
+   {
+    "name": "Your team with the best pieces you have at level",
+    "chars": [
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E | Q",
+      "weapon": "Athame Artis",
+      "artifacts": [
+       "146",
+       "175",
+       "27",
+       "60",
+       "87"
+      ]
+     },
+     {
+      "key": "Mavuika",
+      "carry": true,
+      "rotation": "E >> Q `while .{k}.status.mavuika-burst { {k} attack:5; if .{k}.status.mavuika-burst { {k} dash; } }`",
+      "weapon": "Luxurious Sea-Lord",
+      "artifacts": [
+       "115",
+       "159",
+       "183",
+       "69",
+       "8"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Level . Farm Sanctum of Rainbow Spirits, City of Gold, Frostladen Machinery, Spire of Solitary Enlightenment, Hidden Palace of Zhou Formula, Waterfall Wen",
+    "chars": []
+   }
+  ]
+ },
+ "newer account, pieces to use up": {
+  "search": "e3b0c44298fc1c14",
+  "teams": [
+   {
+    "name": "Use up 153, 144, 139, 141",
+    "chars": []
+   }
+  ]
+ },
+ "small account, pieces to use up": {
+  "search": "e3b0c44298fc1c14",
+  "teams": [
+   {
+    "name": "Use up ",
+    "chars": []
+   }
+  ]
+ },
  "small account, a character to pull": {
   "search": "df041651fd0c50df",
   "teams": [

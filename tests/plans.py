@@ -81,6 +81,10 @@ CASES = {
     'newer characters, best build for a support': ('newer', 'build', dict(key='Citlali', worn=False, members=[dict(key='Mavuika', carry=True), dict(key='Citlali'), dict(key='Bennett'), dict(key='Xilonen')], limits=dict(chars=dict(Citlali=dict(er=130))),
                                                                           settings=dict(fight='own', level=95, targets=2, res=dict(cryo=-.2, pyro=.5)))),
     'small account, upgrades': ('small', 'upgrade', dict(members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
+    'small account, artifact advice': ('small', 'advice', dict(members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
+    'newer account, artifact advice within limits': ('newer', 'advice', dict(members=[dict(key='Mavuika', carry=True), dict(key='Bennett')], limits=dict(chars=dict(Mavuika=dict(cr=40))), settings=dict(fight='general'))),
+    'newer account, pieces to use up': ('newer', 'clean', {}),
+    'small account, pieces to use up': ('small', 'clean', {}),
     'small account, a character to pull': ('small', 'pull', dict(char='Nicole', members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
     'small account, a weapon to pull': ('small', 'pull', dict(weapon='WolfsGravestone', refine=2, members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
     'small account, a team around a new character': ('small', 'pull', dict(char='Mualani', mode='new', minLevel=60, settings=dict(fight='general'))),
@@ -96,6 +100,7 @@ MUST_FAIL = {
     'fewer on-field characters than teams': ('newer', 'several', lambda s: dict(count=3, carries=s.state()['roster']['order'][:2])),
     'a new weapon nobody in the team can use': ('small', 'pull', dict(weapon='AquaSimulacra', members=[dict(key='Diluc', carry=True), dict(key='Bennett')])),
     'a new character who cannot stay on the field': ('small', 'pull', dict(char='Nicole', mode='new')),
+    'no team for artifact advice': ('small', 'advice', dict(members=[])),
     'nothing chosen to pull': ('small', 'pull', dict(members=[dict(key='Diluc', carry=True)])),
     'a rotation that cannot be read': ('small', 'split', lambda s: plan(s, limits=dict(chars={s.state()['roster']['picks'][0]: dict(play=dict(field='E | Zz9'))}))),
     'a playstyle that does not exist': ('small', 'split', lambda s: plan(s, limits=dict(chars={s.state()['roster']['picks'][0]: dict(play=dict(field='#99'))}))),
@@ -148,7 +153,7 @@ def one(name):
     if j['error']:
         return name, None, bad + [j['error']], ''
     teams = j['result']['teams']
-    if kind in ('split', 'build', 'upgrade', 'several'):
+    if kind in ('split', 'build', 'upgrade', 'several', 'advice'):
         bad += rules(s, p, teams)
     if kind == 'pull':      # options, so each has to be right on its own
         bad += [x for t in teams + [j['result']['now']] if t for x in rules(s, p, [t])]
@@ -160,6 +165,20 @@ def one(name):
         if len(teams) != 3:
             bad.append(f'{len(teams)} teams instead of 3')
     got = [dict(name=t['name'], chars=[dict(key=c['key'], carry=c['carry'], rotation=c['rotation'], weapon=c['weapon'] and c['weapon']['name'], artifacts=sorted(str(a['id']) for a in c['artifacts'])) for c in t['chars']]) for t in teams]
+    if kind == 'advice':
+        x, team = j['result'], {c['key'] for c in teams[0]['chars']}
+        for y in x['level']:
+            a = s.roster.every[y['piece']['id']]
+            if a.level >= 20 or y['key'] not in team or not 0 < y['chance'] <= 1:
+                bad.append(f"levelling {a.set} {a.slot} makes no sense")
+        if len({y['piece']['id'] for y in x['level']}) != len(x['level']) or any(d['week'] > d['month'] * 1.2 for d in x['domains']):
+            bad.append('the advice contradicts itself')
+        got.append(dict(name='Level ' + ', '.join(str(y['piece']['id']) for y in x['level']) + '. Farm ' + ', '.join(d['name'] for d in x['domains']), chars=[]))
+    if kind == 'clean':
+        go = [a['id'] for a in j['result']['go']]
+        if any(s.roster.every[i].location for i in go):
+            bad.append('a worn piece is called useless')
+        got.append(dict(name='Use up ' + ', '.join(map(str, go)), chars=[]))
     return name, got, bad, s.fake.asked.hexdigest()[:16]
 
 

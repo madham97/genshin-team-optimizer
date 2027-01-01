@@ -1,6 +1,6 @@
 """What both versions of the app share: roster state and the four kinds of job."""
 import copy, itertools, json, os, time, traceback, uuid
-from . import build, profiles
+from . import artifacts, build, profiles
 from .optimizer import BENCH, TRUST, Optimizer, Stopped, UserError, load_bosses, load_clears
 from .roster import GAME, HERE, Roster
 
@@ -103,7 +103,7 @@ class Service:
 
     # ----- jobs
     def start(self, kind, p):
-        if kind not in ('compare', 'suggest', 'split', 'build', 'upgrade', 'pull', 'several'):
+        if kind not in ('compare', 'suggest', 'split', 'build', 'upgrade', 'pull', 'several', 'advice', 'clean'):
             raise UserError('Unknown job')
         if not self.roster:
             raise UserError('Load your roster first.')
@@ -252,6 +252,18 @@ class Service:
         r = await o.upgrades(spec, bool(p.get('swap', True)))
         r['teams'][0]['name'], r['teams'][0]['bossCheck'] = 'Your team now', None
         return r
+
+    async def do_advice(self, o, p):
+        spec = [dict(m, asif=self.what_if(m.get('asif'))) for m in p.get('members') or []]
+        if not spec:
+            raise UserError('Choose a team first.')
+        r = await artifacts.advise(o, spec)
+        r['teams'][0]['name'], r['teams'][0]['bossCheck'] = 'Your team with the best pieces you have at level', None
+        return r
+
+    async def do_clean(self, o, p):
+        o.say('Comparing every piece with what your characters need', .3)
+        return dict(teams=[], **artifacts.clean(self.roster, o.limits, o.never))
 
     async def do_pull(self, o, p):
         """A character or weapon the player does not own, tried in one of their teams. Both sides get the best artifacts the
