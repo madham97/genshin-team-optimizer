@@ -1000,6 +1000,112 @@
    }
   ]
  },
+ "small account, energy": {
+  "search": "7b70260bfbc0dfce",
+  "teams": [
+   {
+    "name": "Your team now",
+    "chars": [
+     {
+      "key": "Bennett",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Festering Desire",
+      "artifacts": [
+       "2",
+       "26",
+       "48",
+       "56",
+       "78"
+      ]
+     },
+     {
+      "key": "Sucrose",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Winter's Heavy Heart",
+      "artifacts": [
+       "0",
+       "33",
+       "46",
+       "58",
+       "72"
+      ]
+     },
+     {
+      "key": "Xingqiu",
+      "carry": false,
+      "rotation": "E",
+      "weapon": "Toukabou Shigure",
+      "artifacts": [
+       "31",
+       "52",
+       "71",
+       "75",
+       "9"
+      ]
+     },
+     {
+      "key": "Diluc",
+      "carry": true,
+      "rotation": "E N1 E N1 E | Q | ! N3 N3 N3",
+      "weapon": "Wolf's Gravestone",
+      "artifacts": [
+       "12",
+       "19",
+       "39",
+       "68",
+       "83"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Bennett none , Sucrose none , Xingqiu none , Diluc fine ",
+    "chars": []
+   }
+  ]
+ },
+ "newer characters, energy": {
+  "search": "a11213559fcf8853",
+  "teams": [
+   {
+    "name": "Your team now",
+    "chars": [
+     {
+      "key": "Citlali",
+      "carry": false,
+      "rotation": "Q | E",
+      "weapon": "Dawning Frost",
+      "artifacts": [
+       "118",
+       "136",
+       "175",
+       "19",
+       "40"
+      ]
+     },
+     {
+      "key": "Mavuika",
+      "carry": true,
+      "rotation": "E >> Q `while .{k}.status.mavuika-burst { {k} attack:5; if .{k}.status.mavuika-burst { {k} dash; } }`",
+      "weapon": "Luxurious Sea-Lord",
+      "artifacts": [
+       "159",
+       "183",
+       "25",
+       "69",
+       "97"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Citlali fine , Mavuika fine ",
+    "chars": []
+   }
+  ]
+ },
  "newer account, artifact advice within limits": {
   "search": "1d947870f2789161",
   "teams": [

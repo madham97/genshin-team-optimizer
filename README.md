@@ -26,6 +26,7 @@ In Genshin Optimizer go to Settings, then Database, then Download. Drop that fil
 | Before you pull | How much a character or weapon you do not own would add to one of your teams, or the best team around a new character |
 | Upgrades | Which level, talent, weapon level, artifact level, constellation or refinement adds the most damage to a team, and what it costs |
 | Artifacts | Which spare pieces to level for a team, which domain adds the most after a week or a month of farming, and which 5-star pieces none of your characters need |
+| Energy | How much Energy Recharge everyone in a team needs, where their energy comes from, and the rotation second by second |
 | Stygian Onslaught | Three teams with no shared characters, weapons or artifacts, each matched to a Dire boss, and recorded 7.3 clears you own the characters for |
 | Settings | Ping, energy and which effects count |
 

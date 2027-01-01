@@ -27,6 +27,9 @@ class Fake:
             h = int(hashlib.md5(re.sub(r'iteration=\d+', '', c).encode()).hexdigest()[:8], 16) / 2 ** 32
             d = 100000 * (1 + tot / 400) * (1 + .1 * h)
             out.append(dict(dps=d, sd=1, min=d, max=d, chars=[dict(name=k, dps=d / len(chars), abils={'x': 1.0}) for k in chars], err=''))
+            if c.startswith('# detail'):
+                out[-1]['detail'] = dict(fights=30, dur=100, acts=[dict(t=i * 2.5, c=i // 4 % len(chars), a=a) for i, a in enumerate(['skill', 'attack', 'burst', 'swap'] * 10)],
+                                         chars=[dict(cost=60, bursts=1 + 4 * h, first=20, raw=100, flat=5, gaps=[], **{'from': {'drop': 12.0, chars[0]: 50.0, 'favonius-' + chars[-1]: 9.0, 'silverdawn': 3.0}}) for _ in chars])
         return out
 
 
@@ -82,6 +85,8 @@ CASES = {
                                                                           settings=dict(fight='own', level=95, targets=2, res=dict(cryo=-.2, pyro=.5)))),
     'small account, upgrades': ('small', 'upgrade', dict(members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
     'small account, artifact advice': ('small', 'advice', dict(members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
+    'small account, energy': ('small', 'energy', dict(members=[dict(key='Diluc', carry=True), dict(key='Xingqiu'), dict(key='Bennett'), dict(key='Sucrose')], settings=dict(fight='general'))),
+    'newer characters, energy': ('newer', 'energy', dict(members=[dict(key='Mavuika', carry=True), dict(key='Citlali')], settings=dict(fight='own', level=95))),
     'newer account, artifact advice within limits': ('newer', 'advice', dict(members=[dict(key='Mavuika', carry=True), dict(key='Bennett')], limits=dict(chars=dict(Mavuika=dict(cr=40))), settings=dict(fight='general'))),
     'newer account, pieces to use up': ('newer', 'clean', {}),
     'small account, pieces to use up': ('small', 'clean', {}),
@@ -100,6 +105,7 @@ MUST_FAIL = {
     'fewer on-field characters than teams': ('newer', 'several', lambda s: dict(count=3, carries=s.state()['roster']['order'][:2])),
     'a new weapon nobody in the team can use': ('small', 'pull', dict(weapon='AquaSimulacra', members=[dict(key='Diluc', carry=True), dict(key='Bennett')])),
     'a new character who cannot stay on the field': ('small', 'pull', dict(char='Nicole', mode='new')),
+    'no team for the energy check': ('small', 'energy', dict(members=[])),
     'no team for artifact advice': ('small', 'advice', dict(members=[])),
     'nothing chosen to pull': ('small', 'pull', dict(members=[dict(key='Diluc', carry=True)])),
     'a rotation that cannot be read': ('small', 'split', lambda s: plan(s, limits=dict(chars={s.state()['roster']['picks'][0]: dict(play=dict(field='E | Zz9'))}))),
@@ -153,7 +159,7 @@ def one(name):
     if j['error']:
         return name, None, bad + [j['error']], ''
     teams = j['result']['teams']
-    if kind in ('split', 'build', 'upgrade', 'several', 'advice'):
+    if kind in ('split', 'build', 'upgrade', 'several', 'advice', 'energy'):
         bad += rules(s, p, teams)
     if kind == 'pull':      # options, so each has to be right on its own
         bad += [x for t in teams + [j['result']['now']] if t for x in rules(s, p, [t])]
@@ -174,6 +180,14 @@ def one(name):
         if len({y['piece']['id'] for y in x['level']}) != len(x['level']) or any(d['week'] > d['month'] * 1.2 for d in x['domains']):
             bad.append('the advice contradicts itself')
         got.append(dict(name='Level ' + ', '.join(str(y['piece']['id']) for y in x['level']) + '. Farm ' + ', '.join(d['name'] for d in x['domains']), chars=[]))
+    if kind == 'energy':
+        x = j['result']
+        for y in x['energy']:
+            if y['verdict'] in ('more', 'less') and not (y['gain'] >= .02 and (y['want'] > y['now']) == (y['verdict'] == 'more')) or y.get('low', 0) > y['now'] + .001:
+                bad.append(f"the Energy Recharge advice for {y['name']} contradicts itself")
+        if {y['key'] for y in x['energy']} != {c['key'] for c in teams[0]['chars']} or sorted(x['order']) != sorted(y['key'] for y in x['energy']) or not x['acts']:
+            bad.append('the energy check misses a character')
+        got.append(dict(name=', '.join(f"{y['key']} {y['verdict']} {y.get('want', '')}" for y in x['energy']), chars=[]))
     if kind == 'clean':
         go = [a['id'] for a in j['result']['go']]
         if any(s.roster.every[i].location for i in go):

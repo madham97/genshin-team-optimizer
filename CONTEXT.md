@@ -189,7 +189,8 @@ Run `python tests/run.py` before every merge. It needs Git, and Chrome or Edge, 
 - `clean` (pieces to use up) is a quick score without simulation. Check after changes: with nobody wearing anything, none of the 200 pieces in ten fully optimised teams was on its list.
 - Drop chances: main stats from keqingmains.com/misc/artifacts (version 4.6), substat weights 6/4/3 from community calculators. The unsorted flowers and plumes of a real account fit them. Sources disagree on 5-star pieces per run (1.0 to 1.24), so one is used. `DOMAINS` needs a line for every new artifact domain; sets missing from it are never suggested for farming.
 - `Roster.every` holds all 5-star pieces; `Roster.artifacts` only those of level 16 and up, which everything else uses.
-- Ideas offered for later, not yet chosen by the owner: an energy and rotation helper, Spiral Abyss and Imaginarium Theater.
+- Energy (`gto/energy.py`): worn gear, one fixed rotation. A config starting with `# detail` makes our simulator return every action and all energy (`pkg/teamengine/detail.go`, fixed seeds, one timing) instead of averages; normal simulations are untouched (within 0.04% over 20,000 fights, 1 January 2027). Energy Recharge is swept from 100% to 250% for each character who bursts. `judge` weighs it against the best other substat. In a fixed rotation damage jumps by up to 5% when bursts shift by a moment, so "more" needs extra bursts, a good neighbouring step and a better result than any lower amount, and "less" counts only what the freed substats add. Every recommendation is simulated again with 2,000 fights and dropped under 2%. Alyosha comes out at 220 to 230%, Bennett with Arlecchino at 240%, Flins at 100%.
+- Ideas offered for later, not yet chosen by the owner: Spiral Abyss and Imaginarium Theater.
 
 Planned next: faster plans and a season update routine (stage 4).
 

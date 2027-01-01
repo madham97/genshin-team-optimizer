@@ -1585,12 +1585,178 @@ index 95beccd9..aa73951f 100644
 +
 +// ShatterCR is the CRIT Rate from Shattering Ice. The team tool sets it to 0 unless asked for.
 +var ShatterCR = 0.15
+diff --git a/pkg/teamengine/detail.go b/pkg/teamengine/detail.go
+new file mode 100644
+index 00000000..96ae4b6c
+--- /dev/null
++++ b/pkg/teamengine/detail.go
+@@ -0,0 +1,160 @@
++package teamengine
++
++import (
++	"math"
++	"strings"
++
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/gcs/ast"
++	"github.com/genshinsim/gcsim/pkg/gcs/eval"
++	"github.com/genshinsim/gcsim/pkg/simulation"
++)
++
++// A config that starts with this line is answered with the energy and actions of every fight instead of averages.
++const detailMark = "# detail\n"
++
++// Act is one button press: seconds into the fight, character, action.
++type Act struct {
++	T float64 `json:"t"`
++	C int     `json:"c"`
++	A string  `json:"a"`
++}
++
++// Energy is what one character received over all fights, per fight.
++type Energy struct {
++	Cost   float64            `json:"cost"`
++	Bursts float64            `json:"bursts"`
++	First  float64            `json:"first"` // when the first burst was used; the length of the fight if never
++	Raw    float64            `json:"raw"`   // from particles, before Energy Recharge
++	Flat   float64            `json:"flat"`
++	From   map[string]float64 `json:"from"` // the same particles and flat energy by source
++	// For every time energy was spent, after the first: seconds since the last time, raw and flat energy received in
++	// between, and the energy spent.
++	Gaps [][4]float64 `json:"gaps"`
++}
++
++type Detail struct {
++	Fights int      `json:"fights"`
++	Dur    float64  `json:"dur"`
++	Acts   []Act    `json:"acts"` // of the fight closest to the average damage
++	Chars  []Energy `json:"chars"`
++}
++
++func round(x float64, n float64) float64 { return math.Round(x*n) / n }
++
++func detail(file *ast.File, list *info.ActionList, gcsl ast.Node, o *Res) error {
++	n := list.Settings.Iterations
++	d := &Detail{Fights: n}
++	type fight struct {
++		dps  float64
++		acts []Act
++	}
++	var fights []fight
++	for i := range n {
++		cfg := list.Copy()
++		c, err := simulation.NewCore(int64(i+1), false, cfg)
++		if err != nil {
++			return err
++		}
++		ev, err := eval.NewEvaluator(file, gcsl.Copy(), c)
++		if err != nil {
++			return err
++		}
++		s, err := simulation.New(cfg, ev, c)
++		if err != nil {
++			return err
++		}
++		f := watch(c, d)
++		res, err := s.Run()
++		if err != nil {
++			return err
++		}
++		sec := float64(res.Duration) / 60
++		d.Dur += sec / float64(n)
++		for j := range d.Chars {
++			if f.last[j] < 0 {
++				d.Chars[j].First += sec
++			}
++		}
++		fights = append(fights, fight{res.DPS, f.acts})
++		o.DPS += res.DPS / float64(n)
++	}
++	best := 0
++	for i := range fights {
++		if math.Abs(fights[i].dps-o.DPS) < math.Abs(fights[best].dps-o.DPS) {
++			best = i
++		}
++	}
++	d.Acts, o.Dur = fights[best].acts, d.Dur
++	for j := range d.Chars {
++		e := &d.Chars[j]
++		e.Bursts, e.First, e.Raw, e.Flat = e.Bursts/float64(n), e.First/float64(n), e.Raw/float64(n), e.Flat/float64(n)
++		for k := range e.From {
++			e.From[k] = round(e.From[k]/float64(n), 100)
++		}
++		o.Chars = append(o.Chars, charOut{Name: list.Characters[j].Base.Key.String(), Abils: map[string]float64{}})
++	}
++	o.Detail = d
++	return nil
++}
++
++type watcher struct {
++	acts      []Act
++	last      []float64 // time of the last burst, -1 before the first
++	spent     []float64 // time energy was last spent, -1 before the first
++	raw, flat []float64 // energy since then
++}
++
++func watch(c *core.Core, d *Detail) *watcher {
++	chars := c.Player.Chars()
++	w := &watcher{raw: make([]float64, len(chars)), flat: make([]float64, len(chars))}
++	for range chars {
++		w.last, w.spent = append(w.last, -1), append(w.spent, -1)
++	}
++	if d.Chars == nil {
++		for _, x := range chars {
++			d.Chars = append(d.Chars, Energy{Cost: x.EnergyMax, From: map[string]float64{}, Gaps: [][4]float64{}})
++		}
++	}
++	now := func() float64 { return round(float64(c.F)/60, 100) }
++	c.Events.Subscribe(event.OnEnergyChange, func(args ...any) {
++		x, amt, src := args[0].(*character.CharWrapper), args[2].(float64), args[3].(string)
++		i := x.Index()
++		if args[4].(bool) {
++			if er := x.Stat(attributes.ER); er > 0 {
++				amt /= er
++			}
++			w.raw[i] += amt
++			d.Chars[i].Raw += amt
++		} else {
++			w.flat[i] += amt
++			d.Chars[i].Flat += amt
++		}
++		d.Chars[i].From[strings.ToLower(src)] += amt
++	}, "team-detail-energy")
++	c.Events.Subscribe(event.OnEnergyBurst, func(args ...any) {
++		i, amt := args[0].(*character.CharWrapper).Index(), args[2].(float64)
++		if w.spent[i] >= 0 {
++			d.Chars[i].Gaps = append(d.Chars[i].Gaps, [4]float64{round(now()-w.spent[i], 100), round(w.raw[i], 100), round(w.flat[i], 100), amt})
++		}
++		w.spent[i], w.raw[i], w.flat[i] = now(), 0, 0
++	}, "team-detail-spent")
++	c.Events.Subscribe(event.OnActionExec, func(args ...any) {
++		i, a := args[0].(int), args[1].(action.Action)
++		if a == action.ActionBurst {
++			e := &d.Chars[i]
++			e.Bursts++
++			if w.last[i] < 0 {
++				e.First += now()
++			}
++			w.last[i] = now()
++		}
++		w.acts = append(w.acts, Act{now(), i, a.String()})
++	}, "team-detail-actions")
++	return w
++}
 diff --git a/pkg/teamengine/teamengine.go b/pkg/teamengine/teamengine.go
 new file mode 100644
-index 00000000..f4e0a708
+index 00000000..b975c0d9
 --- /dev/null
 +++ b/pkg/teamengine/teamengine.go
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,89 @@
 +// Package teamengine turns a gcsim config into a small JSON-friendly result.
 +package teamengine
 +
@@ -1630,6 +1796,8 @@ index 00000000..f4e0a708
 +	SD    float64   `json:"sd"`
 +	Dur   float64   `json:"dur"`
 +	Chars []charOut `json:"chars,omitempty"`
++	// only when asked for
++	Detail *Detail `json:"detail,omitempty"`
 +}
 +
 +// Run simulates one request on one worker.
@@ -1651,6 +1819,12 @@ index 00000000..f4e0a708
 +		return
 +	}
 +	list.Settings.NumberOfWorkers = 1
++	if strings.HasPrefix(r.Cfg, detailMark) {
++		if err := detail(file, list, gcsl, &o); err != nil {
++			o.Err = strings.TrimSpace(err.Error())
++		}
++		return
++	}
 +	out, err := simulator.RunWithConfig(context.Background(), file, r.Cfg, list, gcsl, simulator.Options{}, time.Now())
 +	if err != nil {
 +		o.Err = strings.TrimSpace(err.Error())

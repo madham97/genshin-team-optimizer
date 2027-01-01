@@ -13,10 +13,11 @@ let sug=load('sug',{carry:null,must:[],exclude:[]}), three=Object.assign({mode:'
 let bld=Object.assign({key:null,name:'Build',gear:'best',worn:true,members:[]},load('bld',{}));      // best build: who, and the team they play in
 let lim=Object.assign({chars:{},never:[]},load('lim',{}));      // build limits: {character: {er, cr, sets, mains, weapon, locks}} and pieces nobody may use
 let upg=Object.assign({members:[]},load('upg',{}));      // what to upgrade next: which team
+let nrg=Object.assign({members:[]},load('nrg',{}));      // energy and rotation: which team
 let gear=Object.assign({what:'team',members:[]},load('gear',{}));      // artifact advice: what to find out, and for which team
 let pul=Object.assign({what:'char',char:null,weapon:'',cons:0,talent:9,refine:1,mode:'team',members:[]},load('pul',{}));      // before you pull
 let pln=Object.assign({count:2,carries:[],exclude:[],goal:'even'},load('pln',{}));      // several teams at once
-const saveAll=()=>{keep('bld',bld);keep('pln',pln);keep('pul',pul);keep('upg',upg);keep('gear',gear);keep('lim',lim);keep('teams',teams);keep('opts',opts);keep('sug',sug);keep('three',three)};
+const saveAll=()=>{keep('bld',bld);keep('pln',pln);keep('pul',pul);keep('upg',upg);keep('gear',gear);keep('nrg',nrg);keep('lim',lim);keep('teams',teams);keep('opts',opts);keep('sug',sug);keep('three',three)};
 const C=k=>S.roster.chars.find(c=>c.key===k),G=k=>C(k)||S.pulls.chars.find(c=>c.key===k);      // G also knows characters this account does not own
 async function api(p,b){if(window.browserApi)return window.browserApi(p,b);const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw Error(j.error||'Something went wrong');return j}
 
@@ -32,7 +33,7 @@ function fightBar(){const f=opts.fight;return el('div',{class:'fight'},el('h3',{
     el('details',{open:Object.keys(opts.res).length>0},el('summary',{},'Different resistance to some elements'),el('div',{class:'row'},ELES.map(e=>numberBox(e[0].toUpperCase()+e.slice(1),opts.res,e,-100,300,{placeholder:opts.resist,style:'width:84px'}))))):
   el('p',{class:'dim small'},fightText(f)))}
 
-const TABS=[['build','Best build','Build'],['suggest','Best team','Team'],['plan','Plan teams','Plan'],['compare','Compare teams','Compare'],['upgrade','Upgrades','Upgrades'],['gear','Artifacts','Gear'],['pull','Before you pull','Pull'],['three','Stygian Onslaught','Stygian']],
+const TABS=[['build','Best build','Build'],['suggest','Best team','Team'],['plan','Plan teams','Plan'],['compare','Compare teams','Compare'],['upgrade','Upgrades','Upgrades'],['gear','Artifacts','Gear'],['energy','Energy','Energy'],['pull','Before you pull','Pull'],['three','Stygian Onslaught','Stygian']],
   MORE=[['limits','Build limits','Limits'],['setups','Saved setups','Setups'],['settings','Settings']];
 const wide=matchMedia('(min-width:1560px)'),phone=matchMedia('(max-width:760px)');for(const m of[wide,phone])m.addEventListener('change',()=>draw());
 function nav(){const b=([k,n,short])=>el('button',{role:'tab','aria-label':n,'aria-selected':String(tab===k||k==='three'&&tab==='proven'),onclick:()=>{tab=k;draw();scrollTo(0,0)}},phone.matches&&short||n),here=MORE.find(([k])=>k===tab);
@@ -44,7 +45,7 @@ function draw(){
   $('#rosterBtn').onclick=()=>{tab='roster';draw()};
   $('#home').onclick=()=>{tab='home';draw();scrollTo(0,0)};
   main.replaceChildren(...(incoming?[offer()]:[]));
-  ({home:vHome,build:vBuild,upgrade:vUpgrade,gear:vGear,pull:vPull,three:vThree,compare:vCompare,suggest:vSuggest,plan:vPlan,limits:vLimits,setups:vSetups,proven:vProven,settings:vSettings,roster:vRoster})[S.roster?tab:'roster']();
+  ({home:vHome,build:vBuild,upgrade:vUpgrade,gear:vGear,energy:vEnergy,pull:vPull,three:vThree,compare:vCompare,suggest:vSuggest,plan:vPlan,limits:vLimits,setups:vSetups,proven:vProven,settings:vSettings,roster:vRoster})[S.roster?tab:'roster']();
   saveAll();
 }
 const head=(t,p)=>main.append(el('h2',{},t),el('p',{class:'lead'},p));
@@ -60,6 +61,7 @@ function vHome(){const go=(k,t,d)=>el('button',{class:'card task',onclick:()=>{t
     go('compare','Compare teams','Put teams side by side, with your own choices for gear and rotation.'),
     go('upgrade','Upgrades','See which level, talent, weapon or constellation adds the most damage to a team.'),
     go('gear','Artifacts','Which pieces to level, which domain to farm, and which pieces you can use up.'),
+    go('energy','Energy and rotation','How much Energy Recharge everyone needs, and the rotation second by second.'),
     go('pull','Before you pull','Try a character or weapon you don\u2019t own in your teams, with your artifacts.'),
     go('three','Stygian Onslaught','Plan three teams for this season\u2019s bosses, or see what others cleared with.')))}
 // Stygian Onslaught has two screens
@@ -79,7 +81,7 @@ function vRoster(){
 function firstTeams(){teams=S.roster.starters.map(t=>({name:t.name,gear:'best',members:t.members.map((k,i)=>({key:k,carry:i===0}))}));if(!teams.length)teams=[{name:'Team 1',gear:'best',members:[]}]}
 // A newer export of the same account keeps every choice. Another account starts fresh instead of asking for characters it does not have.
 function fitRoster(before=[]){const own=k=>C(k)?.sim,r=S.roster;
-  if(before.some(k=>!C(k))||!three.carries.every(own)){three.carries=[];three.exclude=[];Object.assign(sug,{carry:null,must:[],exclude:[]});teams=null;lim={chars:{},never:[]};opts.minLevel=r.minLevel;Object.assign(bld,{key:null,members:[]});upg.members=[];gear.members=[];Object.assign(pln,{carries:[],exclude:[]});Object.assign(pul,{char:null,weapon:'',members:[]});results={};keep('results',results)}
+  if(before.some(k=>!C(k))||!three.carries.every(own)){three.carries=[];three.exclude=[];Object.assign(sug,{carry:null,must:[],exclude:[]});teams=null;lim={chars:{},never:[]};opts.minLevel=r.minLevel;Object.assign(bld,{key:null,members:[]});upg.members=[];gear.members=[];nrg.members=[];Object.assign(pln,{carries:[],exclude:[]});Object.assign(pul,{char:null,weapon:'',members:[]});results={};keep('results',results)}
   if(!teams?.length)firstTeams();
   if(!three.carries.length||three.carries.length<3&&r.picks.length>2)three.carries=[...r.picks];
   if(r.chars.filter(c=>c.sim&&c.level>=opts.minLevel).length<16)opts.minLevel=Math.min(opts.minLevel,r.minLevel)}
@@ -194,6 +196,52 @@ function showClean(o,r){const g=r.go,low=g.filter(a=>a.level<20),full=g.length-l
       el('select',{'aria-label':'Slot',onchange:e=>{sl=e.target.value;list()}},el('option',{value:''},'Every slot'),ORDER.map(s=>el('option',{value:s},SLOT[s]))),
       el('select',{'aria-label':'Set',onchange:e=>{set=e.target.value;list()}},el('option',{value:''},'Every set'),sets.map(s=>el('option',{value:s},S.sets[s]||s)))),box):'');
   if(g.length)list()}
+// ---- energy and rotation
+function vEnergy(){
+  head('Energy and rotation','See how much Energy Recharge everyone in a team needs, and what the rotation looks like second by second. It uses the gear they wear now.');
+  nrg.members=nrg.members.filter(m=>C(m.key));
+  main.append(el('section',{class:'card form'},needTeam(nrg),fightBar(),limitNote(nrg.members.map(m=>m.key)),
+    el('div',{class:'row'},el('button',{class:'main big',disabled:!!jobId||!nrg.members.length,onclick:()=>run('energy',{members:nrg.members})},'Check energy'),el('span',{class:'dim small'},'Takes about a minute. Keep this tab in front.'))),el('div',{id:'out'}));
+  show('energy')}
+const PRESS={skill:'skill',burst:'burst',attack:'normal attack',charge:'charged attack',dash:'dash',jump:'jump',aim:'aimed shot',walk:'walk',low_plunge:'plunge',high_plunge:'plunge'};
+// Turns on the field: who, from when to when, and what they press
+function turns(r){const out=[];let t=null;
+  for(const[at,c,a]of r.acts){if(!t){t={c,from:at,to:at,acts:[]};const p=out.at(-1);if(p&&at-p.to>1)t.wait=at-p.to-.3}if(a==='swap'){t.to=at;out.push(t);t=null}else{t.acts.push([at,a]);t.to=at}}
+  if(t){t.to=r.length;out.push(t)}return out}
+function pressed(t){const out=[];for(const[,a]of t.acts){const n=PRESS[a]||a.replaceAll('_',' '),l=out.at(-1);if(l&&l[0]===n)l[1]++;else out.push([n,1])}
+  const s=out.map(([n,k])=>k>1?`${k} ${n}s`.replace('dashs','dashes').replace('walks','walk'):n).join(', ');return s?s[0].toUpperCase()+s.slice(1):'Nothing'}
+function timeline(r,ts){const W=18,who=r.order.map(k=>r.energy.find(x=>x.key===k));
+  return el('div',{class:'lanes'},el('div',{class:'who'},who.map(x=>el('div',{},dot(x.ele),x.name)),el('div',{})),el('div',{class:'roll',tabindex:0,role:'group','aria-label':'Timeline. The same is listed under Every turn in words.'},el('div',{style:`width:${r.length*W}px`},
+    who.map((x,i)=>el('div',{class:'lane'},ts.filter(t=>t.c===i).map(t=>el('i',{class:'on',style:`left:${t.from*W}px;width:${Math.max(4,(t.to-t.from)*W-2)}px`,title:`${x.name}, ${t.from.toFixed(1)} to ${t.to.toFixed(1)} s: ${pressed(t).toLowerCase()}`})),
+      r.acts.filter(a=>a[1]===i&&(a[2]==='skill'||a[2]==='burst')).map(a=>el('b',{class:a[2],style:`left:${a[0]*W}px`,title:`${x.name}, ${a[0].toFixed(1)} s: ${a[2]}`},a[2]==='skill'?'E':'Q')))),
+    el('div',{class:'axis'},Array.from({length:Math.floor(r.length/5)+1},(_,i)=>el('span',{class:'small dim',style:`left:${i*5*W}px`},i*5+' s'))))))}
+const whole=x=>Math.round(x*100)+'%';
+// Team damage at each amount of Energy Recharge, 100% is today
+function erChart(c){const W=300,H=110,L=34,B=18,lo=Math.min(.9,Math.floor(Math.min(...c.curve.map(p=>p.dps))*10)/10),hi=Math.max(1.05,...c.curve.map(p=>p.dps)),e=c.curve.map(p=>p.er),x=v=>L+(v-e[0])/(e.at(-1)-e[0])*(W-L-18),y=v=>6+(hi-v)/(hi-lo)*(H-B-8);
+  const s=(n,a,...k)=>{const q=document.createElementNS('http://www.w3.org/2000/svg',n);for(const[i,v]of Object.entries(a))q.setAttribute(i,v);q.append(...k);return q},tip=(q,t)=>{const z=s('title',{});z.textContent=t;q.append(z);return q},txt=(a,t)=>s('text',{...a,fill:'var(--dim)','font-size':11},t);
+  const g=s('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`Team damage by Energy Recharge for ${c.name}`,class:'er'},...[lo,1].map(v=>s('line',{x1:L,x2:W-8,y1:y(v),y2:y(v),stroke:'var(--line)'})),...[lo,1].map(v=>txt({x:L-5,y:y(v)+4,'text-anchor':'end'},Math.round(v*100)+'%')),
+    s('line',{x1:x(c.now),x2:x(c.now),y1:4,y2:H-B,stroke:'var(--dim)','stroke-width':1.5,'stroke-dasharray':'6 4'}),s('polyline',{points:c.curve.map(p=>x(p.er)+','+y(p.dps)).join(' '),fill:'none',stroke:'var(--go)','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}),
+    ...c.curve.map(p=>tip(s('rect',{x:x(p.er)-7,y:0,width:14,height:H-B,fill:'transparent'}),`${whole(p.er)} Energy Recharge: ${Math.round(p.dps*100)}% of today\u2019s team damage, ${p.bursts.toFixed(1)} bursts a fight`)),...e.filter((v,i)=>i%5===0).map(v=>txt({x:x(v),y:H-4,'text-anchor':'middle'},whole(v))));return g}
+function erWords(c){const times=b=>b.toFixed(1).replace('.0','')+(b===1?' burst':' bursts');
+  if(!c.uses)return['','No burst','This rotation never uses their burst, so Energy Recharge does nothing for them unless their own kit turns it into damage.'];
+  if(c.verdict==='more')return['bad',`Aim for ${whole(c.want)}`,`That gives ${times(c.wantBursts)} a fight instead of ${times(c.bursts)}, and about ${Math.round(c.gain*100)}% more team damage even after giving up ${Math.round(c.rolls)} rolls of ${stat(c.best)}.`];
+  if(c.verdict==='less')return['mid','More than needed',`${whole(c.want)} is enough. Turning the rest into ${stat(c.best)}, about ${Math.round(c.rolls)} substat rolls, would add about ${Math.round(c.gain*100)}% team damage.`];
+  return['good','Enough',c.now<=1.005?'They need no extra Energy Recharge. Going higher costs more in other stats than it adds.':c.low<=1.005?'Team damage stays the same even without extra Energy Recharge.':c.now-c.low<.06?'Do not go lower. Less costs bursts and damage.':`Anything from ${whole(c.low)} keeps the damage.`]}
+function showEnergy(o,r){const t=r.teams[0],ts=turns(r),main=t.chars.find(c=>c.carry),more=r.energy.filter(c=>c.verdict==='more'),less=r.energy.filter(c=>c.verdict==='less'),names=l=>l.map(c=>c.name).join(l.length>2?', ':' and '),waits=ts.reduce((a,x)=>a+(x.wait||0),0),all=r.energy.filter(c=>c.uses);
+  o.append(...[el('section',{class:'card summary'},el('h2',{},more.length?`${names(more)} need${more.length>1?'':'s'} more Energy Recharge`:less.length?`${names(less)} ${less.length>1?'have':'has'} more Energy Recharge than needed`:all.length?'Everyone has enough Energy Recharge':'Nobody uses a burst in this rotation'),
+      el('p',{class:'dim'},`Your team does ${num(t.dps)} DPS now. Everyone starts ${r.full?'with full':'without'} energy. ${r.fight||''}`),
+      r.rebuilt.length?el('p',{class:'small'},`${r.rebuilt.join(' and ')} ${r.rebuilt.length>1?'do':'does'} not wear a full set, so spare pieces were chosen for them.`):null,
+      el('div',{class:'ers'},r.energy.map(c=>{const[k,w,why]=erWords(c);return el('div',{},el('div',{class:'row between'},el('span',{class:'name'},dot(c.ele),c.name),el('span',{class:'tag '+k},w)),
+        el('p',{},el('strong',{class:'num'},whole(c.now)),el('span',{class:'dim'},' Energy Recharge now')),el('p',{class:'small'},why),
+        c.uses?el('p',{class:'small dim'},c.bursts<.05?'Never gets their burst ready in this fight.':`${c.bursts.toFixed(1).replace('.0','')} burst${c.bursts===1?'':'s'} a fight, the first after ${Math.round(c.first)} s. Costs ${c.cost} energy.`):null,
+        c.curve?.length?el('details',{},el('summary',{},'Damage at other amounts'),el('p',{class:'dim small'},'Team damage against today. The dashed line is what they have now.'),erChart(c),el('table',{class:'small'},el('tr',{},['ER','Damage','Bursts'].map(h=>el('th',{},h))),c.curve.map(p=>el('tr',{},el('td',{},whole(p.er)),el('td',{},Math.round(p.dps*100)+'%'),el('td',{},p.bursts.toFixed(1)))))):null,
+        c.sources.length?el('details',{},el('summary',{},'Where the energy comes from'),el('p',{class:'dim small'},'Energy in one fight, before their own Energy Recharge.'),el('ul',{},c.sources.slice(0,8).map(x=>el('li',{class:'row between'},el('span',{},x.name),el('span',{class:'num'},Math.round(x.amount)))))):null)})),
+      el('p',{class:'dim small'},`The rotation stays the same in every test, so small ups and downs are timing and not worth chasing. ${num(r.sims)} setups simulated in ${r.seconds} seconds.`)),
+    el('section',{class:'card'},el('h3',{},'The rotation, second by second'),el('p',{class:'dim small'},`One simulated fight with average damage. A bar means they are on the field, E is the skill and Q is the burst. Scroll sideways for the whole fight.`),timeline(r,ts),
+      waits>=2?el('p',{class:'small'},el('strong',{},`About ${Math.round(waits)} seconds go to waiting `),`for a skill or burst to be ready. Extra attacks from ${main?.name||'the on-field character'} fit there.`):null,
+      el('details',{},el('summary',{},'Every turn in words'),el('ol',{class:'turns'},ts.map(x=>el('li',{},el('span',{class:'num dim'},x.from.toFixed(1)+' s'),el('strong',{},r.energy.find(y=>y.key===r.order[x.c]).name),el('span',{},pressed(x),x.wait?el('span',{class:'dim'},` (after waiting ${x.wait.toFixed(1)} s)`):null)))))),
+    card(t,'energy')].filter(Boolean))}
+
 // ---- upgrades
 const toUpgrade=t=>{upg.members=t.chars.map(c=>({key:c.key,carry:c.carry}));results.upgrade=null;tab='upgrade';draw();scrollTo(0,0)};
 function vUpgrade(){
@@ -441,6 +489,7 @@ function show(k){const o=$('#out');if(!o)return;const r=results[k];o.replaceChil
   if(k==='upgrade')return showUpgrade(o,r);
   if(k==='advice')return showAdvice(o,r);
   if(k==='clean')return showClean(o,r);
+  if(k==='energy')return showEnergy(o,r);
   if(k==='pull')return showPull(o,r);
   const plan=k==='three'&&r.teams.every(t=>t.bossCheck?.length),ts=k==='three'||k==='plan'?r.teams:[...r.teams].sort((a,b)=>b.dps-a.dps),top=Math.max(...ts.map(t=>t.dps)),took=r.seconds?`${num(r.sims)} setups simulated in ${r.seconds} seconds. ${r.fight||''}`:'';
   if(plan){const[a,b]=planSummary(ts);o.append(el('section',{class:'card summary'},el('h2',{},a),b?el('p',{class:'dim'},b):null,el('div',{class:'bosses'},ts.map((t,i)=>{const x=clock(t.bossCheck[0],lowTrust(t),false);x.append(el('button',{class:'quiet small who',onclick:()=>$('#team'+i).scrollIntoView({block:'start'})},t.chars.map(c=>c.name).join(', ')));return x})),el('p',{class:'dim small'},`The mark on each bar is the time limit. Times are rough. ${took}`)))}

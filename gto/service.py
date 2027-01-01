@@ -1,6 +1,6 @@
 """What both versions of the app share: roster state and the four kinds of job."""
 import copy, itertools, json, os, time, traceback, uuid
-from . import artifacts, build, profiles
+from . import artifacts, build, energy, profiles
 from .optimizer import BENCH, TRUST, Optimizer, Stopped, UserError, load_bosses, load_clears
 from .roster import GAME, HERE, Roster
 
@@ -103,7 +103,7 @@ class Service:
 
     # ----- jobs
     def start(self, kind, p):
-        if kind not in ('compare', 'suggest', 'split', 'build', 'upgrade', 'pull', 'several', 'advice', 'clean'):
+        if kind not in ('compare', 'suggest', 'split', 'build', 'upgrade', 'pull', 'several', 'advice', 'clean', 'energy'):
             raise UserError('Unknown job')
         if not self.roster:
             raise UserError('Load your roster first.')
@@ -259,6 +259,14 @@ class Service:
             raise UserError('Choose a team first.')
         r = await artifacts.advise(o, spec)
         r['teams'][0]['name'], r['teams'][0]['bossCheck'] = 'Your team with the best pieces you have at level', None
+        return r
+
+    async def do_energy(self, o, p):
+        spec = [dict(m, asif=self.what_if(m.get('asif'))) for m in p.get('members') or []]
+        if not spec:
+            raise UserError('Choose a team first.')
+        r = await energy.helper(o, spec)
+        r['teams'][0]['name'], r['teams'][0]['bossCheck'] = 'Your team now', None
         return r
 
     async def do_clean(self, o, p):

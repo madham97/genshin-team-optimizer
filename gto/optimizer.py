@@ -691,8 +691,8 @@ class Optimizer:
                                   owner=GAME['chars'][holder[w['id']]]['name'] if holder.get(w['id'], key) != key else None) for d, w, ids in sorted(weapons.values(), key=lambda x: -x[0]) if w],
                     sets=[dict(name=n, dps=min(d, final['dps']), best=n == describe(self.r, best[1])) for n, d in sorted(out.items(), key=lambda x: -x[1])])
 
-    async def upgrades(self, spec, fresh=True):
-        """What each possible upgrade adds to this team's damage, with the gear everyone wears and the same rotation."""
+    def as_worn(self, spec):
+        """The team with the artifacts everyone wears. Also names those who do not wear a full set, whose pieces get chosen."""
         spec, rebuilt = [dict(s) for s in spec], []
         for s in spec:
             on = self.r.equipped(s['key'])
@@ -700,6 +700,11 @@ class Optimizer:
                 s['artifacts'] = on
             else:
                 rebuilt.append(GAME['chars'][s['key']]['name'])
+        return spec, rebuilt
+
+    async def upgrades(self, spec, fresh=True):
+        """What each possible upgrade adds to this team's damage, with the gear everyone wears and the same rotation."""
+        spec, rebuilt = self.as_worn(spec)
         res = await self.optimise(spec, hi=.35)
         ms, items, cfgs = self.members(res['spec']), [], []
 
