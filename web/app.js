@@ -311,7 +311,7 @@ function vSuggest(){
   const c=sug.carry&&C(sug.carry);
   main.append(el('section',{class:'card',style:'display:grid;gap:14px'},el('div',{class:'row'},el('strong',{},'On-field character'),el('button',{class:'chip',onclick:()=>pick(k=>{sug.carry=k;sug.must=sug.must.filter(x=>x!==k);draw()},x=>x.carry)},c?dot(c.ele):null,c?c.name:'Anyone'),c?el('button',{class:'quiet small',onclick:()=>{sug.carry=null;draw()}},'Clear'):el('span',{class:'dim small'},'Leave it on Anyone and the best ones are found for you.')),c?carryNotes([c.key]):null,
     el('div',{class:'row'},el('strong',{},'Must include'),chips(sug.must,sug,'must')),el('div',{class:'row'},el('strong',{},'Leave out'),chips(sug.exclude,sug,'exclude')),limits(),fightBar(),limitNote(Object.keys(lim.chars)),
-    el('div',{},el('button',{class:'main',disabled:!!jobId,onclick:()=>sug.must.length>3?fail('Pick at most three characters to include.'):run('suggest',{...sug,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons})},'Find teams'),el('span',{class:'dim small',style:'margin-left:12px'},'Takes about four minutes. Keep this tab in front.'))),el('div',{id:'out'}));
+    el('div',{},el('button',{class:'main',disabled:!!jobId,onclick:()=>sug.must.length>3?fail('Pick at most three characters to include.'):run('suggest',{...sug,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons})},'Find teams'),el('span',{class:'dim small',style:'margin-left:12px'},(c?'Takes about four minutes.':'Takes five minutes or more when anyone can be on the field.')+' Keep this tab in front.'))),el('div',{id:'out'}));
   show('suggest')}
 
 // ---- several teams
@@ -324,7 +324,7 @@ function vPlan(){
     el('div',{},el('h3',{},'Who stays on the field?'),el('p',{class:'dim small',style:'margin-bottom:8px'},'You can choose the main damage dealers yourself. Supports are always found for you. ',short?el('strong',{},short):null),chips(pln.carries,pln,'carries'),carryNotes(pln.carries)),
     n>1?el('div',{},el('h3',{},'What matters most?'),el('div',{class:'chips',style:'margin:8px 0'},Object.entries(GOALS).map(([k,[t]])=>el('button',{class:'chip','aria-pressed':String(pln.goal===k),onclick:()=>{pln.goal=k;draw()}},t))),el('p',{class:'dim small'},GOALS[pln.goal][1])):null,
     el('div',{class:'row'},el('strong',{},'Leave out'),chips(pln.exclude,pln,'exclude')),limits(),fightBar(),limitNote(Object.keys(lim.chars)),
-    el('div',{class:'row'},el('button',{class:'main big',disabled:!!jobId||got>6,onclick:()=>run('several',{...pln,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons},'plan')},n===1?'Build the team':`Build ${n} teams`),el('span',{class:'dim small'},'Takes a few minutes, longer with more teams. Keep this tab in front.'))),el('div',{id:'out'}));
+    el('div',{class:'row'},el('button',{class:'main big',disabled:!!jobId||got>6,onclick:()=>run('several',{...pln,minLevel:opts.minLevel,sustain:opts.sustain,weapons:opts.weapons},'plan')},n===1?'Build the team':`Build ${n} teams`),el('span',{class:'dim small'},(got<n?'Takes about five minutes for two teams, longer for more. Choosing who stays on the field is faster.':'Takes a few minutes, longer with more teams.')+' Keep this tab in front.'))),el('div',{id:'out'}));
   show('plan')}
 
 // ---- what if, playstyle
